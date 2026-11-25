@@ -189,18 +189,14 @@
 
         /* ===== News (card grid) ===== */
         .ov-news { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        .ov-news-item { border: 1px solid #e9edf2; border-radius: 14px; overflow: hidden; cursor: pointer; transition: all 0.2s; background: #fff; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
-        .ov-news-item:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,128,128,0.14); border-color: rgba(0,128,128,0.4); }
+        /* Thẻ tin tức ĐỨNG IM khi di chuột — chỉ tiêu đề đổi màu (chuẩn theo block "Tin tức liên quan"
+           ở trang chi tiết cổ phiếu), KHÔNG nâng thẻ, KHÔNG đổi viền/đổ bóng. */
+        .ov-news-item { border: 1px solid #e9edf2; border-radius: 14px; overflow: hidden; cursor: pointer; background: #fff; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
         .ov-news-item .ni-img { width: 100%; height: 128px; object-fit: cover; display: block; background: #eef1f5; }
         .ov-news-item .ni-imgph { width: 100%; height: 128px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; background: linear-gradient(135deg, #0b2f3a, #008080); }
         .ov-news-item .ni-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
-        .ov-news-item .ni-title { font-size: 13.5px; font-weight: 600; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .ov-news-item .ni-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-        .ov-news-item .ni-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: rgba(0,128,128,0.09); color: #008080; border: 1px solid rgba(0,128,128,0.18); cursor: pointer; }
-        .ov-news-item .ni-tag:hover { border-color: #008080; }
-        .ov-news-item .ni-tag .pct { font-weight: 800; margin-left: 2px; }
-        .ov-news-item .ni-tag.pos { background: rgba(0,128,128,0.09); color: #008080; border-color: rgba(0,128,128,0.2); }
-        .ov-news-item .ni-tag.neg { background: #fdeaea; color: #d0314e; border-color: rgba(208,49,78,0.2); }
+        .ov-news-item .ni-title { font-size: 13.5px; font-weight: 600; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.3s ease; }
+        .ov-news-item:hover .ni-title { color: #008080; }
 
         /* ===== Căn chỉnh: "Tin tức quan trọng" dài bằng "VinaF AI Market View" ===== */
         .ov-main { display: flex; flex-direction: column; }
@@ -259,6 +255,9 @@
         .ov-port .op-legend .ol-row { display: flex; align-items: center; gap: 7px; font-size: 12px; }
         .ov-port .op-legend .ol-dot { width: 9px; height: 9px; border-radius: 2px; }
         .ov-port .op-legend .ol-name { flex: 1; color: #6b7a8f; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả dòng không click được nên không đổi con trỏ/nền. */
+        .ov-port .op-legend .ol-sym { text-decoration: none; cursor: pointer; }
+        .ov-port .op-legend .ol-sym:hover { color: #008080; text-decoration: underline; }
         .ov-port .op-legend .ol-pct { font-weight: 800; }
         .ov-port .op-link { display: block; margin-top: 14px; text-align: center; background: #f0fbf9; border: 1px solid rgba(0,128,128,0.3); color: #008080; font-weight: 700; font-size: 13px; padding: 10px; border-radius: 11px; text-decoration: none; transition: all 0.2s; }
         .ov-port .op-link:hover { background: #008080; color: #fff; }
@@ -304,18 +303,16 @@
         body.dark-mode .ov-radar-card .rc-pval small.rc-delta.pos { color: #3fb950; }
         body.dark-mode .ov-radar-card .rc-pval small.rc-delta.neg { color: #f85149; }
         body.dark-mode .ov-news-item { background: #161b22; border-color: #21262d; }
-        body.dark-mode .ov-news-item:hover { border-color: rgba(0,128,128,0.5); }
+        body.dark-mode .ov-news-item:hover .ni-title { color: #4db6b6; }
         body.dark-mode .ov-news-item .ni-img { background: #10151c; }
         body.dark-mode .ov-news-item .ni-title { color: #e6edf3; }
-        body.dark-mode .ov-news-item .ni-tag { background: rgba(0,128,128,0.15); color: #4db6b6; border-color: rgba(0,128,128,0.3); }
-        body.dark-mode .ov-news-item .ni-tag:hover { border-color: #4db6b6; }
-        body.dark-mode .ov-news-item .ni-tag.neg { background: rgba(208,49,78,0.15); color: #ff8b8b; border-color: rgba(208,49,78,0.3); }
         body.dark-mode .ov-ai { background: #161b22; border-color: rgba(0,128,128,0.4); }
         body.dark-mode .ov-ai .ai-text { color: #e6edf3; }
         body.dark-mode .ov-opp { background: #161b22; border-color: #21262d; }
         body.dark-mode .ov-opp .oo-chip { background: rgba(0,128,128,0.15); border-color: rgba(0,128,128,0.3); }
         body.dark-mode .ov-opp .oo-chip:hover { background: rgba(0,128,128,0.28); border-color: #4db6b6; box-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 0 1px rgba(77,216,196,0.35); }
         body.dark-mode .ov-port .op-legend .ol-name { color: #8b949e; }
+        body.dark-mode .ov-port .op-legend .ol-sym:hover { color: #4db6b6; }
         body.dark-mode .ov-port .op-donut .op-hole { fill: #161b22; }
         body.dark-mode .ov-port .op-donut .op-center .n { color: #e6edf3; }
         body.dark-mode .ov-port .op-donut .op-center .l { color: #8b949e; }
@@ -554,12 +551,77 @@
             // ---------- Cơ hội nổi bật hôm nay (engine backend) ----------
             const OM_TOOLTIP = 'Opportunity Score là điểm đánh giá mức độ nổi bật của cổ phiếu dựa trên xu hướng giá, dòng tiền, động lượng, vị trí giá, yếu tố cơ bản và sức mạnh ngành. Đây không phải là khuyến nghị mua hoặc bán.';
             function omLiq(v) { const n = Number(v) || 0; if (!n) return '--'; return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + ' tỷ'; }
+            // Dữ liệu dùng cho fallback "khối ngoại mua mạnh" của block Cơ hội nổi bật.
+            let marketDashPromise = null;
+            let screenerPromise = null;
+            const screenerStockMap = {};
+
+            function omForeignMoney(v) {
+                const n = Number(v) || 0;
+                return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + ' tỷ';
+            }
+
+            // Chưa đủ 3 mã cơ hội → bổ sung các mã được khối ngoại mua ròng mạnh nhất.
+            // Card giữ nguyên cấu trúc/thông tin như mã cơ hội; ô điểm thay bằng giá trị mua ròng.
+            function buildForeignBuyFallback(existing, limit) {
+                const waits = [marketDashPromise, screenerPromise].filter(Boolean);
+                return Promise.all(waits).then(function(res) {
+                    const dash = res[0] || {};
+                    const buys = ((dash.radar || {}).foreign_buy || []).slice();
+                    const used = {};
+                    (existing || []).forEach(function(it) { used[String(it.symbol || '').toUpperCase()] = true; });
+                    const out = [];
+                    buys.forEach(function(fb) {
+                        if (out.length >= limit) return;
+                        const sym = String(fb.symbol || '').toUpperCase();
+                        if (!sym || used[sym]) return;
+                        used[sym] = true;
+                        const row = screenerStockMap[sym] || {};
+                        const net = Number(fb.net_value) || 0;
+                        out.push({
+                            symbol: sym,
+                            name: fb.name || row.name || sym,
+                            price: fb.price || row.price || 0,
+                            percent_change: (fb.percent_change != null) ? fb.percent_change : row.percent_change,
+                            volume: row.volume || 0,
+                            volume_ratio: row.volume_ratio || 0,
+                            is_foreign_buy: true,
+                            net_buy_value: net,
+                            reasons: ['Khối ngoại mua ròng ' + omForeignMoney(net) + ' trong phiên'],
+                            sector_name: row.sectorName || ''
+                        });
+                    });
+                    return out;
+                });
+            }
+
+            function oppCardHtml(s) {
+                const chips = [];
+                chips.push('<span class="om-chip idx"><i class="fas fa-coins"></i> ' + omLiq(Number(s.price) * Number(s.volume)) + '</span>');
+                if (s.volume_ratio > 0) chips.push('<span class="om-chip ' + (s.volume_ratio >= 1.5 ? 'hot' : s.volume_ratio >= 1.2 ? 'up' : '') + '"><i class="fas fa-chart-line"></i> V ' + s.volume_ratio.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'x TB20</span>');
+                if (s.rsi != null) chips.push('<span class="om-chip up"><i class="fas fa-tachometer-alt"></i> RSI ' + fmt(s.rsi, 0) + '</span>');
+                const reasons = (Array.isArray(s.reasons) && s.reasons.length ? s.reasons : []).slice(0, 3);
+                const netTy = (Number(s.net_buy_value) || 0) / 1e9;
+                const scoreHtml = s.is_foreign_buy
+                    ? '<div class="os-score" title="Giá trị khối ngoại mua ròng trong phiên"><span class="os-score-num">' + netTy.toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + '</span><span class="os-score-lb">tỷ mua ròng</span></div>'
+                    : '<div class="os-score" title="' + esc(OM_TOOLTIP) + '"><span class="os-score-num">' + (Number(s.score) || 0) + '</span><span class="os-score-lb">/100</span></div>';
+                return '<a class="ov-stock opp" href="' + esc(stockHref(s.symbol)) + '" data-symbol="' + esc(s.symbol) + '">' +
+                    '<div class="os-top"><div><div class="os-sym">' + esc(s.symbol) + '</div><div class="os-name">' + esc(s.name) + '</div></div>' + scoreHtml + '</div>' +
+                    '<div class="os-price">' + fmt(s.price, 0) + '</div>' +
+                    '<div class="os-pct ' + cls(s.percent_change) + '">' + pct(s.percent_change) + '</div>' +
+                    '<div class="os-meta">' + chips.join('') + '</div>' +
+                    (reasons.length ? '<ul class="os-reasons">' + reasons.map(function(r) { return '<li><i class="fas fa-check"></i><span>' + esc(r) + '</span></li>'; }).join('') + '</ul>' : '') +
+                    (s.is_foreign_buy
+                        ? '<div class="os-trend"><i class="fas fa-arrow-right-to-bracket"></i> Khối ngoại mua mạnh' + (s.sector_name ? ' · ' + esc(s.sector_name) : '') + '</div>'
+                        : (s.trend_status ? '<div class="os-trend"><i class="fas fa-arrow-trend-up"></i> ' + esc(s.trend_status) + (s.sector_name ? ' · ' + esc(s.sector_name) : '') + '</div>' : '')) +
+                '</a>';
+            }
+
             function renderTodayOpp(d) {
                 const mEl = document.getElementById('ovMarket');
                 const el = document.getElementById('ovHot');
                 const market = (d && d.market) || null;
                 const items = (d && Array.isArray(d.items)) ? d.items.slice(0, 3) : []; // trang chủ: top 3
-                oppHasStocks = items.length > 0; // block cơ hội có mã → "Tin tức quan trọng" hiển thị 6 tin
                 if (mEl) {
                     if (!market || !market.status) { mEl.innerHTML = ''; mEl.className = 'ov-market'; }
                     else {
@@ -571,36 +633,29 @@
                             (market.status === 'negative' && market.message ? '<span class="om-note">' + esc(market.message) + '</span>' : '');
                     }
                 }
-                if (!items.length) {
-                    el.innerHTML = '<div class="ov-empty">Chưa ghi nhận đủ tín hiệu nổi bật trong phiên hôm nay.</div>';
-                    refreshNewsCount(); // không có mã nào → tin tức hiển thị 9 tin
-                    return;
-                }
-                el.innerHTML = items.map(function(s) {
-                    const chips = [];
-                    chips.push('<span class="om-chip idx"><i class="fas fa-coins"></i> ' + omLiq(Number(s.price) * Number(s.volume)) + '</span>');
-                    if (s.volume_ratio > 0) chips.push('<span class="om-chip ' + (s.volume_ratio >= 1.5 ? 'hot' : s.volume_ratio >= 1.2 ? 'up' : '') + '"><i class="fas fa-chart-line"></i> V ' + s.volume_ratio.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'x TB20</span>');
-                    if (s.rsi != null) chips.push('<span class="om-chip up"><i class="fas fa-tachometer-alt"></i> RSI ' + fmt(s.rsi, 0) + '</span>');
-                    const reasons = (Array.isArray(s.reasons) && s.reasons.length ? s.reasons : []).slice(0, 3);
-                    return '<a class="ov-stock opp" href="' + esc(stockHref(s.symbol)) + '" data-symbol="' + esc(s.symbol) + '">' +
-                        '<div class="os-top"><div><div class="os-sym">' + esc(s.symbol) + '</div><div class="os-name">' + esc(s.name) + '</div></div>' +
-                        '<div class="os-score" title="' + esc(OM_TOOLTIP) + '"><span class="os-score-num">' + (Number(s.score) || 0) + '</span><span class="os-score-lb">/100</span></div></div>' +
-                        '<div class="os-price">' + fmt(s.price, 0) + '</div>' +
-                        '<div class="os-pct ' + cls(s.percent_change) + '">' + pct(s.percent_change) + '</div>' +
-                        '<div class="os-meta">' + chips.join('') + '</div>' +
-                        (reasons.length ? '<ul class="os-reasons">' + reasons.map(function(r) { return '<li><i class="fas fa-check"></i><span>' + esc(r) + '</span></li>'; }).join('') + '</ul>' : '') +
-                        (s.trend_status ? '<div class="os-trend"><i class="fas fa-arrow-trend-up"></i> ' + esc(s.trend_status) + (s.sector_name ? ' · ' + esc(s.sector_name) : '') + '</div>' : '') +
-                    '</a>';
-                }).join('');
-                el.querySelectorAll('.ov-stock').forEach(function(c) {
-                    c.addEventListener('click', function(e) {
-                        // Giữ href thật để hover hiện URL; Ctrl/Cmd/Shift + click → trình duyệt mở tab mới.
-                        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                        e.preventDefault();
-                        openStock(c.getAttribute('data-symbol'));
+                const paint = function(list) {
+                    oppHasStocks = list.length > 0; // block cơ hội có mã → "Tin tức quan trọng" hiển thị 6 tin
+                    if (!list.length) {
+                        el.innerHTML = '<div class="ov-empty">Chưa ghi nhận đủ tín hiệu nổi bật trong phiên hôm nay.</div>';
+                        refreshNewsCount(); // không có mã nào → tin tức hiển thị 9 tin
+                        return;
+                    }
+                    el.innerHTML = list.map(oppCardHtml).join('');
+                    el.querySelectorAll('.ov-stock').forEach(function(c) {
+                        c.addEventListener('click', function(e) {
+                            // Giữ href thật để hover hiện URL; Ctrl/Cmd/Shift + click → trình duyệt mở tab mới.
+                            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            openStock(c.getAttribute('data-symbol'));
+                        });
                     });
-                });
-                refreshNewsCount();
+                    refreshNewsCount();
+                };
+                if (items.length >= 3) { paint(items); return; }
+                // Chưa đủ 3 mã cơ hội → hiển thị thêm mã khối ngoại mua mạnh (cùng cấu trúc card).
+                return buildForeignBuyFallback(items, 3 - items.length)
+                    .then(function(extra) { paint(items.concat(extra).slice(0, 3)); })
+                    .catch(function() { paint(items); });
             }
 
             // ---------- Market Radar ----------
@@ -739,23 +794,7 @@
                 });
             }
 
-            // ---------- News (card grid + ticker %) ----------
-            let NEWS_SYMS = {};
-            function setNewsSyms(symMap) { NEWS_SYMS = symMap || {}; }
-            function extractNewsTickers(n) {
-                const cands = [];
-                const push = function(t) {
-                    t = String(t || '').trim().toUpperCase();
-                    if (/^[A-Z]{2,4}$/.test(t) && NEWS_SYMS[t]) cands.push(t);
-                };
-                String(n.tags || '').split(',').forEach(push);
-                const body = String(n.title || '') + ' ' + String(n.summary || '');
-                const m = body.match(/\b[A-Z]{3}\b/g) || [];
-                m.forEach(push);
-                const uniq = [];
-                cands.forEach(function(t) { if (uniq.indexOf(t) < 0) uniq.push(t); });
-                return uniq.slice(0, 3);
-            }
+            // ---------- News (card grid) ----------
             // Số tin sẽ hiển thị theo trạng thái block "Cơ hội nổi bật hôm nay".
             function newsShowCount() { return oppHasStocks === false ? NEWS_LIMIT_NO_OPP : NEWS_LIMIT_WITH_OPP; }
             function newsTs(n) { const t = Date.parse((n && (n.published_at || n.created_at)) || ''); return isFinite(t) ? t : 0; }
@@ -782,17 +821,10 @@
                     const img = n.image_url
                         ? '<img class="ni-img" src="' + esc(n.image_url) + '" alt="" loading="lazy">'
                         : '<div class="ni-imgph"><i class="fas fa-newspaper"></i></div>';
-                    const tags = extractNewsTickers(n).map(function(t) {
-                        const s = NEWS_SYMS[t];
-                        const p = Number(s.percent_change) || 0;
-                        const cls = p >= 0 ? 'pos' : 'neg';
-                        return '<span class="ni-tag ' + cls + '" data-symbol="' + esc(t) + '">' + t + ' <span class="pct">' + (p >= 0 ? '+' : '') + p.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '%</span></span>';
-                    }).join('');
                     const href = n.slug ? '/' + n.slug + '-' + n.id + '.html' : '/tintuc?id=' + n.id;
                     return '<a class="ov-news-item" href="' + esc(href) + '" data-id="' + n.id + '" data-slug="' + esc(n.slug) + '">' +
                         img +
-                        '<div class="ni-body"><div class="ni-title">' + esc(n.title) + '</div>' +
-                        '<div class="ni-tags">' + tags + '</div></div>' +
+                        '<div class="ni-body"><div class="ni-title">' + esc(n.title) + '</div></div>' +
                     '</a>';
                 }).join('');
                 el.querySelectorAll('.ni-img').forEach(function(im) {
@@ -810,13 +842,6 @@
                         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                         e.preventDefault();
                         openNews(it.getAttribute('data-id'), it.getAttribute('data-slug'));
-                    });
-                });
-                el.querySelectorAll('.ni-tag[data-symbol]').forEach(function(c) {
-                    c.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openStock(c.getAttribute('data-symbol'));
                     });
                 });
             }
@@ -991,7 +1016,7 @@
                     const secList = Object.keys(sectors).map(function(k) { return { name: k, value: sectors[k] }; }).sort(function(a, b) { return b.value - a.value; });
                     const donut = donutSvg(secList, 120, 120);
                     const legend = secList.slice(0, 4).map(function(s, i) {
-                        return '<div class="ol-row"><span class="ol-dot" style="background:' + PALETTE[i % PALETTE.length] + ';"></span><span class="ol-name">' + esc(s.name) + '</span><span class="ol-pct">' + (s.value / total * 100).toFixed(0) + '%</span></div>';
+                        return '<div class="ol-row"><span class="ol-dot" style="background:' + PALETTE[i % PALETTE.length] + ';"></span><a class="ol-name ol-sym" href="' + esc(stockHref(s.name)) + '" data-symbol="' + esc(s.name) + '">' + esc(s.name) + '</a><span class="ol-pct">' + (s.value / total * 100).toFixed(0) + '%</span></div>';
                     }).join('');
                     el.innerHTML =
                         '<div class="op-total-label">Tổng giá trị</div><div class="op-total">' + fmtMoney(total) + ' đ</div>' +
@@ -999,6 +1024,17 @@
                         '<div class="op-donut-row"><div class="op-donut">' + donut + '<div class="op-center"><span class="n">' + list.length + '</span><span class="l">vị thế</span></div></div>' +
                         '<div class="op-legend">' + legend + '</div></div>' +
                         '<a class="op-link" href="/quan-ly-tai-san/phan-tich-tai-san">Xem chi tiết quản lý tài sản →</a>';
+                    el.querySelectorAll('.ol-sym[data-symbol]').forEach(function(a) {
+                        a.addEventListener('click', function(e) {
+                            // Chỉ text mã là hyperlink (href thật) → phần còn lại của dòng không click được.
+                            // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
+                            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                            if (window.parent && window.parent !== window) {
+                                e.preventDefault();
+                                openStock(a.getAttribute('data-symbol'));
+                            }
+                        });
+                    });
                 };
                 if (!token) {
                     // Chưa đăng nhập → hiển thị empty state + nút Đăng nhập để quản lý danh mục.
@@ -1270,6 +1306,8 @@
                 // Khởi động TẤT CẢ fetch song song cùng lúc
                 const dashP = fetchJson('/api/stocks/market-dashboard');
                 const screenerP = fetchJson('/api/stocks/stock-screener');
+                marketDashPromise = dashP;   // fallback "khối ngoại mua mạnh" của Cơ hội nổi bật
+                screenerPromise = screenerP;
                 let oppP;   // gán sau khi khai báo hàm loadTodayOpp() bên dưới
                 // "Cơ hội mới": snapshot backend tự cập nhật theo thị trường vào 12h trưa hằng ngày
                 let discP;
@@ -1299,14 +1337,15 @@
                     renderAi(d);
                 });
 
-                // 2) Screener: bản đồ mã (tên + % hôm nay) cho chip tin tức + rổ fallback
+                // 2) Screener: URL chuẩn cấp ngành cho link mã + rổ fallback
                 screenerP.then(function(sd) {
                     if (!sd) return;
                     notableStocks = sd.stocks || [];
-                    const symMap = {};
-                    notableStocks.forEach(function(s) { symMap[s.symbol] = s; });
-                    setNewsSyms(symMap);
                     setStockUrls(notableStocks);
+                    notableStocks.forEach(function(s) {
+                        const sym = String((s && s.symbol) || '').toUpperCase();
+                        if (sym) screenerStockMap[sym] = s;
+                    });
                 });
 
                 // 3) Cơ hội nổi bật hôm nay (engine backend); fallback rổ cũ nếu lỗi
@@ -1356,18 +1395,9 @@
                 discP = loadNewOpps(0);
 
                 // 5) Tin tức quan trọng
-                // Chip mã cổ phiếu của mỗi tin cần bản đồ mã từ screener (NEWS_SYMS). Lần load
-                // ĐẦU TIÊN, screener (payload lớn) thường về SAU tin tức → nếu chỉ render 1 lần
-                // thì tin không có chip mã (phải chuyển trang rồi quay lại mới thấy). Vì vậy:
-                // render ngay khi có tin, rồi VẼ LẠI khi bản đồ mã về.
                 newsP.then(function(buckets) {
                     if (!buckets) return;
                     renderNews(buckets);
-                    if (!Object.keys(NEWS_SYMS).length) {
-                        screenerP.then(function() {
-                            if (Object.keys(NEWS_SYMS).length) renderNews();
-                        });
-                    }
                 });
 
                 // Widget danh mục — độc lập với các block trên

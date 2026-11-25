@@ -236,11 +236,10 @@
             background: #fafbfc;
         }
         .kp-table tbody td { padding: 9px 10px; border-bottom: 1px solid #f2f4f8; font-size: 13px; }
-        .kp-table tbody tr { cursor: pointer; transition: background 0.15s; }
-        .kp-table tbody tr:hover { background: #f6faf9; }
         .kp-table .rk-rank { font-size: 11.5px; font-weight: 800; color: #b9c4d3; width: 34px; }
         .kp-table .rk-sym { font-weight: 800; }
-        .kp-table .rk-sym a { color: inherit; text-decoration: none; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả dòng không click được nên không đổi con trỏ/nền. */
+        .kp-table .rk-sym a { color: inherit; text-decoration: none; cursor: pointer; }
         .kp-table .rk-sym a:hover { color: #008080; text-decoration: underline; }
         .kp-table .rk-name { color: #8a99b1; font-size: 12px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .kp-table .rk-val { font-weight: 700; }
@@ -334,7 +333,7 @@
         body.dark-mode .kp-rank-tabs button.active:hover { background: linear-gradient(135deg, #009090, #00b09a); color: #fff; border-color: #4dd8c4; }
         body.dark-mode .kp-table thead th { background: #161b22; border-bottom-color: #21262d; color: #8b949e; }
         body.dark-mode .kp-table tbody td { border-bottom-color: #21262d; }
-        body.dark-mode .kp-table tbody tr:hover { background: #1a1f26; }
+        body.dark-mode .kp-table .rk-sym a:hover { color: #4db6b6; }
         body.dark-mode .kp-table .rk-name { color: #8b949e; }
         body.dark-mode .kp-live { color: #4dd8c4; background: rgba(77, 216, 196, 0.12); border-color: rgba(77, 216, 196, 0.35); }
         body.dark-mode .kp-live.paused { color: #e6c36a; background: rgba(230, 195, 106, 0.12); border-color: rgba(230, 195, 106, 0.35); }
@@ -919,7 +918,7 @@
                         nextCells[r.symbol] = cur;
                         let priceCls = '';
                         if (prev && prev.price !== cur.price) priceCls = cur.price >= prev.price ? 'cell-up' : 'cell-down';
-                        return '<tr data-symbol="' + esc(r.symbol) + '">' +
+                        return '<tr>' +
                             '<td class="rk-rank">' + (i + 1) + '</td>' +
                             '<td class="rk-sym"><a href="' + esc(stockHref(r.symbol)) + '" data-symbol="' + esc(r.symbol) + '">' + esc(r.symbol) + '</a><span data-div="' + esc(r.symbol) + '"></span></td>' +
                             '<td class="rk-name" title="' + esc(r.name) + '">' + esc(r.name) + '</td>' +
@@ -933,12 +932,13 @@
                 // Free + tab bị khóa → bọc bảng vào zone rồi làm mờ (thanh tab ở trên vẫn thấy).
                 rankEl.innerHTML = locked ? '<div class="rk-zone">' + tableHtml + '</div>' : tableHtml;
                 if (!locked) {
-                    rankEl.querySelectorAll('tr[data-symbol]').forEach(function(tr) {
-                        tr.addEventListener('click', function(e) {
-                            // Ô mã là hyperlink (href thật) → nhường Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
+                    rankEl.querySelectorAll('.rk-sym a[data-symbol]').forEach(function(a) {
+                        a.addEventListener('click', function(e) {
+                            // Chỉ text mã là hyperlink (href thật) → các ô khác trong dòng không click được.
+                            // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
                             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                             e.preventDefault();
-                            openStock(tr.getAttribute('data-symbol'));
+                            openStock(a.getAttribute('data-symbol'));
                         });
                     });
                 } else if (gate) {

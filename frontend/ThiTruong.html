@@ -191,10 +191,9 @@
         .tt-vn30-table { width: 100%; border-collapse: collapse; }
         .tt-vn30-table thead th { position: sticky; top: 0; background: #fff; z-index: 2; font-size: 11px; color: #8a99b1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef1f5; }
         .tt-vn30-table tbody td { padding: 8px 10px; border-bottom: 1px solid #f2f4f8; font-size: 12.5px; white-space: nowrap; }
-        .tt-vn30-row { cursor: pointer; }
-        .tt-vn30-row:hover td { background: #f0fbf9; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả dòng không click được nên không đổi con trỏ/nền. */
         .tt-vn30-sym { font-weight: 700; }
-        .tt-vn30-sym .tt-vn30-symlink { color: inherit; text-decoration: none; }
+        .tt-vn30-sym .tt-vn30-symlink { color: inherit; text-decoration: none; cursor: pointer; }
         .tt-vn30-sym .tt-vn30-symlink:hover { color: #008080; text-decoration: underline; }
         .tt-vn30-name { font-size: 11px; color: #8a99b1; font-weight: 500; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tt-vn30-price { font-weight: 700; }
@@ -206,18 +205,21 @@
         .tt-radar-col { border: 1px solid #eef1f5; border-radius: 12px; padding: 12px; background: #fafbfd; }
         .tt-radar-col h3 { font-size: 12px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
         .tt-radar-col h3 i { color: #008080; }
-        .tt-radar-item { display: block; font-size: 12.5px; padding: 5px 4px; border-bottom: 1px dashed #eef1f5; cursor: pointer; border-radius: 6px; text-decoration: none; color: inherit; }
-        .tt-radar-item:hover { background: #f0fbf9; }
+        .tt-radar-item { display: block; font-size: 12.5px; padding: 5px 4px; border-bottom: 1px dashed #eef1f5; border-radius: 6px; color: inherit; }
         .tt-radar-item:last-child { border-bottom: none; }
         .tt-radar-item .rr-sym { font-weight: 700; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả dòng không click được nên không đổi con trỏ/nền. */
+        .tt-radar-symlink { color: inherit; text-decoration: none; cursor: pointer; }
+        .tt-radar-symlink:hover { color: #008080; text-decoration: underline; }
         .tt-radar-item .rr-pct { float: right; font-weight: 700; }
         .tt-radar-empty { color: #8a99b1; font-size: 12px; }
 
         /* ===== AI ===== */
         .tt-ai { flex: 1; border-color: rgba(0,128,128,0.35); background: linear-gradient(180deg, #ffffff, #f2fbfa); }
         .tt-ai-body { font-size: 13.5px; color: #33415e; }
+        /* Chỉ text mã là link tới trang chi tiết CP; phần chữ còn lại của câu không click được. */
         .tt-ai-body .ai-sym { font-weight: 700; cursor: pointer; text-decoration: none; color: inherit; }
-        .tt-ai-body .ai-sym:hover { color: #008080; }
+        .tt-ai-body .ai-sym:hover { color: #008080; text-decoration: underline; }
         .tt-ai-body p { margin-bottom: 8px; }
         .tt-ai-body .ai-tag { display: inline-block; background: rgba(0,128,128,0.10); color: #008080; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin-right: 5px; font-size: 12px; }
 
@@ -230,8 +232,11 @@
         .tt-news-ph { flex: 0 0 auto; width: 60px; height: 48px; border-radius: 8px; background: #f1f4f8; color: #8a99b1; display: flex; align-items: center; justify-content: center; font-size: 14px; }
         .tt-news-body { min-width: 0; display: flex; flex-direction: column; }
         .tt-ev .te-title, .tt-n-item .ni-title { font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+        /* Tin nổi bật: di chuột CHỈ đổi màu tiêu đề (chuẩn theo block "Tin tức liên quan" ở trang
+           chi tiết cổ phiếu), KHÔNG tô nền/nâng cả tin. */
+        .tt-n-item .ni-title { transition: color 0.3s ease; }
+        .tt-n-item:hover .ni-title { color: #008080; }
         .tt-ev .te-date, .tt-n-item .ni-date { font-size: 11px; color: #8a99b1; margin-top: 3px; }
-        .tt-news-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
         /* Danh sách tin nổi bật: tối thiểu 6 tin đầu, các tin còn lại cuộn dọc (ẩn thanh cuộn).
            Block này là block DUY NHẤT giãn ra trong sidebar: khi "Lịch sự kiện thị trường"
            ngắn lại thì nó cao lên bù vào đúng phần chỗ trống đó (xem fitNewsScroll()). */
@@ -259,16 +264,14 @@
         .tt-ev-desc { font-size: 11.5px; color: #4a5a72; line-height: 1.5; margin-top: 3px; }
         .tt-ev-scroll { max-height: 470px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; padding-right: 2px; }
         .tt-ev-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
-        .tt-n-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 20px; background: rgba(0,128,128,0.09); color: #008080; border: 1px solid rgba(0,128,128,0.18); cursor: pointer; }
-        .tt-n-tag:hover { border-color: #008080; }
-        .tt-n-tag.neg { background: #fdeaea; color: #d0314e; border-color: rgba(208,49,78,0.2); }
-        .tt-n-tag .pct { font-weight: 800; margin-left: 2px; }
         /* Không giãn: chỗ trống dư trong cột để cho "Tin tức nổi bật" hưởng */
         .tt-impact-card { flex: 0 0 auto; }
-        .tt-impact-row { display: grid; grid-template-columns: 46px 1fr 70px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f2f4f8; cursor: pointer; text-decoration: none; color: inherit; }
-        .tt-impact-row:hover { background: #f0fbf9; border-radius: 6px; }
+        .tt-impact-row { display: grid; grid-template-columns: 46px 1fr 70px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f2f4f8; color: inherit; }
         .tt-impact-row:last-child { border-bottom: none; }
         .tt-impact-sym { font-weight: 700; font-size: 12.5px; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả dòng không click được nên không đổi con trỏ/nền. */
+        .tt-impact-symlink { color: inherit; text-decoration: none; cursor: pointer; }
+        .tt-impact-symlink:hover { color: #008080; text-decoration: underline; }
         .tt-impact-bar { background: #f1f4f8; height: 6px; border-radius: 4px; overflow: hidden; }
         .tt-impact-bar i { display: block; height: 100%; border-radius: 4px; }
         .tt-impact-val { text-align: right; font-size: 11.5px; color: #6b7a8f; }
@@ -325,22 +328,24 @@
         body.dark-mode .tt-chart-select:hover { border-color: #30363d; }
         body.dark-mode .tt-flow-card,
         body.dark-mode .tt-radar-col { background: #1c2128; border-color: #30363d; }
-        body.dark-mode .tt-radar-item:hover { background: #10151c; }
+        body.dark-mode .tt-radar-symlink:hover { color: #4db6b6; }
         body.dark-mode .tt-sector-row { border-bottom-color: #21262d; }
         body.dark-mode .tt-sector-bar-wrap { background: #21262d; }
         body.dark-mode .tt-chip { background: #21262d; color: #adbac7; }
         body.dark-mode .tt-vn30-table thead th { background: #161b22; color: #9fb0c7; border-bottom-color: #21262d; }
         body.dark-mode .tt-vn30-table tbody td { border-bottom-color: #21262d; }
-        body.dark-mode .tt-vn30-row:hover td { background: #10151c; }
         body.dark-mode .tt-vn30-name, body.dark-mode .tt-vn30-num { color: #9fb0c7; }
+        body.dark-mode .tt-vn30-sym .tt-vn30-symlink:hover { color: #4db6b6; }
         body.dark-mode .tt-vn30-scroll::-webkit-scrollbar-thumb { background: #39414d; }
         body.dark-mode .tt-ai { background: linear-gradient(180deg, #161b22, #0e2322); border-color: rgba(0,128,128,0.4); }
         body.dark-mode .tt-ai-body { color: #d7dee8; }
+        body.dark-mode .tt-ai-body .ai-sym:hover { color: #4db6b6; }
         body.dark-mode .tt-ev,
         body.dark-mode .tt-n-item,
         body.dark-mode .tt-impact-row { border-bottom-color: #21262d; }
+        body.dark-mode .tt-n-item:hover .ni-title { color: #4db6b6; }
         body.dark-mode .tt-impact-bar { background: #21262d; }
-        body.dark-mode .tt-impact-row:hover { background: #10151c; }
+        body.dark-mode .tt-impact-symlink:hover { color: #4db6b6; }
         body.dark-mode .tt-news-ph { background: #1c2128; color: #adbac7; }
         body.dark-mode .tt-ev-item { background: #1c2128; border-color: #21262d; }
         body.dark-mode .tt-ev-item:hover { border-color: rgba(0,128,128,0.5); }
@@ -348,9 +353,6 @@
         body.dark-mode .tt-ev-desc { color: #adbac7; }
         body.dark-mode .tt-ev-note { color: #9fb0c7; }
         body.dark-mode .tt-ev-scroll::-webkit-scrollbar-thumb { background: #39414d; }
-        body.dark-mode .tt-n-tag { background: rgba(0,128,128,0.15); color: #4db6b6; border-color: rgba(0,128,128,0.3); }
-        body.dark-mode .tt-n-tag:hover { border-color: #4db6b6; }
-        body.dark-mode .tt-n-tag.neg { background: rgba(208,49,78,0.15); color: #ff8b8b; border-color: rgba(208,49,78,0.3); }
         body.dark-mode .tt-loading { color: #adbac7; }
         body.dark-mode .tt-map-btn { background: #161b22; border-color: #30363d; color: #adbac7; }
         body.dark-mode .tt-map-btn:hover { border-color: #4db6b6; color: #4db6b6; }
@@ -850,13 +852,16 @@
                     wrap.innerHTML = '<div class="tt-vn30-scroll"><table class="tt-vn30-table"><thead><tr>' +
                         '<th>Mã</th><th>Giá</th><th>% HN</th><th>30 ngày</th><th>P/E</th><th>P/B</th>' +
                         '</tr></thead><tbody>' + body + '</tbody></table></div>';
-                    wrap.querySelectorAll('.tt-vn30-row').forEach(function(row) {
-                        row.addEventListener('click', function(e) {
-                            // Ô mã là hyperlink (href thật) → giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
+                    wrap.querySelectorAll('.tt-vn30-symlink').forEach(function(link) {
+                        link.addEventListener('click', function(e) {
+                            // Chỉ text mã là hyperlink (href thật) → các ô khác trong dòng không click được.
+                            // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
                             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                            e.preventDefault();
-                            const sym = row.getAttribute('data-symbol');
-                            if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: sym }, '*');
+                            if (window.parent && window.parent !== window) {
+                                e.preventDefault();
+                                const sym = link.getAttribute('data-symbol');
+                                window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: sym }, '*');
+                            }
                         });
                     });
                     // Screener (bản đồ ngành) có thể về sau → nâng href ô mã lên URL chuẩn cấp ngành.
@@ -869,7 +874,7 @@
 
             // ---------- Radar ----------
             function radarItem(st, pctv) {
-                return '<a class="tt-radar-item" href="' + esc(stockHref(st)) + '" data-symbol="' + esc(st) + '"><span class="rr-sym">' + esc(st) + '</span><span class="rr-pct ' + cls(pctv) + '">' + pct(pctv) + '</span></a>';
+                return '<div class="tt-radar-item"><a class="tt-radar-symlink rr-sym" href="' + esc(stockHref(st)) + '" data-symbol="' + esc(st) + '">' + esc(st) + '</a><span class="rr-pct ' + cls(pctv) + '">' + pct(pctv) + '</span></div>';
             }
             function radarList(items, symKey, pctKey, empty) {
                 if (!items || !items.length) return '<div class="tt-radar-empty">' + empty + '</div>';
@@ -881,7 +886,7 @@
                 if (!list.length) return '<div class="tt-radar-empty">' + empty + '</div>';
                 return list.map(function(it) {
                     const net = Number(it.net_value) || 0;
-                    return '<a class="tt-radar-item" href="' + esc(stockHref(it.symbol)) + '" data-symbol="' + esc(it.symbol) + '"><span class="rr-sym">' + esc(it.symbol) + '</span><span class="rr-pct ' + (net >= 0 ? 'fc-up' : 'fc-down') + '">' + (net >= 0 ? '+' : '-') + fmt(Math.abs(net) / 1e9, 0) + ' tỷ</span></a>';
+                    return '<div class="tt-radar-item"><a class="tt-radar-symlink rr-sym" href="' + esc(stockHref(it.symbol)) + '" data-symbol="' + esc(it.symbol) + '">' + esc(it.symbol) + '</a><span class="rr-pct ' + (net >= 0 ? 'fc-up' : 'fc-down') + '">' + (net >= 0 ? '+' : '-') + fmt(Math.abs(net) / 1e9, 0) + ' tỷ</span></div>';
                 }).join('');
             }
             function renderRadar(r) {
@@ -894,7 +899,7 @@
                             radarList(r.breakout, 'symbol', 'percent_change', 'Không có mã breakout.') + '</div>' +
                         '<div class="tt-radar-col"><h3>Volume bất thường</h3>' +
                             ((r.volume_spike || []).map(function(it) {
-                                return '<a class="tt-radar-item" href="' + esc(stockHref(it.symbol)) + '" data-symbol="' + esc(it.symbol) + '"><span class="rr-sym">' + esc(it.symbol) + '</span><span class="rr-pct">' + fmt(it.volume / 1e6, 1) + ' tr</span></a>';
+                                return '<div class="tt-radar-item"><a class="tt-radar-symlink rr-sym" href="' + esc(stockHref(it.symbol)) + '" data-symbol="' + esc(it.symbol) + '">' + esc(it.symbol) + '</a><span class="rr-pct">' + fmt(it.volume / 1e6, 1) + ' tr</span></div>';
                             }).join('') || '<div class="tt-radar-empty">Chưa có dữ liệu.</div>') + '</div>' +
                         '<div class="tt-radar-col"><h3>Nhóm suy yếu</h3>' +
                             radarList(r.weak, 'symbol', 'percent_change', 'Không có mã giảm.') + '</div>' +
@@ -1034,6 +1039,18 @@
                 };
                 img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
             }
+            // Gom nhóm cho bản đồ: mặc định theo sector. Riêng "Tài chính" gộp nhiều ngành rất khác nhau
+            // (bất động sản / ngân hàng / chứng khoán / bảo hiểm) → tách theo ngành cho dễ đọc.
+            const MAP_SPLIT_SECTORS = { 'tai-chinh': true };
+            const MAP_INDUSTRY_LABEL = { 'dich-vu-tai-chinh': 'Chứng khoán' };
+            function mapGroupName(s) {
+                const sec = String(s.sector || '').trim();
+                const ind = String(s.industry || '').trim();
+                if (MAP_SPLIT_SECTORS[sec] && ind) {
+                    return MAP_INDUSTRY_LABEL[ind] || String(s.industryName || '').trim() || String(s.sectorName || sec);
+                }
+                return String(s.sectorName || sec || 'Khác').trim() || 'Khác';
+            }
             async function loadMarketMap() {
                 const slot = document.getElementById('ttMapSlot');
                 if (!slot) return;
@@ -1049,7 +1066,7 @@
                     // Gộp theo nhóm ngành — tất cả trong 1 khung (nested treemap)
                     const groups = {};
                     stocks.forEach(function(s) {
-                        const key = String(s.sectorName || s.sector || 'Khác').trim() || 'Khác';
+                        const key = mapGroupName(s);
                         (groups[key] = groups[key] || []).push(s);
                     });
                     const groupList = Object.keys(groups).map(function(k) { return { name: k, items: groups[k] }; });
@@ -1151,9 +1168,6 @@
             }
 
             // ---------- Sidebar ----------
-            // Mã cổ phiếu hợp lệ để trích từ nội dung tin
-            let NEWS_SYMS = {};
-            function setNewsSyms(symMap) { NEWS_SYMS = symMap || {}; }
             // URL CHUẨN của 1 mã: /co-phieu/nganh/{sector}/{industry}/{MÃ} (bản đồ ngành lấy từ screener).
             const STOCK_URLS = {};
             function stockHref(sym) {
@@ -1179,32 +1193,10 @@
                     if (STOCK_URLS[sym]) a.setAttribute('href', STOCK_URLS[sym]);
                 });
             }
-            function extractNewsTickers(n) {
-                const cands = [];
-                const push = function(t) {
-                    t = String(t || '').trim().toUpperCase();
-                    if (/^[A-Z]{2,4}$/.test(t) && NEWS_SYMS[t]) cands.push(t);
-                };
-                String(n.tags || '').split(',').forEach(push);
-                const body = String(n.title || '') + ' ' + String(n.summary || '') + ' ' + String(n.content || '');
-                const m = body.match(/\b[A-Z]{3}\b/g) || [];
-                m.forEach(push);
-                const uniq = [];
-                cands.forEach(function(t) { if (uniq.indexOf(t) < 0) uniq.push(t); });
-                return uniq.slice(0, 3);
-            }
             function newsImg(n) {
                 return n.image_url
                     ? '<img class="tt-news-img" src="' + esc(n.image_url) + '" alt="" loading="lazy">'
                     : '<div class="tt-news-ph"><i class="fas fa-newspaper"></i></div>';
-            }
-            function newsTags(n) {
-                return extractNewsTickers(n).map(function(t) {
-                    const s = NEWS_SYMS[t];
-                    const p = Number(s && s.percent_change) || 0;
-                    const cls = p >= 0 ? '' : 'neg';
-                    return '<span class="tt-n-tag ' + cls + '" data-symbol="' + esc(t) + '">' + t + (s ? '<span class="pct">' + (p >= 0 ? '+' : '') + p.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '%</span>' : '') + '</span>';
-                }).join('');
             }
             // ---------- Lịch sự kiện thị trường (sự kiện SẮP DIỄN RA) ----------
             // Nguồn: /api/asset-events/upcoming — TOÀN BỘ cổ phiếu 3 sàn (HOSE/HNX/UPCOM)
@@ -1324,16 +1316,15 @@
                     return '<a class="tt-n-item" href="' + esc(href) + '" data-news="' + esc(n.id) + '" data-slug="' + esc(n.slug || '') + '">' +
                         newsImg(n) +
                         '<div class="tt-news-body"><div class="ni-title">' + esc(n.title) + '</div>' +
-                        '<div class="tt-news-tags">' + newsTags(n) + '</div>' +
                         '<div class="ni-date">' + fmtDate(n.published_at || n.created_at) + '</div></div></a>';
                 }).join('');
                 const maxImp = Math.max.apply(null, (impact || []).map(function(i) { return i.impact; }).concat([1]));
                 const imp = (impact || []).map(function(i) {
                     const w = Math.round(Math.min(100, Math.max(4, i.impact / maxImp * 100)));
-                    return '<a class="tt-impact-row" href="' + esc(stockHref(i.symbol)) + '" data-symbol="' + esc(i.symbol) + '">' +
-                        '<div class="tt-impact-sym">' + esc(i.symbol) + '</div>' +
+                    return '<div class="tt-impact-row">' +
+                        '<a class="tt-impact-symlink tt-impact-sym" href="' + esc(stockHref(i.symbol)) + '" data-symbol="' + esc(i.symbol) + '">' + esc(i.symbol) + '</a>' +
                         '<div class="tt-impact-bar"><i style="width:' + w + '%;background:' + (i.percent_change >= 0 ? '#008080' : '#d0314e') + ';"></i></div>' +
-                        '<div class="tt-impact-val">' + fmt(i.impact, 0) + ' tỷ</div></a>';
+                        '<div class="tt-impact-val">' + fmt(i.impact, 0) + ' tỷ</div></div>';
                 }).join('');
                 side.innerHTML =
                     '<section class="tt-card"><h2>Lịch sự kiện thị trường</h2>' +
@@ -1393,22 +1384,26 @@
                         if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: sym }, '*');
                     });
                 });
-                main.querySelectorAll('.tt-radar-item[data-symbol]').forEach(function(el) {
+                main.querySelectorAll('.tt-radar-symlink[data-symbol]').forEach(function(el) {
                     el.addEventListener('click', function(e) {
-                        // Radar item là hyperlink (href thật) → chặn điều hướng iframe,
-                        // nhường Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
+                        // Chỉ text mã là hyperlink (href thật) → phần còn lại của dòng không click được.
+                        // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
                         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                        e.preventDefault();
-                        const sym = el.getAttribute('data-symbol');
-                        if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: sym }, '*');
+                        if (window.parent && window.parent !== window) {
+                            e.preventDefault();
+                            window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: el.getAttribute('data-symbol') }, '*');
+                        }
                     });
                 });
                 main.querySelectorAll('.ai-sym[data-symbol]').forEach(function(el) {
                     el.addEventListener('click', function(e) {
+                        // Chỉ text mã là hyperlink (href thật) → phần chữ còn lại không click được.
+                        // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
                         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                        e.preventDefault();
-                        const sym = el.getAttribute('data-symbol');
-                        if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: sym }, '*');
+                        if (window.parent && window.parent !== window) {
+                            e.preventDefault();
+                            window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: el.getAttribute('data-symbol') }, '*');
+                        }
                     });
                 });
                 main.querySelectorAll('.rh-sym[data-symbol]').forEach(function(el) {
@@ -1417,13 +1412,15 @@
                         if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: sym }, '*');
                     });
                 });
-                side.querySelectorAll('[data-symbol]:not(.tt-ev-item)').forEach(function(el) {
+                side.querySelectorAll('.tt-impact-symlink[data-symbol]').forEach(function(el) {
                     el.addEventListener('click', function(e) {
-                        // Chip mã nằm TRONG thẻ tin (hyperlink) → chặn điều hướng mặc định của thẻ.
-                        e.preventDefault();
-                        e.stopPropagation();
-                        const sym = el.getAttribute('data-symbol');
-                        if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: sym }, '*');
+                        // Chỉ text mã là hyperlink (href thật) → phần còn lại của dòng không click được.
+                        // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
+                        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                        if (window.parent && window.parent !== window) {
+                            e.preventDefault();
+                            window.parent.postMessage({ type: 'vinafintech-open-stock', symbol: el.getAttribute('data-symbol') }, '*');
+                        }
                     });
                 });
                 side.querySelectorAll('[data-news]:not(.tt-ev-item)').forEach(function(el) {
@@ -1502,9 +1499,6 @@
                 ]).then(function(arrs) {
                     const pops = Array.isArray(arrs[0]) ? arrs[0] : ((arrs[0] && arrs[0].items) || []);
                     const sd = arrs[1];
-                    const symMap = {};
-                    (sd && sd.stocks || []).forEach(function(s) { symMap[s.symbol] = s; });
-                    setNewsSyms(symMap);
                     setStockUrls(sd && sd.stocks);
                     renderSide(pops, imp);
                     fitNewsScroll();

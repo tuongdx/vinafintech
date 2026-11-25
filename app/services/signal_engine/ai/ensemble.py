@@ -3,9 +3,11 @@
 Mục tiêu (spec §7): giảm variance, giảm ảnh hưởng của noise → prediction ổn định hơn.
 Prediction ensemble **KHÔNG** được dùng trực tiếp làm BUY/SELL (spec §2, §7).
 
-Hiện trạng: cả 2 model chưa train ⇒ ``status = MODEL_NOT_TRAINED``,
-``ensemble_prediction = None``, ``agreement = None``. Tầng scoring sẽ TỰ ĐỘNG
-KHÔNG tính điểm AI (và renormalize trọng số) thay vì bịa số.
+Trạng thái model do checkpoint quyết định (xem ``ai/base.py``):
+- Chưa có checkpoint ⇒ ``MODEL_NOT_TRAINED``, ``ensemble_prediction = None``, tầng scoring
+  TỰ ĐỘNG bỏ thành phần AI và renormalize trọng số (không bịa số).
+- Có checkpoint (train bằng ``scripts/train_signal_models.py``) ⇒ model dự đoán
+  ``probability_up`` cho từng mã; ensemble lấy trung bình xác suất + đo mức đồng thuận.
 """
 from __future__ import annotations
 

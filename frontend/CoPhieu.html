@@ -121,10 +121,9 @@
         .cp-table-wrap thead th .sort-arrow { font-size: 11px; margin-left: 4px; color: #b8c2d0; }
         .cp-table-wrap thead th .sort-arrow i.fa-sort-up, .cp-table-wrap thead th .sort-arrow i.fa-sort-down { color: #008080; }
         .cp-table-wrap tbody td { padding: 10px 12px; border-bottom: 1px solid #f4f6f9; font-size: 13px; white-space: nowrap; }
-        .cp-table-wrap tbody tr { cursor: pointer; transition: background 0.15s; }
-        .cp-table-wrap tbody tr:hover { background: #f6faf9; }
         .td-sym { font-weight: 700; }
-        .td-sym .td-symlink { color: inherit; text-decoration: none; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả dòng không click được nên không đổi con trỏ/nền. */
+        .td-sym .td-symlink { color: inherit; text-decoration: none; cursor: pointer; }
         .td-sym .td-symlink:hover { color: #008080; text-decoration: underline; }
         .td-sym .td-name { display: block; font-size: 11px; font-weight: 500; color: #8a99b1; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .pos { color: #0f7b3a; } .neg { color: #d0314e; }
@@ -168,13 +167,15 @@
         .cp-tabs button.active { background: #008080; color: #fff; }
         .cp-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
         .cp-card {
-            display: block; text-decoration: none; color: inherit;
-            background: #fff; border: 1px solid #e9edf2; border-radius: 13px; padding: 12px; cursor: pointer;
-            box-shadow: 0 1px 3px rgba(15,23,42,0.05); transition: box-shadow 0.2s, transform 0.2s;
+            display: block; color: inherit;
+            background: #fff; border: 1px solid #e9edf2; border-radius: 13px; padding: 12px;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.05);
         }
-        .cp-card:hover { box-shadow: 0 6px 18px rgba(15,23,42,0.10); transform: translateY(-2px); }
         .cp-card .cc-top { display: flex; align-items: center; justify-content: space-between; }
         .cp-card .cc-sym { font-weight: 800; font-size: 14px; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả thẻ không click được nên không đổi con trỏ/nền. */
+        .cp-card .cc-symlink { color: inherit; text-decoration: none; cursor: pointer; }
+        .cp-card .cc-symlink:hover { color: #008080; text-decoration: underline; }
         .cp-card .cc-score { font-size: 11px; font-weight: 700; color: #008080; background: rgba(0,128,128,0.10); padding: 2px 8px; border-radius: 20px; }
         .cp-card .cc-name { font-size: 11px; color: #8a99b1; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .cp-card .cc-price { font-size: 16px; font-weight: 800; margin-top: 8px; }
@@ -196,7 +197,7 @@
         body.dark-mode .cp-table-head { border-bottom-color: #21262d; }
         body.dark-mode .cp-table-wrap thead th { background: #1c2128; border-bottom-color: #21262d; color: #adbac7; }
         body.dark-mode .cp-table-wrap tbody td { border-bottom-color: #21262d; }
-        body.dark-mode .cp-table-wrap tbody tr:hover { background: #1a1f26; }
+        body.dark-mode .td-sym .td-symlink:hover, body.dark-mode .cp-card .cc-symlink:hover { color: #4db6b6; }
         body.dark-mode .cp-pager { border-top-color: #21262d; }
         body.dark-mode .cp-pager button { background: #21262d; border-color: #30363d; color: #adbac7; }
         body.dark-mode .cp-pager button.active { background: #008080; border-color: #008080; color: #fff; }
@@ -610,8 +611,8 @@
                     { k: 'net_profit_growth', t: 'Tăng trưởng' }, { k: 'score', t: 'Score', tip: SCORE_TIP }
                 ];
                 const body = rows.length ? rows.map(function(s) {
-                    return '<tr data-symbol="' + esc(s.symbol) + '">' +
-                        '<td><div class="td-sym"><a class="td-symlink" href="' + esc(stockUrl(s.symbol)) + '">' + esc(s.symbol) + '</a><span data-div="' + esc(s.symbol) + '"></span><span class="td-name">' + esc(s.name) + '</span></div></td>' +
+                    return '<tr>' +
+                        '<td><div class="td-sym"><a class="td-symlink" href="' + esc(stockUrl(s.symbol)) + '" data-symbol="' + esc(s.symbol) + '">' + esc(s.symbol) + '</a><span data-div="' + esc(s.symbol) + '"></span><span class="td-name">' + esc(s.name) + '</span></div></td>' +
                         '<td>' + fmt(s.price, 0) + '</td>' +
                         '<td class="' + cls(s.percent_change) + '">' + pct(s.percent_change) + '</td>' +
                         '<td>' + fmtGtgd(s.volume * s.price) + '</td>' +
@@ -704,12 +705,13 @@
                             renderTable();
                         });
                     });
-                    tableCard.querySelectorAll('tbody tr[data-symbol]').forEach(function(tr) {
-                        tr.addEventListener('click', function(e) {
-                            // Ô mã là hyperlink (href thật) → giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
+                    tableCard.querySelectorAll('.td-symlink[data-symbol]').forEach(function(a) {
+                        a.addEventListener('click', function(e) {
+                            // Chỉ text mã là hyperlink (href thật) → các ô khác trong dòng không click được.
+                            // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
                             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                             e.preventDefault();
-                            openStock(tr.getAttribute('data-symbol'));
+                            openStock(a.getAttribute('data-symbol'));
                         });
                     });
                 }
@@ -756,14 +758,14 @@
                         }).join('') + '</div></div>';
                 const cardsHtml =
                     '<div class="cp-cards" id="cpCards">' + list.map(function(s) {
-                        return '<a class="cp-card" href="' + esc(stockUrl(s.symbol)) + '" data-symbol="' + esc(s.symbol) + '">' +
-                            '<div class="cc-top"><span class="cc-sym">' + esc(s.symbol) + '</span><span class="cc-score" title="' + esc(SCORE_TIP) + '">Score ' + s.score + '</span></div>' +
+                        return '<div class="cp-card">' +
+                            '<div class="cc-top"><a class="cc-symlink cc-sym" href="' + esc(stockUrl(s.symbol)) + '" data-symbol="' + esc(s.symbol) + '">' + esc(s.symbol) + '</a><span class="cc-score" title="' + esc(SCORE_TIP) + '">Score ' + s.score + '</span></div>' +
                             '<div class="cc-name">' + esc(s.name) + '</div>' +
                             '<div class="cc-price">' + fmt(s.price, 0) + '</div>' +
                             '<div class="cc-pct ' + cls(s.percent_change) + '">' + pct(s.percent_change) + '</div>' +
                             '<div class="cc-spark" id="spark-' + esc(s.symbol) + '"><span style="color:#8a99b1;font-size:11px;">Đang tải…</span></div>' +
                             '<div class="cc-meta"><span>P/E ' + (s.pe_ratio > 0 ? fmt(s.pe_ratio, 1) : '--') + '</span><span>' + fmtCap(s.market_cap) + '</span></div>' +
-                        '</a>';
+                        '</div>';
                     }).join('') + '</div>';
 
                 // Tiêu đề + tab luôn HIỂN THỊ; chỉ làm mờ PHẦN NỘI DUNG (các thẻ cổ phiếu) khi block đang KHOÁ hội viên.
@@ -782,12 +784,13 @@
                         loadSparklines(activeTab);
                     });
                 });
-                notableEl.querySelectorAll('.cp-card').forEach(function(c) {
-                    c.addEventListener('click', function(e) {
-                        // Thẻ cổ phiếu là hyperlink → chặn điều hướng iframe, nhường Ctrl/Cmd/Shift mở tab mới.
+                notableEl.querySelectorAll('.cc-symlink[data-symbol]').forEach(function(a) {
+                    a.addEventListener('click', function(e) {
+                        // Chỉ text mã là hyperlink (href thật) → phần còn lại của thẻ không click được.
+                        // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
                         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                         e.preventDefault();
-                        openStock(c.getAttribute('data-symbol'));
+                        openStock(a.getAttribute('data-symbol'));
                     });
                 });
                 loadSparklines(activeTab);

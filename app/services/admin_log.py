@@ -273,6 +273,7 @@ def build_changes(before_json: str, after_json: str) -> list[dict]:
 
 # (tiền tố đường dẫn sau API prefix, key tính năng, nhãn hiển thị) — khớp CỤ THỂ trước
 _FEATURE_MAP: tuple[tuple[str, str, str], ...] = (
+    ("/admin/research", "research", "Báo cáo phân tích"),
     ("/admin/tools/import-news", "writing-tool", "Tool viết bài"),
     ("/admin/tools/crawl-tool", "crawl-tool", "Tool crawl bài viết"),
     ("/admin/tools", "writing-tool", "Tool viết bài"),

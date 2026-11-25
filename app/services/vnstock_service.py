@@ -178,7 +178,7 @@ def _singleflight(key_fn, ttl_seconds: int = 30, stale_while_revalidate: bool = 
                 if cached is not None:
                     return cached
                 if stale is not None and stale_while_revalidate:
-                    _start_background_refresh(key, fn, args, kwargs)
+                    _start_background_refresh(key, fn, args, kwargs, ttl_seconds)
                     return stale
                 value = fn(*args, **kwargs)
                 if cache.get(key) is None and value:
@@ -192,8 +192,13 @@ _refreshing: set[str] = set()
 _refreshing_guard = threading.Lock()
 
 
-def _start_background_refresh(key: str, fn, args, kwargs) -> bool:
-    """Refresh nền cho key — chỉ 1 luồng/key cùng lúc (chống thread stampede)."""
+def _start_background_refresh(key: str, fn, args, kwargs, ttl_seconds: int = 30) -> bool:
+    """Refresh nền cho key — chỉ 1 luồng/key cùng lúc (chống thread stampede).
+
+    BẮT BUỘC ghi lại kết quả vào cache: nếu chỉ gọi ``fn`` mà không ``cache.set`` thì
+    entry mãi ở trạng thái stale (mọi request sau đều nhận lại dữ liệu cũ) → dữ liệu
+    realtime như bảng giá/quote bị "đóng băng" ở snapshot đầu tiên.
+    """
     with _refreshing_guard:
         if key in _refreshing:
             return False
@@ -201,7 +206,9 @@ def _start_background_refresh(key: str, fn, args, kwargs) -> bool:
 
     def _run() -> None:
         try:
-            fn(*args, **kwargs)
+            value = fn(*args, **kwargs)
+            if value:
+                cache.set(key, value, ttl_seconds)
         except Exception:
             pass
         finally:

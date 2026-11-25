@@ -3,8 +3,9 @@
 Dữ liệu lấy từ ``signal_predictions`` (chỉ có dòng khi model THỰC SỰ chạy) ghép với kết
 quả signal đã đóng để tính accuracy/precision/recall/FN/FP.
 
-Hiện project CHƯA train model ⇒ bảng rỗng ⇒ trả ``status = MODEL_NOT_TRAINED`` cùng các
-chỉ số ``None`` (KHÔNG bịa số), kèm hướng dẫn cần gì để có dữ liệu.
+Nếu chưa có dòng prediction nào (model chưa được train hoặc chưa quét mã nào) ⇒ trả
+``status = MODEL_NOT_TRAINED`` cùng các chỉ số ``None`` (KHÔNG bịa số), kèm hướng dẫn cần
+gì để có dữ liệu. Train model bằng ``scripts/train_signal_models.py``.
 """
 from __future__ import annotations
 

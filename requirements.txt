@@ -27,3 +27,7 @@ openpyxl==3.1.5
 # Nếu sau này cần bật lại: cài từ GitHub, ví dụ
 #   vnstock @ git+https://github.com/thinh-vu/vnstock.git@v3.2.6
 # (nhớ kiểm chứng build trên Render trước khi dựa vào).
+
+# Research Center: trích xuất văn bản PDF (pure-python, không cần binary hệ thống).
+# OCR dự phòng (tuỳ chọn) chỉ chạy khi máy có Tesseract + pdf2image — xem app/services/research_pdf.py
+pypdf==6.21.4

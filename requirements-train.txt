@@ -1,0 +1,8 @@
+# Chỉ dùng cho pipeline HUẤN LUYỆN AI (scripts/train_signal_models.py) — KHÔNG cần cho
+# runtime của app: suy luận AI chạy bằng Python thuần từ checkpoint JSON
+# (models/signal_engine/*.json) nên bản deploy không phải cài numpy/scikit-learn.
+#
+#   pip install -r requirements-train.txt
+#   py scripts/train_signal_models.py
+numpy>=1.26,<3
+scikit-learn>=1.4,<2

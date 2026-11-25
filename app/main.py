@@ -18,7 +18,7 @@ from app.db import SessionLocal
 from app.db_schema import ensure_schema
 from app.models import News, NewsStatusEnum, RoleEnum, User
 from app.services import admin_log, prerender_service, sector_taxonomy, seo_service
-from app.routers import ai, alerts, asset_events, assets, auth, bank_rates, chart, contact, crypto, crypto_signals, crypto_watchlist, dashboard, exchange, faqs, features, feedback, gold, logs, membership, news, notifications, plans, portfolio, signal_public, signals_admin, stock_signals, stocks, stocks_admin, tickets, tools, users, watchlist
+from app.routers import ai, alerts, asset_events, assets, auth, bank_rates, chart, contact, crypto, crypto_signals, crypto_watchlist, dashboard, exchange, faqs, features, feedback, gold, logs, membership, news, notifications, plans, portfolio, research, signal_public, signals_admin, stock_signals, stocks, stocks_admin, tickets, tools, users, watchlist
 
 app = FastAPI(title=settings.app_name)
 
@@ -98,6 +98,9 @@ _perf_logger = logging.getLogger("vinafintech.perf")
 def _stable_api_max_age(path: str) -> int | None:
     """max-age (giây) cho API công khai ổn định (dữ liệu đã cache server-side).
     Trả None nếu không nên cache ở trình duyệt (tránh stale cho dữ liệu realtime)."""
+    # Research Center: báo cáo mới được duyệt/hiển thị liên tục → cache ngắn 60s.
+    if path.startswith("/api/research"):
+        return 60
     if any(
         seg in path
         for seg in (
@@ -260,6 +263,8 @@ app.include_router(assets.router, prefix=api)
 # cờ users.signal_access do admin bật) + API public phân tích (không có BUY/SELL)
 app.include_router(signals_admin.router, prefix=api)
 app.include_router(signal_public.router, prefix=api)
+# VinaFintech Research Center (Báo cáo phân tích) — public + admin API
+app.include_router(research.router, prefix=api)
 
 frontend_path = Path(settings.frontend_dir)
 if frontend_path.exists():
@@ -401,6 +406,20 @@ def on_startup() -> None:
         signal_scheduler.start_scheduler()
     except Exception:  # noqa: BLE001
         pass
+    # Research Center: seed nguồn báo cáo ban đầu + chạy scheduler/worker nền
+    # (crawl theo chu kỳ, xử lý PDF, phân tích AI — KHÔNG chạy trong request HTTP).
+    try:
+        from app.services import research_scheduler, research_service, research_slug
+
+        session = SessionLocal()
+        try:
+            research_service.ensure_seed_sources(session)
+            research_slug.backfill_report_slugs(session)
+        finally:
+            session.close()
+        research_scheduler.start_scheduler()
+    except Exception:  # noqa: BLE001 — không để lỗi Research Center làm hỏng startup
+        pass
     _warm_home_caches()
 
 
@@ -525,6 +544,9 @@ PAGE_MAP: dict[str, str] = {
     "ty-gia-ngoai-te": "exchange.html",
     "QuanTri": "QuanTri.html",
     "AdminLogin": "AdminLogin.html",
+    # Trang Báo cáo phân tích (VinaFintech Research Center) — giữ shell, nội dung nạp vào left-col.
+    "BaoCaoPhanTich": "BaoCaoPhanTich.html",
+    "BaoCaoPhanTichChiTiet": "BaoCaoPhanTichChiTiet.html",
     "TrungTamTroGiup": "TrungTamTroGiup.html",
     "HuongDanSuDung": "HuongDanSuDung.html",
     "CauHoiThuongGap": "CauHoiThuongGap.html",
@@ -583,6 +605,8 @@ INDEX_SHELL_PAGES = {
     "tien-ich",
     # Trang Tỷ giá ngoại tệ: /ty-gia-ngoai-te giữ nguyên shell, nội dung nạp vào iframe left-col.
     "ty-gia-ngoai-te",
+    # Trang Báo cáo phân tích: /BaoCaoPhanTich giữ shell, nội dung nạp vào iframe left-col.
+    "BaoCaoPhanTich",
     # URL đẹp danh mục tin tức
     "chung-khoan",
     "ngan-hang",
@@ -608,6 +632,7 @@ _STATIC_SITEMAP_PATHS: tuple[tuple[str, str, float], ...] = (
     ("/gia-vang-bac", "daily", 0.8),
     ("/ty-gia-ngoai-te", "daily", 0.7),
     ("/lai-ngan-hang", "daily", 0.7),
+    ("/BaoCaoPhanTich", "daily", 0.8),
     ("/kham-pha", "weekly", 0.7),
     ("/vinafai", "weekly", 0.6),
     ("/tien-ich", "weekly", 0.6),
@@ -901,6 +926,39 @@ def _news_article_exists(article_id: int) -> bool | None:
     return row is not None
 
 
+def _research_report_slug(report_id: int) -> str:
+    """Slug công khai của báo cáo phân tích theo id ("" = không có / không hiển thị)."""
+    try:
+        from app.services import research_service
+
+        db = SessionLocal()
+        try:
+            report = research_service.get_report(db, report_id, visible_only=True, approved_only=True)
+            return (report.slug or "") if report is not None else ""
+        finally:
+            db.close()
+    except Exception:  # noqa: BLE001 — lỗi DB không được biến trang hợp lệ thành 404
+        return ""
+
+
+def _research_report_exists(key: str) -> bool | None:
+    """Báo cáo tồn tại và đang hiển thị công khai? None = lỗi DB → không kết luận."""
+    try:
+        from app.services import research_service
+
+        db = SessionLocal()
+        try:
+            if key.isdigit():
+                report = research_service.get_report(db, int(key), visible_only=True, approved_only=True)
+            else:
+                report = research_service.get_report_by_slug(db, key, visible_only=True, approved_only=True)
+            return report is not None
+        finally:
+            db.close()
+    except Exception:  # noqa: BLE001 — lỗi DB không được biến trang hợp lệ thành 404
+        return None
+
+
 def _co_phieu_sector_url(symbol: str) -> str:
     """URL đẹp CẤP NGÀNH của 1 mã: /co-phieu/nganh/{sector}/{industry}/{MÃ}.
 
@@ -1038,6 +1096,30 @@ def crypto_coin_page(symbol: str):
     if _crypto_symbol_known(name) is False:
         return _page_not_found_response(f"/crypto/{name}")
     return _index_response(f"/crypto/{name}")
+
+
+@app.get("/BaoCaoPhanTich")
+def bao_cao_phan_tich_page():
+    """Trang Báo cáo phân tích (Research Center) — giữ shell, nội dung nạp vào left-col."""
+    return _index_response("/BaoCaoPhanTich")
+
+
+@app.get("/BaoCaoPhanTich/{report_key}")
+def bao_cao_phan_tich_detail_page(report_key: str):
+    """Chi tiết báo cáo phân tích: /BaoCaoPhanTich/{slug} (URL chuẩn SEO).
+
+    Link cũ dạng /BaoCaoPhanTich/{id} được 301 sang slug để tránh trùng lặp URL.
+    """
+    key = (report_key or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9-]+", key):
+        return _page_not_found_response(f"/BaoCaoPhanTich/{key}")
+    if key.isdigit():
+        slug = _research_report_slug(int(key))
+        if slug:
+            return RedirectResponse(url=f"/BaoCaoPhanTich/{slug}", status_code=301)
+    if _research_report_exists(key) is False:
+        return _page_not_found_response(f"/BaoCaoPhanTich/{key}")
+    return _index_response(f"/BaoCaoPhanTich/{key}")
 
 
 @app.get("/{page_name}")

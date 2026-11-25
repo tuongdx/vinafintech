@@ -100,6 +100,15 @@ class Settings(BaseSettings):
     exchange_rate_api_key: str = ""               # trống = miễn phí không cần key
     exchange_cache_ttl: int = 3600                # cache tỷ giá (giây) — tránh gọi API ngoài mỗi lần nhập
 
+    # --- Research Center (Báo cáo phân tích) ---
+    # Bật/tắt đồng bộ tự động + AI; có thể đổi từ trang quản trị (bảng settings).
+    research_auto_sync_enabled: bool = True
+    research_ai_enabled: bool = True
+    research_ai_max_chars: int = 18000       # số ký tự báo cáo gửi cho AI (kiểm soát chi phí)
+    # Đơn giá ước tính (USD / 1 triệu token) — CHỈ để hiển thị chi phí, đổi theo bảng giá thực tế.
+    research_ai_cost_in_per_mtok: float = 0.27
+    research_ai_cost_out_per_mtok: float = 1.10
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=False)
 
 

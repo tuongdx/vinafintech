@@ -862,3 +862,153 @@ class BacktestResult(Base):
     stats_json: Mapped[str] = mapped_column(Text, default="")
     trades_json: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
+# ---------------------------------------------------------------------------
+# VinaFintech Research Center (menu "Báo cáo phân tích")
+# ---------------------------------------------------------------------------
+# Bảng MỚI nên `create_all` (qua ensure_schema lúc startup) tự tạo. Nếu thêm cột
+# vào bảng đã tồn tại thì khai báo thêm trong `_ALL_EXTRA_COLUMNS` của app/db_schema.py
+# hoặc chạy scripts/migrate_research_center.py.
+
+
+class ResearchSource(Base):
+    """Nguồn báo cáo phân tích (công ty chứng khoán) — Source Registry."""
+
+    __tablename__ = "research_sources"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    code: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    short_name: Mapped[str] = mapped_column(String(50), default="")
+    website: Mapped[str] = mapped_column(String(500), default="")
+    listing_url: Mapped[str] = mapped_column(String(1000), default="")
+    # html | rss | json | manual — xem app/services/research_crawler.py
+    crawler_type: Mapped[str] = mapped_column(String(20), default="html")
+    # CSS selector phạm vi danh sách (trống = toàn trang) + JSON cấu hình cho json/rss
+    link_selector: Mapped[str] = mapped_column(String(500), default="")
+    crawler_config: Mapped[str] = mapped_column(Text, default="")
+    default_report_type: Mapped[str] = mapped_column(String(30), default="company")
+    base_url: Mapped[str] = mapped_column(String(500), default="")
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    sync_interval_minutes: Mapped[int] = mapped_column(Integer, default=120)
+    error_interval_minutes: Mapped[int] = mapped_column(Integer, default=360)
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_status: Mapped[str] = mapped_column(String(20), default="idle")  # idle|running|success|error
+    last_error: Mapped[str] = mapped_column(Text, default="")
+    consecutive_failures: Mapped[int] = mapped_column(Integer, default=0)
+    total_reports: Mapped[int] = mapped_column(Integer, default=0)
+    logo_url: Mapped[str] = mapped_column(String(500), default="")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ResearchReport(Base):
+    """Một báo cáo phân tích đã thu thập (metadata + nội dung trích xuất + kết quả AI)."""
+
+    __tablename__ = "research_reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("research_sources.id"), index=True, nullable=False)
+    source_name: Mapped[str] = mapped_column(String(200), default="")
+    source_code: Mapped[str] = mapped_column(String(50), default="", index=True)
+    title: Mapped[str] = mapped_column(String(500), default="")
+    # Slug URL SEO: /BaoCaoPhanTich/{slug} (trùng tiêu đề → -2, -3, ...)
+    slug: Mapped[str] = mapped_column(String(120), default="", index=True)
+    url: Mapped[str] = mapped_column(String(1000), default="")
+    pdf_url: Mapped[str] = mapped_column(String(1000), default="")
+    file_hash: Mapped[str] = mapped_column(String(64), default="", index=True)
+    report_type: Mapped[str] = mapped_column(String(30), default="company", index=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
+    analyst: Mapped[str] = mapped_column(String(200), default="")
+    industry: Mapped[str] = mapped_column(String(200), default="")
+    recommendation: Mapped[str] = mapped_column(String(50), default="")
+    target_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    price_at_report: Mapped[float | None] = mapped_column(Float, nullable=True)
+    upside_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    content_text: Mapped[str] = mapped_column(Text, default="")
+    content_chars: Mapped[int] = mapped_column(Integer, default=0)
+    page_count: Mapped[int] = mapped_column(Integer, default=0)
+    # pending | done | error | skipped
+    download_status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    parse_engine: Mapped[str] = mapped_column(String(30), default="")
+    ocr_used: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_error: Mapped[str] = mapped_column(Text, default="")
+
+    # pending | processing | done | error | skipped
+    ai_status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    ai_summary: Mapped[str] = mapped_column(Text, default="")
+    ai_thesis: Mapped[str] = mapped_column(Text, default="")
+    ai_growth_drivers: Mapped[str] = mapped_column(Text, default="")
+    ai_business_results: Mapped[str] = mapped_column(Text, default="")
+    ai_forecast: Mapped[str] = mapped_column(Text, default="")
+    ai_valuation: Mapped[str] = mapped_column(Text, default="")
+    ai_risks: Mapped[str] = mapped_column(Text, default="")
+    ai_conclusion: Mapped[str] = mapped_column(Text, default="")
+    ai_recommendation: Mapped[str] = mapped_column(String(50), default="")
+    ai_target_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ai_model: Mapped[str] = mapped_column(String(80), default="")
+    ai_tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    ai_tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    ai_cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    ai_error: Mapped[str] = mapped_column(Text, default="")
+    ai_updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    ai_approved: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+    # Hiển thị trên website + quyền phân phối PDF gốc
+    is_visible: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    pdf_allowed: Mapped[bool] = mapped_column(Boolean, default=False)
+    meta_edited_by: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ResearchReportSymbol(Base):
+    """Mã cổ phiếu liên quan tới báo cáo (quan hệ nhiều-nhiều để lọc theo mã)."""
+
+    __tablename__ = "research_report_symbols"
+    __table_args__ = (UniqueConstraint("report_id", "symbol", name="uq_research_report_symbol"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    report_id: Mapped[int] = mapped_column(ForeignKey("research_reports.id"), index=True, nullable=False)
+    symbol: Mapped[str] = mapped_column(String(20), index=True, nullable=False)
+
+
+class ResearchJob(Base):
+    """Tác vụ nền: crawl nguồn, xử lý PDF, phân tích AI."""
+
+    __tablename__ = "research_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    job_type: Mapped[str] = mapped_column(String(40), default="crawl")  # crawl|sync_all|process|ai|retry
+    status: Mapped[str] = mapped_column(String(20), default="queued", index=True)  # queued|running|success|error
+    source_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    source_name: Mapped[str] = mapped_column(String(200), default="")
+    report_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    triggered_by: Mapped[str] = mapped_column(String(255), default="")
+    reports_found: Mapped[int] = mapped_column(Integer, default=0)
+    reports_new: Mapped[int] = mapped_column(Integer, default=0)
+    reports_failed: Mapped[int] = mapped_column(Integer, default=0)
+    ai_processed: Mapped[int] = mapped_column(Integer, default=0)
+    message: Mapped[str] = mapped_column(Text, default="")
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
+
+class ResearchLog(Base):
+    """Nhật ký hệ thống của Research Center (crawler / PDF / OCR / AI / lỗi)."""
+
+    __tablename__ = "research_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    level: Mapped[str] = mapped_column(String(10), default="info", index=True)  # info|warning|error
+    stage: Mapped[str] = mapped_column(String(20), default="system", index=True)  # crawl|download|parse|ocr|ai|system
+    message: Mapped[str] = mapped_column(Text, default="")
+    source_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    report_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    job_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)

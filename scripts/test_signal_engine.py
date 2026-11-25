@@ -31,7 +31,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.services.signal_engine import features as feat  # noqa: E402
 from app.services.signal_engine import indicators as ind  # noqa: E402
 from app.services.signal_engine import serializers, state_machine, wavelet  # noqa: E402
-from app.services.signal_engine.ai.ensemble import EnsembleModel  # noqa: E402
 from app.services.signal_engine.strategies import bottom_fishing, swing, uptrend  # noqa: E402
 from app.services.signal_engine import config as cfg_module  # noqa: E402
 
@@ -142,7 +141,40 @@ def synthetic_features(kind: str) -> dict:
     }
 
 
-AI_UNTRAINED = EnsembleModel({}).predict({})
+# Payload AI "CHƯA TRAIN" — cố định, KHÔNG phụ thuộc checkpoint có sẵn trên máy (nếu lấy từ
+# EnsembleModel().predict() thì máy đã train model sẽ trả payload MODEL_READY và test sai ngữ cảnh).
+AI_UNTRAINED = {
+    "status": "MODEL_NOT_TRAINED",
+    "trained_models": 0,
+    "total_models": 2,
+    "ensemble_prediction": None,
+    "agreement": None,
+    "agreement_ratio": None,
+    "models": [
+        {"model": "wavelet_transformer", "status": "MODEL_NOT_TRAINED", "trained": False, "direction": None},
+        {"model": "cmdmamba", "status": "MODEL_NOT_TRAINED", "trained": False, "direction": None},
+    ],
+    "note": "fixture: chưa có model nào được train",
+    "used_in_scoring": False,
+}
+
+
+# Payload AI "ĐÃ TRAIN" (dùng cho nhánh có điểm AI) — 2 model đồng thuận tăng, P(tăng) 80%.
+AI_TRAINED_BULLISH = {
+    "status": "MODEL_READY",
+    "trained_models": 2,
+    "total_models": 2,
+    "ensemble_prediction": {"direction": "BULLISH", "probability_up": 0.8,
+                            "models_agreeing": 2, "models_total": 2},
+    "agreement": True,
+    "agreement_ratio": 1.0,
+    "models": [
+        {"model": "wavelet_transformer", "status": "MODEL_READY", "trained": True, "direction": "BULLISH"},
+        {"model": "cmdmamba", "status": "MODEL_READY", "trained": True, "direction": "BULLISH"},
+    ],
+    "note": None,
+    "used_in_scoring": True,
+}
 
 
 # ---------------------------------------------------------------------------
@@ -241,6 +273,10 @@ def test_strategies() -> None:
           all(c["state"] == "UNAVAILABLE" for c in up["conditions"] if c["group"] == "ai"))
     check("UPTREND: không có bad signal khi mọi thứ tốt", up["bad_signal_count"] == 0)
 
+    up_ai = uptrend.run(synthetic_features("uptrend"), AI_TRAINED_BULLISH, {"regime": "UPTREND"}, cfg=cfg)
+    check("UPTREND: model AI đã train + đồng thuận tăng -> điều kiện AI PASS",
+          all(c["state"] == "PASS" for c in up_ai["conditions"] if c["group"] == "ai"))
+
     weak = uptrend.run(synthetic_features("bottom"), AI_UNTRAINED, {"regime": "DOWNTREND"}, cfg=cfg)
     check("UPTREND: không phát signal trên mã downtrend", weak["signal"] is None)
     check("UPTREND: bad signals xuất hiện trên mã suy yếu", weak["bad_signal_count"] >= 2, f"got {weak['bad_signal_count']}")
@@ -290,6 +326,12 @@ def test_scoring_and_state() -> None:
     check("Setup Strength: VERY_STRONG khi điểm + xác nhận + đồng thuận cao", strength["level"] == "VERY_STRONG",
           f"got {strength['level']}")
     check("Setup Strength: không dùng AI khi chưa train", strength["ai_used"] is False)
+
+    score_ai = scoring.signal_score(synthetic_features("uptrend"), AI_TRAINED_BULLISH, "bullish", cfg)
+    check("Signal Score: AI đã train -> tính vào tổng (thành phần ai ~ 90 với P(tăng) 80%)",
+          score_ai["ai_included"] is True and 88 <= (score_ai["components"]["ai"] or 0) <= 92,
+          f"ai={score_ai['components']['ai']}")
+    check("Signal Score: trọng số ai nằm trong tập trọng số đã dùng", "ai" in score_ai["weights_used"])
 
     # State machine
     st = state_machine.next_state(None, 2, 10, False, 0, False, True, cfg)

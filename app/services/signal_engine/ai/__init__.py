@@ -1,15 +1,15 @@
 """AI models cho VinaFintech Signal Engine.
 
-⚠️ TRUNG THỰC (spec §8, §33.6, §33.12):
-Project hiện **CHƯA có model AI nào được train** (không có checkpoint, không có
-pipeline huấn luyện, không có torch trong requirements). Vì vậy các adapter ở đây:
-
-- Có interface thật (``AIModel.predict``) + metadata kiến trúc thật (spec §6).
-- Trả ``status = MODEL_NOT_TRAINED`` và ``predict()`` **raise** — KHÔNG sinh
-  prediction giả để hiển thị như prediction thật.
-- Khi có checkpoint hợp lệ (đặt ở ``SIGNAL_MODEL_DIR``, mặc định ``models/signal_engine``),
-  adapter tự chuyển ``MODEL_READY`` và dùng runtime tương ứng — phần này được thiết kế
-  sẵn nhưng chưa kích hoạt vì chưa có checkpoint.
+Cơ chế (spec §8):
+- Mỗi adapter có interface thật (``AIModel.predict``), metadata kiến trúc thật và runtime
+  suy luận THUẦN PYTHON từ checkpoint JSON (``models/signal_engine/*.json``).
+- Model chưa có checkpoint ⇒ ``status = MODEL_NOT_TRAINED`` và ``predict()`` **raise** —
+  KHÔNG sinh prediction giả để hiển thị như prediction thật.
+- Có checkpoint hợp lệ ⇒ adapter chuyển ``MODEL_READY``, ``probability_up`` được tính từ
+  trọng số đã học và được đưa vào Signal Score (trọng số ``ai`` trong config).
+- Huấn luyện OFFLINE: ``py scripts/train_signal_models.py`` (numpy + scikit-learn,
+  xem ``requirements-train.txt``). Đổi thứ tự feature ⇒ tăng ``vector.SPEC_VERSION`` và
+  train lại, vì checkpoint cũ sẽ bị từ chối nạp.
 """
 from app.services.signal_engine.ai.base import (  # noqa: F401
     AIModel,

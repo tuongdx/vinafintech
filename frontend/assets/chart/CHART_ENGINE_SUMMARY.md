@@ -161,7 +161,9 @@ settingsPanel, lastPriceLine`.
 
 ## 8. Giới hạn đã biết (tổng hợp)
 
-1. Dữ liệu theo kỳ (daily/weekly) — không có realtime tick; giá mới nhất cập nhật khi tải/đổi kỳ hạn.
+1. Dữ liệu theo kỳ (daily/weekly) — không có realtime tick; nến cuối được đồng bộ lại theo
+   quote realtime của header khi tải/đổi kỳ hạn (`syncQuote` / `GET /api/chart/quote`) nên giá
+   trên biểu đồ luôn khớp giá ở block thông tin đầu trang.
 2. Export PNG qua `<a download>` — trình duyệt có thể chặn tải trong iframe.
 3. `R` (reset) dùng `window.confirm` — chặn test tự động trong iframe.
 4. So sánh mode **Giá** dùng thang riêng (các mã có giá rất khác nhau → index nằm gần đáy).

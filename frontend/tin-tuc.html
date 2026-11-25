@@ -611,7 +611,8 @@
         }
         .news-cell:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+            /* Viền teal 2px (không đổi layout như border) — giống hiệu ứng hover của .news-card */
+            box-shadow: 0 0 0 2px #008080, 0 8px 20px rgba(0, 0, 0, 0.22);
         }
         .news-cell.big {
             grid-row: span 2;
@@ -667,6 +668,11 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
             text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        /* Tiêu đề tin đổi màu khi di chuột — đồng bộ với .news-card:hover .title / .news-row:hover .nr-title */
+        .news-cell:hover .news-cell-title {
+            color: #4db6b6;
         }
         .news-cell.big .news-cell-title {
             font-size: 17px;

@@ -52,13 +52,20 @@ _CASH_COLUMNS: list[tuple[str, str, str]] = [
     ("cash_transactions", "ref_key", "VARCHAR(120) DEFAULT ''"),
 ]
 
+_RESEARCH_COLUMNS: list[tuple[str, str, str]] = [
+    # Slug URL SEO của báo cáo phân tích (/BaoCaoPhanTich/{slug}) — backfill lúc startup.
+    ("research_reports", "slug", "VARCHAR(120) DEFAULT ''"),
+]
+
 _ADMIN_LOG_COLUMNS: list[tuple[str, str, str]] = [
     # Dữ liệu trước/sau khi thao tác (JSON) — phục vụ cột "Trước khi sửa"/"Sau khi sửa" ở menu Nhật ký
     ("admin_logs", "before_data", "TEXT"),
     ("admin_logs", "after_data", "TEXT"),
 ]
 
-_ALL_EXTRA_COLUMNS = _USER_COLUMNS + _NEWS_COLUMNS + _FAQ_COLUMNS + _CASH_COLUMNS + _ADMIN_LOG_COLUMNS
+_ALL_EXTRA_COLUMNS = (
+    _USER_COLUMNS + _NEWS_COLUMNS + _FAQ_COLUMNS + _CASH_COLUMNS + _ADMIN_LOG_COLUMNS + _RESEARCH_COLUMNS
+)
 
 
 def ensure_schema() -> None:

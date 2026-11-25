@@ -198,6 +198,12 @@ ROUTES: dict[str, tuple[str, str, str, str]] = {
         "Lãi suất ngân hàng mới nhất",
         "Lãi suất ngân hàng",
     ),
+    "/BaoCaoPhanTich": (
+        "Báo cáo phân tích chứng khoán - VinaFintech",
+        "Tổng hợp báo cáo nghiên cứu và nhận định thị trường từ các công ty chứng khoán hàng đầu Việt Nam: khuyến nghị, giá mục tiêu, tóm tắt AI.",
+        "Báo cáo phân tích",
+        "Báo cáo phân tích",
+    ),
     "/kham-pha": (
         "Khám phá cơ hội đầu tư - VinaFintech",
         "Khám phá cơ hội đầu tư: cổ phiếu nổi bật, ngành tiềm năng, tín hiệu thị trường và dữ liệu phân tích trên VinaFintech.",
@@ -454,6 +460,18 @@ def build_shell_meta(path: str) -> dict:
     if path in PRIVATE_ROUTES:
         title, desc = PRIVATE_ROUTES[path]
         return _meta(title, desc, f"{SITE}{path}", title, robots="noindex,nofollow")
+
+    if path.startswith("/BaoCaoPhanTich/"):
+        # Chi tiết báo cáo: nội dung thuộc bản quyền công ty chứng khoán → không index,
+        # vẫn cho crawler đi theo liên kết về trang danh sách.
+        title = "Chi tiết báo cáo phân tích - VinaFintech"
+        return _meta(
+            title,
+            "Chi tiết báo cáo phân tích: khuyến nghị, giá mục tiêu và tóm tắt nội dung trên VinaFintech.",
+            f"{SITE}{path}",
+            "Chi tiết báo cáo phân tích",
+            robots="noindex,follow",
+        )
 
     if path.startswith("/quan-ly-tai-san"):
         title = "Quản lý tài sản - VinaFintech"

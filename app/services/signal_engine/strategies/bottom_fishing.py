@@ -73,15 +73,15 @@ def run(features: dict, ai_payload: dict | None, regime: dict | None,
     conditions = [
         ai_condition("wavelet_transformer", ai_payload, required=require_ai),
         ai_condition("cmdmamba", ai_payload, required=require_ai),
-        cond("negative_momentum", "Momentum đang âm (đã chiết khấu)",
+        cond("negative_momentum", "Động lượng đang âm (đã chiết khấu)",
              None if composite is None else composite <= momentum_max, composite, f"<= {momentum_max:g}"),
-        cond("low_ma_alignment", "MA alignment thấp (chưa hồi phục)",
+        cond("low_ma_alignment", "Cấu trúc MA yếu (chưa hồi phục)",
              None if ma.get("score") is None else float(ma.get("score")) <= ma_max, ma.get("score"), f"<= {ma_max:g}"),
-        cond("oversold_rsi", f"RSI vùng quá bán (<= {rsi_max:g})",
+        cond("oversold_rsi", f"RSI trong vùng quá bán (≤ {rsi_max:g})",
              None if rsi_value is None else rsi_value <= rsi_max, rsi_value, f"<= {rsi_max:g}"),
-        cond("far_from_high", f"Giá cách xa đỉnh 52 tuần (>= {max_dist_high:g}%)",
+        cond("far_from_high", f"Giá cách xa đỉnh 52 tuần (≥ {max_dist_high:g}%)",
              None if dist_high is None else dist_high <= -max_dist_high, dist_high, f"<= -{max_dist_high:g}%"),
-        cond("weak_selling_pressure", "Volume thấp/cạn — áp lực bán suy yếu",
+        cond("weak_selling_pressure", "Khối lượng thấp/cạn — áp lực bán suy yếu",
              None if ratio is None else (ratio <= 1.0 or bool(volume.get("volume_exhaustion"))),
              {"volume_ratio": ratio, "exhaustion": volume.get("volume_exhaustion")}, "<= 1.0 hoặc exhaustion"),
         cond("not_free_falling", "Giá đã ổn định khỏi đáy (không rơi tự do)", not_free_falling,
@@ -91,7 +91,7 @@ def run(features: dict, ai_payload: dict | None, regime: dict | None,
 
     regime_info = market_regime.allows((regime or {}).get("regime") or market_regime.UNKNOWN, "bottom_fishing", cfg)
     conditions.append(cond(
-        "market_regime", "Market Regime phù hợp chiến thuật bắt đáy",
+        "market_regime", "Bối cảnh thị trường phù hợp chiến thuật bắt đáy",
         None if not regime or (regime or {}).get("regime") in (None, market_regime.UNKNOWN) else regime_info["preferred"],
         (regime or {}).get("regime"), regime_info["preferred_regimes"], group=GROUP_MARKET, required=False,
     ))
@@ -131,8 +131,8 @@ def _bad_signals(features: dict, ai_payload: dict | None, cfg: dict) -> list[dic
         out.append({"key": "rsi_deep", "label": "RSI quá sâu (dao rơi)", "detail": rsi_value})
     composite = momentum.get("composite")
     if composite is not None and composite < (float(scfg.get("momentum_max", -3.0)) * 2):
-        out.append({"key": "momentum_collapse", "label": "Momentum suy giảm mạnh thêm", "detail": composite})
+        out.append({"key": "momentum_collapse", "label": "Động lượng suy giảm thêm", "detail": composite})
     ratio = volume.get("volume_ratio")
     if ratio is not None and ratio >= 2.0 and (composite or 0) < 0:
-        out.append({"key": "heavy_selling", "label": "Volume lớn khi giá giảm (bán tháo)", "detail": ratio})
+        out.append({"key": "heavy_selling", "label": "Khối lượng lớn khi giá giảm (bán tháo)", "detail": ratio})
     return out

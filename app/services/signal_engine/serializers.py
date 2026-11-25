@@ -250,6 +250,11 @@ def public_view(snapshot: dict) -> dict:
             "total_models": ai.get("total_models"),
             "used_in_scoring": bool(ai.get("used_in_scoring")),
             "note": ai.get("note"),
+            "ensemble": {
+                "direction": (ai.get("ensemble_prediction") or {}).get("direction"),
+                "probability_up": (ai.get("ensemble_prediction") or {}).get("probability_up"),
+                "agreement": ai.get("agreement"),
+            },
             "models": [
                 {"model": m.get("model"), "status": m.get("status"), "trained": bool(m.get("trained")), "direction": m.get("direction")}
                 for m in (ai.get("models") or [])

@@ -595,7 +595,7 @@
 
         /* Menu con "Tiện ích" (dropdown khi hover — canh bằng JS để không bị cắt bởi overflow-x của nav) */
         .main-menu .mm-dd { position: relative; display: inline-flex; align-items: center; }
-        .main-menu .mm-dd > .mm-item { cursor: default; } /* mục cha Tiện ích & Quản lý tài sản không click được — chỉ hover mở menu con */
+        .main-menu .mm-dd > .mm-item { cursor: default; } /* mục cha Tiện ích không click được — chỉ hover mở menu con */
         .main-menu .mm-dd .mm-item { padding-right: 8px; }
         .mm-dd .mm-caret { font-size: 10px; opacity: .7; transition: transform .15s; margin-left: 2px; }
         .main-menu .mm-dd:hover .mm-caret { transform: rotate(180deg); }
@@ -2759,23 +2759,13 @@
                 <span class="mm-sep"></span>
                 <a href="/kham-pha" class="mm-item" data-action="kham-pha">Khám phá</a>
                 <span class="mm-sep"></span>
+                <a href="/BaoCaoPhanTich" class="mm-item" data-action="bao-cao-phan-tich">Báo cáo phân tích</a>
+                <span class="mm-sep"></span>
                 <a href="/lai-ngan-hang" class="mm-item" data-action="lai-ngan-hang">Lãi ngân hàng</a>
                 <span class="mm-sep"></span>
                 <a href="/gia-vang-bac" class="mm-item" data-action="gia-vang-bac">Giá Vàng/Bạc</a>
                 <span class="mm-sep"></span>
                 <a href="/crypto" class="mm-item" data-action="crypto">Crypto</a>
-                <span class="mm-sep"></span>
-                <span class="mm-dd" id="mmQlts">
-                    <a href="/quan-ly-tai-san" class="mm-item" data-action="quan-ly-tai-san">Quản lý tài sản <i class="fas fa-chevron-down mm-caret"></i></a>
-                    <span class="mm-sub" id="mmQltsSub" role="menu">
-                        <a role="menuitem" href="/quan-ly-tai-san/phan-tich-tai-san" class="mm-sub-item" data-qlts-sub="overview">Phân tích tài sản</a>
-                        <a role="menuitem" href="/quan-ly-tai-san/danh-muc-dang-nam-giu" class="mm-sub-item" data-qlts-sub="holdings">Danh mục đang nắm giữ</a>
-                        <a role="menuitem" href="/quan-ly-tai-san/danh-muc-theo-doi" class="mm-sub-item" data-qlts-sub="watchlist">Danh mục theo dõi</a>
-                        <a role="menuitem" href="/quan-ly-tai-san/bang-danh-muc" class="mm-sub-item" data-qlts-sub="portfolio">Bảng danh mục</a>
-                        <a role="menuitem" href="/quan-ly-tai-san/trung-tam-canh-bao" class="mm-sub-item" data-qlts-sub="alerts">Trung tâm cảnh báo</a>
-                        <a role="menuitem" href="/quan-ly-tai-san/su-kien-lien-quan" class="mm-sub-item" data-qlts-sub="events">Sự kiện liên quan</a>
-                    </span>
-                </span>
                 <span class="mm-sep"></span>
                 <span class="mm-dd" id="mmTienIch">
                     <a href="/tien-ich" class="mm-item" data-action="tien-ich">Tiện ích <i class="fas fa-chevron-down mm-caret"></i></a>
@@ -3167,6 +3157,7 @@
             'thi-truong': '/frontend/ThiTruong.html',
             'co-phieu': '/frontend/CoPhieu.html',
             'kham-pha': '/frontend/KhamPha.html',
+            'bao-cao-phan-tich': '/frontend/BaoCaoPhanTich.html',
             'lai-ngan-hang': '/frontend/lai-ngan-hang.html',
             'gia-vang-bac': '/frontend/gold.html',
             'crypto': '/frontend/crypto.html',
@@ -3412,7 +3403,7 @@
 
         // Version cache-bust cho nội dung nhúng — URL ỔN ĐỊNH để trình duyệt/HTTP cache tái sử dụng
         // (load nhanh). Khi deploy bản HTML mới → bump hằng số này để toàn bộ làm mới.
-        const CACHE_VERSION = '20261117j';
+        const CACHE_VERSION = '20261125q';
         // Slug URL đẹp cho các section Quản lý tài sản
         window.__QLTS_SLUGS = {
             overview: 'phan-tich-tai-san',
@@ -3865,6 +3856,29 @@
             window.history.replaceState({}, '', '/kham-pha');
             setHeaderContext(false);
         }
+        window.openKhamPhaPage = openKhamPhaPage;
+        function openBaoCaoPage(reportKey, symbol) {
+            // Mở trang "Báo cáo phân tích" trong shell — URL đẹp /BaoCaoPhanTich hoặc
+            // /BaoCaoPhanTich/{slug} (slug sinh từ tiêu đề báo cáo).
+            if (typeof window.clearHeaderSearch === 'function') window.clearHeaderSearch();
+            if (typeof window.setHeaderCat === 'function') window.setHeaderCat('');
+            const key = String(reportKey == null ? '' : reportKey).trim();
+            // reportKey = 0 (hoặc rỗng) nghĩa là mở DANH SÁCH báo cáo, không phải chi tiết.
+            const hasKey = !!key && key !== '0';
+            let target = '/frontend/BaoCaoPhanTich.html';
+            let pretty = '/BaoCaoPhanTich';
+            if (hasKey) {
+                target = '/frontend/BaoCaoPhanTichChiTiet.html?slug=' + encodeURIComponent(key);
+                pretty = '/BaoCaoPhanTich/' + encodeURIComponent(key);
+            } else if (symbol) {
+                target = '/frontend/BaoCaoPhanTich.html?ticker=' + encodeURIComponent(String(symbol).toUpperCase());
+                pretty = '/BaoCaoPhanTich?ticker=' + encodeURIComponent(String(symbol).toUpperCase());
+            }
+            loadContent(target);
+            window.history.replaceState({}, '', pretty);
+            setHeaderContext(false);
+        }
+        window.openBaoCaoPage = openBaoCaoPage;
         // ===== Menu "Tín hiệu" (VinaFintech Signal Engine) =====
         // Chỉ hiện khi ĐÃ ĐĂNG NHẬP và tài khoản ĐƯỢC CẤP QUYỀN (users.signal_access) hoặc là quản trị viên.
         // Quyền thật được SERVER kiểm tra ở /api/signals (require_signal_access) — đây chỉ là đồng bộ hiển thị.
@@ -3972,11 +3986,11 @@
             else if (/^\/gia-vang-bac/.test(pg) || /gold\.html/.test(pg)) active = 'gia-vang-bac';
             else if (/^\/crypto/.test(pg) || /crypto\.html/.test(pg)) active = 'crypto';
             else if (/^\/kham-pha/.test(pg) || /KhamPha\.html/.test(pg)) active = 'kham-pha';
+            else if (/^\/BaoCaoPhanTich/.test(pg) || /BaoCaoPhanTich/.test(pg)) active = 'bao-cao-phan-tich';
             else if (/^\/vinafai/.test(pg) || /VinafAI\.html/.test(pg)) active = 'tuniai';
             else if (/^\/tin-hieu(?:\.html)?(?:[?#].*)?$/.test(pg) || /tin-hieu\.html/.test(pg)) active = 'tin-hieu';
             else if (/^\/ty-gia-ngoai-te/.test(pg) || /exchange\.html/.test(pg)) active = 'tien-ich';
             else if (/^\/tien-ich(?:\/|$|[?#])/.test(pg) || /tienich\.html/.test(pg)) active = 'tien-ich';
-            else if (/^\/quan-ly-tai-san(?:\/|$|[?#])/.test(pg) || /quanlytaisan\.html/.test(pg)) active = 'quan-ly-tai-san';
             else if (/tintuc|tin-tuc/.test(pg)) active = '';
             items.forEach(function(it) {
                 it.classList.toggle('active', it.getAttribute('data-action') === active);
@@ -4010,9 +4024,8 @@
                     openCryptoPage();
                 } else if (action === 'kham-pha') {
                     openKhamPhaPage();
-                } else if (action === 'quan-ly-tai-san') {
-                    loadContent('/frontend/quanlytaisan.html');
-                    window.history.replaceState({}, '', '/quan-ly-tai-san');
+                } else if (action === 'bao-cao-phan-tich') {
+                    openBaoCaoPage();
                 } else if (action === 'tuniai') {
                     openTuniAiPage();
                 } else if (action === 'tin-hieu') {
@@ -4028,9 +4041,9 @@
                 'gia-vang-bac': '/frontend/gold.html',
                 'crypto': '/frontend/crypto.html',
                 'kham-pha': '/frontend/KhamPha.html',
+                'bao-cao-phan-tich': '/frontend/BaoCaoPhanTich.html',
                 'tuniai': '/frontend/VinafAI.html',
                 'tin-hieu': '/frontend/tin-hieu.html',
-                'quan-ly-tai-san': '/frontend/quanlytaisan.html',
                 'tien-ich': '/frontend/tienich.html'
             };
             function prefetchPage(url) {
@@ -4045,6 +4058,7 @@
                     prewarmPage(url);
                 } catch (e) {}
             }
+            window.vinafintechPrefetchPage = prefetchPage;
             // Làm ấm CSS/JS của trang đích để lúc mở không phải chờ tài nguyên.
             function warmPageAssets(html) {
                 try {
@@ -4140,81 +4154,23 @@
                 window.addEventListener('resize', function() { if (mmTiSub.classList.contains('open')) placeTiSub(); });
             }
 
-            // ---- Menu con "Quản lý tài sản": hover hiển thị danh sách; CLICK mục con mới chuyển trang ----
-            const mmQltsWrap = mainMenu.querySelector('#mmQlts');
-            const mmQltsSub = mainMenu.querySelector('#mmQltsSub');
-            if (mmQltsWrap && mmQltsSub) {
-                function placeQltsSub() {
-                    try {
-                        const r = mmQltsWrap.getBoundingClientRect();
-                        mmQltsSub.style.top = Math.round(r.bottom + 6) + 'px';
-                        mmQltsSub.style.left = Math.round(r.left) + 'px';
-                    } catch (e) {}
+            // ---- Điều hướng tới các mục "Quản lý tài sản" (dùng chung cho menu tài khoản ở header) ----
+            window.vinafintechOpenQltsTab = function(tab) {
+                const t = tab || 'overview';
+                const path = window.qltsPathFromTab ? window.qltsPathFromTab(t) : ('/quan-ly-tai-san?tab=' + t);
+                const f = document.getElementById('contentEmbedFrame');
+                const frameLoaded = !!f && /quanlytaisan\.html/.test(f.getAttribute('src') || '');
+                if (frameLoaded) {
+                    try { f.contentWindow.postMessage({ type: 'vinafintech-qlts-tab', tab: t }, '*'); } catch (e) {}
+                    window.history.replaceState({}, '', path);
+                } else if (typeof loadContent === 'function') {
+                    loadContent('/frontend/quanlytaisan.html?tab=' + t);
+                    window.history.replaceState({}, '', path);
+                } else {
+                    window.location.href = path;
                 }
-                function showQltsSub() { placeQltsSub(); mmQltsSub.classList.add('open'); }
-                function hideQltsSub() { mmQltsSub.classList.remove('open'); }
-                let qltsOutTimer = null;
-                function qltsInside(x, y) {
-                    try {
-                        const el = document.elementFromPoint(x, y);
-                        return !!el && (el === mmQltsWrap || mmQltsWrap.contains(el));
-                    } catch (e) { return false; }
-                }
-                function qltsFrameLoaded() {
-                    const f = document.getElementById('contentEmbedFrame');
-                    return !!f && /quanlytaisan\.html/.test(f.getAttribute('src') || '');
-                }
-                function qltsSend(tab) {
-                    const f = document.getElementById('contentEmbedFrame');
-                    if (f && f.contentWindow) { try { f.contentWindow.postMessage({ type: 'vinafintech-qlts-tab', tab: tab }, '*'); } catch (e) {} }
-                }
-                function qltsGo(tab) {
-                    const path = window.qltsPathFromTab ? window.qltsPathFromTab(tab) : ('/quan-ly-tai-san?tab=' + tab);
-                    if (qltsFrameLoaded()) {
-                        qltsSend(tab);
-                        window.history.replaceState({}, '', path);
-                    } else {
-                        loadContent('/frontend/quanlytaisan.html?tab=' + tab);
-                        window.history.replaceState({}, '', path);
-                    }
-                }
-                mmQltsWrap.addEventListener('mouseenter', function () {
-                    if (qltsOutTimer) { clearTimeout(qltsOutTimer); qltsOutTimer = null; }
-                    showQltsSub();
-                });
-                // Chuột rời khỏi khung (nút "Quản lý tài sản" + menu con) → đóng menu ngay.
-                mmQltsWrap.addEventListener('mouseleave', function () {
-                    if (qltsOutTimer) { clearTimeout(qltsOutTimer); qltsOutTimer = null; }
-                    hideQltsSub();
-                });
-                document.addEventListener('mousemove', function (e) {
-                    if (!mmQltsSub.classList.contains('open')) return;
-                    if (qltsInside(e.clientX, e.clientY)) {
-                        if (qltsOutTimer) { clearTimeout(qltsOutTimer); qltsOutTimer = null; }
-                    } else if (!qltsOutTimer) {
-                        qltsOutTimer = setTimeout(hideQltsSub, 200);
-                    }
-                });
-                mmQltsWrap.addEventListener('click', function(e) {
-                    const par = e.target.closest('#mmQlts > .mm-item');
-                    const sub = e.target.closest('.mm-sub-item');
-                    if (par && !sub) {
-                        // Mục cha "Quản lý tài sản" giống "Tiện ích": CHẶN click — chỉ hover để hiện menu con.
-                        e.preventDefault();
-                        e.stopPropagation();
-                        return;
-                    }
-                    if (!sub) return;
-                    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const tab = sub.getAttribute('data-qlts-sub') || 'overview';
-                    hideQltsSub();
-                    qltsGo(tab);
-                });
-                window.addEventListener('scroll', function() { if (mmQltsSub.classList.contains('open')) placeQltsSub(); }, { passive: true });
-                window.addEventListener('resize', function() { if (mmQltsSub.classList.contains('open')) placeQltsSub(); });
-            }
+                if (typeof window.applyShellMeta === 'function') window.applyShellMeta(path);
+            };
         }
 
         // Logo VinaFintech — bấm về trang chủ tương ứng: tin tức → /tin-tuc, thị trường → /.
@@ -4862,7 +4818,7 @@
             updateRightColumnForStock(relatedSymbol);
 
             // Home va StockDetail duoc nhung bang iframe de giu nguyen HTML/CSS/JS.
-            const isEmbeddedPage = page.includes('Home.html') || page === '/Home' || /^\/Home(?:[?#].*)?$/.test(page) || page.includes('StockDetail.html') || /^\/StockDetail(?:[?#].*)?$/.test(page) || /^\/tintuc(?:[?#].*)?$/.test(page) || /^\/tin-tuc(?:[?#].*)?$/.test(page) || /^\/frontend\/tin-tuc\.html(?:[?#].*)?$/.test(page) || /^\/caidat(?:[?#].*)?$/.test(page) || /^\/taikhoan(?:[?#].*)?$/.test(page) || /^\/doimatkhau(?:[?#].*)?$/.test(page) || /^\/frontend\/caidat\.html(?:[?#].*)?$/.test(page) || /^\/frontend\/taikhoan\.html(?:[?#].*)?$/.test(page) || /^\/frontend\/doimatkhau\.html(?:[?#].*)?$/.test(page) || /^\/quan-ly-tai-san(?:[?#].*)?$/.test(page) || /^\/frontend\/quanlytaisan\.html(?:[?#].*)?$/.test(page) || /^\/thi-truong(?:[?#].*)?$/.test(page) || /^\/frontend\/ThiTruong\.html(?:[?#].*)?$/.test(page) || /^\/co-phieu(?:\/(?:nganh(?:\/[^/?#]*)*|[^/?#]+))?(?:[?#].*)?$/.test(page) || /^\/frontend\/CoPhieu\.html(?:[?#].*)?$/.test(page) || /^\/kham-pha(?:[?#].*)?$/.test(page) || /^\/frontend\/KhamPha\.html(?:[?#].*)?$/.test(page) || /^\/vinafai(?:[?#].*)?$/.test(page) || /^\/frontend\/VinafAI\.html(?:[?#].*)?$/.test(page) || /^\/tien-ich(?:[?#].*)?$/.test(page) || /^\/frontend\/tienich\.html(?:[?#].*)?$/.test(page) || /^\/lai-ngan-hang(?:[?#].*)?$/.test(page) || /^\/frontend\/lai-ngan-hang\.html(?:[?#].*)?$/.test(page) || /^\/gia-vang-bac(?:[?#].*)?$/.test(page) || /^\/frontend\/gold\.html(?:[?#].*)?$/.test(page) || /^\/crypto(?:[?#].*)?$/.test(page) || /^\/frontend\/crypto\.html(?:[?#].*)?$/.test(page) || /^\/ty-gia-ngoai-te(?:[?#].*)?$/.test(page) || /^\/frontend\/exchange\.html(?:[?#].*)?$/.test(page) || /^\/tin-hieu(?:[?#].*)?$/.test(page) || /^\/frontend\/tin-hieu\.html(?:[?#].*)?$/.test(page);
+            const isEmbeddedPage = page.includes('Home.html') || page === '/Home' || /^\/Home(?:[?#].*)?$/.test(page) || page.includes('StockDetail.html') || /^\/StockDetail(?:[?#].*)?$/.test(page) || /^\/tintuc(?:[?#].*)?$/.test(page) || /^\/tin-tuc(?:[?#].*)?$/.test(page) || /^\/frontend\/tin-tuc\.html(?:[?#].*)?$/.test(page) || /^\/caidat(?:[?#].*)?$/.test(page) || /^\/taikhoan(?:[?#].*)?$/.test(page) || /^\/doimatkhau(?:[?#].*)?$/.test(page) || /^\/frontend\/caidat\.html(?:[?#].*)?$/.test(page) || /^\/frontend\/taikhoan\.html(?:[?#].*)?$/.test(page) || /^\/frontend\/doimatkhau\.html(?:[?#].*)?$/.test(page) || /^\/quan-ly-tai-san(?:[?#].*)?$/.test(page) || /^\/frontend\/quanlytaisan\.html(?:[?#].*)?$/.test(page) || /^\/thi-truong(?:[?#].*)?$/.test(page) || /^\/frontend\/ThiTruong\.html(?:[?#].*)?$/.test(page) || /^\/co-phieu(?:\/(?:nganh(?:\/[^/?#]*)*|[^/?#]+))?(?:[?#].*)?$/.test(page) || /^\/frontend\/CoPhieu\.html(?:[?#].*)?$/.test(page) || /^\/kham-pha(?:[?#].*)?$/.test(page) || /^\/frontend\/KhamPha\.html(?:[?#].*)?$/.test(page) || /^\/vinafai(?:[?#].*)?$/.test(page) || /^\/frontend\/VinafAI\.html(?:[?#].*)?$/.test(page) || /^\/tien-ich(?:[?#].*)?$/.test(page) || /^\/frontend\/tienich\.html(?:[?#].*)?$/.test(page) || /^\/lai-ngan-hang(?:[?#].*)?$/.test(page) || /^\/frontend\/lai-ngan-hang\.html(?:[?#].*)?$/.test(page) || /^\/gia-vang-bac(?:[?#].*)?$/.test(page) || /^\/frontend\/gold\.html(?:[?#].*)?$/.test(page) || /^\/crypto(?:[?#].*)?$/.test(page) || /^\/frontend\/crypto\.html(?:[?#].*)?$/.test(page) || /^\/ty-gia-ngoai-te(?:[?#].*)?$/.test(page) || /^\/frontend\/exchange\.html(?:[?#].*)?$/.test(page) || /^\/tin-hieu(?:[?#].*)?$/.test(page) || /^\/frontend\/tin-hieu\.html(?:[?#].*)?$/.test(page) || /^\/BaoCaoPhanTich(?:\/[A-Za-z0-9-]+)?(?:[?#].*)?$/.test(page) || /^\/frontend\/BaoCaoPhanTich(?:ChiTiet)?\.html(?:[?#].*)?$/.test(page);
             // Trang tĩnh (trợ giúp/pháp lý/FAQ) đã được SSR sẵn trong HTML → hiện ngay,
             // không cần fetch lại cùng nội dung.
             const prerenderBlock = document.getElementById('seoPrerender');
@@ -5439,6 +5395,10 @@
             // URL đẹp chi tiết coin: /crypto/{MÃ} → nạp crypto.html kèm ?symbol={MÃ}
             const cryptoSymPath = path.match(/^\/crypto\/([A-Za-z0-9._-]+)$/i);
             if (cryptoSymPath) return '/frontend/crypto.html?symbol=' + encodeURIComponent(cryptoSymPath[1].toUpperCase());
+            // Báo cáo phân tích: /BaoCaoPhanTich/{slug} → trang chi tiết; /BaoCaoPhanTich?symbol=… → danh sách.
+            const rcDetailMatch = path.match(/^\/BaoCaoPhanTich\/([A-Za-z0-9-]+)$/i);
+            if (rcDetailMatch) return '/frontend/BaoCaoPhanTichChiTiet.html?slug=' + encodeURIComponent(rcDetailMatch[1]);
+            if (/^\/BaoCaoPhanTich\/?$/i.test(path)) return '/frontend/BaoCaoPhanTich.html' + qs;
             const MAP = {
                 '/quan-ly-tai-san': '/frontend/quanlytaisan.html',
                 '/tien-ich': '/frontend/tienich.html',
@@ -5450,6 +5410,7 @@
                 '/crypto': '/frontend/crypto.html',
                 '/tin-hieu': '/frontend/tin-hieu.html',
                 '/kham-pha': '/frontend/KhamPha.html',
+                '/BaoCaoPhanTich': '/frontend/BaoCaoPhanTich.html',
                 '/vinafai': '/frontend/VinafAI.html',
                 '/tin-tuc': '/frontend/tin-tuc.html',
                 '/TrungTamTroGiup': '/frontend/TrungTamTroGiup.html',
@@ -5530,6 +5491,20 @@
             }
             if (data.type === 'vinafintech-open-tintuc' && data.id) {
                 openTintuc(data.id, data.slug);
+                return;
+            }
+            if (data.type === 'vinafintech-open-baocao' && (data.slug || data.id)) {
+                // Từ trang Báo cáo phân tích (iframe) → mở trang chi tiết trong shell.
+                openBaoCaoPage(data.slug || data.id);
+                return;
+            }
+            if (data.type === 'vinafintech-open-baocao-list') {
+                // Về danh sách báo cáo (kèm mã cổ phiếu nếu bấm từ chip mã).
+                openBaoCaoPage(0, data.symbol ? String(data.symbol).toUpperCase() : '');
+                return;
+            }
+            if (data.type === 'vinafintech-open-home') {
+                goHome();
                 return;
             }
             if (data.type === 'vinafintech-open-stock' && data.symbol) {
@@ -5752,6 +5727,15 @@
             // Trang khám phá: /kham-pha → nạp discovery vào left-col.
             loadContent('/frontend/KhamPha.html');
             setHeaderContext(false);
+        } else if (/^BaoCaoPhanTich\/[A-Za-z0-9-]+$/.test(pathPage)) {
+            // Chi tiết báo cáo phân tích: /BaoCaoPhanTich/{slug} → nạp trang chi tiết (iframe).
+            loadContent('/frontend/BaoCaoPhanTichChiTiet.html?slug=' + encodeURIComponent(pathPage.split('/')[1]));
+            setHeaderContext(false);
+        } else if (pathPage === 'BaoCaoPhanTich' || initialPage === 'BaoCaoPhanTich') {
+            // Trang Báo cáo phân tích: /BaoCaoPhanTich (kèm ?symbol=… khi đi từ trang cổ phiếu).
+            const rcSymbol = initialParams.get('ticker');
+            loadContent('/frontend/BaoCaoPhanTich.html' + (rcSymbol ? '?symbol=' + encodeURIComponent(rcSymbol) : ''));
+            setHeaderContext(false);
         } else if (pathPage === 'vinafai' || initialPage === 'vinafai') {
             // Trang VinaF AI: /vinafai → nạp dedicated AI page vào left-col.
             loadContent('/frontend/VinafAI.html');
@@ -5879,7 +5863,9 @@
             position: absolute;
             top: 58px;
             right: 20px;
-            min-width: 190px;
+            min-width: 230px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
             background: #fff;
             border: 1px solid #e5e9f0;
             border-radius: 14px;
@@ -5919,6 +5905,14 @@
         }
         .user-dropdown .ud-item:hover {
             background: #f0f2f6;
+        }
+        .user-dropdown .ud-sep {
+            height: 1px;
+            margin: 6px 8px;
+            background: #eef2f6;
+        }
+        body.dark-mode .user-dropdown .ud-sep {
+            background: #30363d;
         }
         body.dark-mode .user-dropdown .ud-item {
             color: #e6edf3;
@@ -6006,6 +6000,17 @@
             }
 
             function closeDropdown() { dropdown.style.display = 'none'; }
+
+            // Các mục con của "Quản lý tài sản" — hiển thị ngay trong menu tài khoản.
+            const QLTS_MENU_ITEMS = [
+                { tab: 'overview', label: 'Phân tích tài sản', icon: 'fa-chart-pie' },
+                { tab: 'holdings', label: 'Danh mục đang nắm giữ', icon: 'fa-briefcase' },
+                { tab: 'watchlist', label: 'Danh mục theo dõi', icon: 'fa-eye' },
+                { tab: 'portfolio', label: 'Bảng danh mục', icon: 'fa-table' },
+                { tab: 'alerts', label: 'Trung tâm cảnh báo', icon: 'fa-bell' },
+                { tab: 'events', label: 'Sự kiện liên quan', icon: 'fa-calendar-day' }
+            ];
+            let _qltsPrefetched = false;
 
             // ---- Vương miện hội viên trên icon account ----
             // Hội viên (còn hạn): theo tháng → bạc; theo năm → vàng.
@@ -6147,8 +6152,25 @@
                     setAdminCookie();
                     items += '<div class="ud-item" data-act="admin"><i class="fas fa-shield-halved"></i> Quản trị</div>';
                 }
+                // Các mục "Quản lý tài sản": đưa vào cùng menu tài khoản (ngang cấp tên/Đăng xuất).
+                items += '<div class="ud-sep"></div>';
+                QLTS_MENU_ITEMS.forEach(function(q) {
+                    items += '<div class="ud-item" data-act="qlts" data-tab="' + q.tab + '"><i class="fas ' + q.icon + '"></i> ' + q.label + '</div>';
+                });
+                items += '<div class="ud-sep"></div>';
                 items += '<div class="ud-item" data-act="logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>';
                 dropdown.innerHTML = items;
+
+                // Hover mục "Quản lý tài sản" → làm ấm cache trang đích (chỉ 1 lần).
+                dropdown.querySelectorAll('.ud-item[data-act="qlts"]').forEach(function(it) {
+                    it.addEventListener('mouseenter', function() {
+                        if (_qltsPrefetched) return;
+                        _qltsPrefetched = true;
+                        if (typeof window.vinafintechPrefetchPage === 'function') {
+                            window.vinafintechPrefetchPage('/frontend/quanlytaisan.html');
+                        }
+                    });
+                });
 
                 userMenu.onclick = function(e) {
                     e.stopPropagation();
@@ -6176,6 +6198,14 @@
                         } else if (act === 'admin') {
                             setAdminCookie();
                             window.location.href = '/QuanTri';
+                        } else if (act === 'qlts') {
+                            if (typeof window.vinafintechOpenQltsTab === 'function') {
+                                window.vinafintechOpenQltsTab(this.getAttribute('data-tab') || 'overview');
+                            } else {
+                                window.location.href = window.qltsPathFromTab
+                                    ? window.qltsPathFromTab(this.getAttribute('data-tab') || 'overview')
+                                    : '/quan-ly-tai-san';
+                            }
                         }
                         else if (act === 'logout') {
                             const refresh = localStorage.getItem('vinafintech_refresh_token');

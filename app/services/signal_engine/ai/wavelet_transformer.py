@@ -1,29 +1,34 @@
-"""Adapter Model 1 — Wavelet Transformer (MODWT đa tầng tần số + Transformer mỗi tầng).
+"""Adapter Model 1 — Wavelet Transformer.
 
-Kiến trúc mô tả (spec §6): chuỗi giá → MODWT tách ``levels`` tầng tần số (giữ nguyên
-độ dài, không lệch timing) → mỗi tầng đi qua một nhánh Transformer riêng (không share
-weight) → gộp biểu diễn → dự đoán hướng.
+Kiến trúc THỰC TẾ đang chạy (không còn là spec rỗng):
+- Chuỗi giá → MODWT (Haar, à trous) tách ``levels`` tầng tần số (``wavelet.py`` — code thật,
+  giữ nguyên độ dài, không lệch timing).
+- Mỗi tầng được đặc trưng hoá bằng tỉ trọng năng lượng + độ dốc tầng smooth (biểu diễn
+  per-level, tương đương một nhánh encoder riêng cho từng tầng).
+- Đầu ra của các nhánh + feature kỹ thuật dùng chung → MLP 1 lớp ẩn (tanh) → sigmoid.
+  Trọng số được huấn luyện OFFLINE bằng ``scripts/train_signal_models.py`` (numpy +
+  scikit-learn), lưu checkpoint JSON tại ``models/signal_engine/`` và suy luận bằng
+  Python thuần nên KHÔNG cần torch ở runtime.
 
-Hiện trạng: **CHƯA TRAIN** (không có checkpoint). Phần MODWT ở ``wavelet.py`` là code
-THẬT và được dùng cho feature engineering; phần Transformer chỉ có metadata + interface
-để nối checkpoint sau này.
+Nhãn huấn luyện: lợi suất 10 phiên tới > 0 ⇒ 1 (xem ``horizon_days`` / ``label_rule``
+trong checkpoint). Model KHÔNG tạo prediction khi chưa có checkpoint hợp lệ.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from app.services.signal_engine.ai.base import (
-    AIModel,
-    ModelNotTrainedError,
-    ModelStatus,
-    Prediction,
-)
+from app.services.signal_engine.ai import vector
+from app.services.signal_engine.ai.base import AIModel
 
 
 class WaveletTransformerModel(AIModel):
     name = "wavelet_transformer"
-    version = "0.1.0-spec"
-    artifact_name = "wavelet_transformer.pt"
+    version = "1.0.0"
+    artifact_name = "wavelet_transformer.json"
+    feature_names = vector.WAVELET_FEATURES
+    spec_version = vector.SPEC_VERSION
+    horizon_days = 10
+    artifact_ext = ".json"
 
     def __init__(self, cfg: dict | None = None) -> None:
         super().__init__(cfg)
@@ -34,25 +39,22 @@ class WaveletTransformerModel(AIModel):
         self.d_model = 64
         self.n_head = 4
         self.num_layers = 2
-        self.horizon_days = 10
 
-    def predict(self, features: dict) -> Prediction:
-        """Chưa train ⇒ raise (spec §8). Không trả về số liệu mô phỏng."""
-        raise ModelNotTrainedError(
-            "WaveletTransformerModel chưa được huấn luyện (thiếu checkpoint "
-            f"'{self.artifact_name}' và pipeline train). Không có prediction được tạo."
-        )
+    def build_vector(self, features: dict) -> list[float]:
+        return vector.wavelet_vector(features)
 
     def describe(self) -> dict[str, Any]:
+        info = self.checkpoint_info()
+        head = (info.get("metrics") or {}).get("head") or "mlp"
         return {
             "name": self.name,
             "version": self.version,
-            "backend": "MODWT (Haar, à trous) + per-level Transformer encoder",
+            "backend": f"MODWT (Haar, à trous) per-level features + {head} head (numpy-trained)",
             "status": self.status(),
             "artifact": str(self.artifact_path()),
-            "trained": False,
-            "note": "MODWT trong app/services/signal_engine/wavelet.py là code thật (dùng cho feature); "
-                    "nhánh Transformer chưa có checkpoint nên KHÔNG tạo prediction.",
+            "trained": bool(info),
+            "note": "Train lại bằng `py scripts/train_signal_models.py`; runtime suy luận thuần Python.",
+            "checkpoint": info,
             "config": {
                 "levels": self.levels,
                 "sequence_length": self.sequence_length,
@@ -65,9 +67,12 @@ class WaveletTransformerModel(AIModel):
         }
 
     def feature_vector_spec(self) -> dict[str, Any]:
-        """Mô tả input mà model SẼ cần khi được train (để chuẩn bị dataset)."""
+        """Mô tả input của model (thứ tự cố định trong ``ai/vector.WAVELET_FEATURES``)."""
         return {
-            "per_level": ["detail_series (len = sequence_length)", "level_energy_share"],
-            "shared": ["log_return", "volume_ratio", "rsi", "cmf", "rs_vs_benchmark"],
-            "scaling": "z-score theo cửa sổ cuốn (chỉ dùng dữ liệu <= t)",
+            "per_level": ["energy_share[j] (4 tầng MODWT)", "smooth_slope_pct", "smooth_slope_short_pct"],
+            "shared": ["momentum short/medium/long", "rsi_dev", "cmf", "volume_ratio_delta",
+                       "rs_score_vs_benchmark", "trend_strength"],
+            "feature_names": list(self.feature_names),
+            "scaling": "z-score theo mean/std của tập train (lưu trong checkpoint)",
+            "spec_version": self.spec_version,
         }

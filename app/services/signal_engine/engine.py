@@ -3,7 +3,7 @@
 Luồng 1 mã:
     get_history (đã cache ở vnstock_service)
     → Feature Engineering        (features.build_features — chống look-ahead)
-    → AI Ensemble                (ai/ensemble — hiện MODEL_NOT_TRAINED)
+    → AI Ensemble                (ai/ensemble — MODEL_READY khi có checkpoint đã train)
     → Market Regime              (market_regime.detect)
     → Strategy Engine            (3 chiến thuật)
     → Signal Score / Setup / Risk (scoring + risk)

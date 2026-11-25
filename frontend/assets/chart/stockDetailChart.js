@@ -20,7 +20,7 @@ import { AnalysisPanel } from './ui/analysisPanel.js';
 import { MarketBreadth } from './ui/marketBreadth.js';
 import { DrawingManager } from './drawings/drawingManager.js';
 import { DrawingEngine } from './drawings/drawingEngine.js';
-import { TIMEFRAME_DAYS, TIMEFRAME_COUNTBACK } from './core/chartConfig.js';
+import { TIMEFRAME_DAYS, TIMEFRAME_COUNTBACK, themeColors } from './core/chartConfig.js';
 import { INDICATOR_DEFS } from './indicators/indicatorConfig.js';
 import { STORAGE_KEYS, storageGet, storageSet } from './core/persistence.js';
 import { exportChartPNG } from './core/chartExport.js';
@@ -122,6 +122,8 @@ export function createStockDetailChart(options) {
     const onHeightChange = typeof options.onHeightChange === 'function' ? options.onHeightChange : null;
     const onTimeframeChange = typeof options.onTimeframeChange === 'function' ? options.onTimeframeChange : null;
     const onSelectSymbol = typeof options.onSelectSymbol === 'function' ? options.onSelectSymbol : null;
+    // Quote realtime của HEADER (cùng nguồn bảng giá) — dùng để đồng bộ nến cuối của chart.
+    const getLiveQuote = typeof options.getLiveQuote === 'function' ? options.getLiveQuote : null;
 
     // PHASE 11 — tự tăng chiều cao chart theo số sub-pane (chỉ báo) để pane không bị ép quá thấp.
     function recalcChartHeight() {
@@ -162,6 +164,101 @@ export function createStockDetailChart(options) {
         const bars = engine.getBars ? engine.getBars() : [];
         const last = bars[bars.length - 1] || null;
         updateLegend(last, last ? last.volume : 0);
+    }
+
+    // ---------- Đồng bộ giá realtime (header) ↔ nến cuối của chart ----------
+    // Giá ở block đầu trang lấy từ bảng giá realtime; nến cuối lấy từ nguồn OHLCV
+    // (KBS/Simplize) — trong phiên hai nguồn cập nhật lệch nhau vài giá. Cập nhật nến
+    // cuối bằng ĐÚNG quote mà header dùng để giá 2 nơi luôn khớp.
+    function vnDayKey(epochSeconds) {
+        const d = new Date(Number(epochSeconds) * 1000 + 7 * 3600 * 1000);
+        if (isNaN(d.getTime())) return '';
+        return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+    }
+
+    // Nến cuối có phải phiên hiện tại không? (không sửa nến của phiên cũ = không bóp méo lịch sử)
+    function barCoversNow(barTime, tf) {
+        const t = Number(barTime);
+        if (!Number.isFinite(t) || t <= 0) return false;
+        const now = Math.floor(Date.now() / 1000);
+        if (t > now + 86400) return false;
+        if (tf === '1D') return vnDayKey(t) === vnDayKey(now);
+        if (tf === '1H') return now - t < 2 * 3600;
+        if (tf === '1W') return now - t < 8 * 86400;
+        if (tf === '1M') return now - t < 32 * 86400;
+        return true;
+    }
+
+    // Ghi giá realtime vào nến cuối. 1D: đủ OHLC + volume của phiên; 1H/1W/1M: chỉ giá
+    // (high/low mở rộng, volume không cộng dồn vì quote chỉ là volume trong ngày).
+    function patchBarWithQuote(bar, tf, quote) {
+        const price = Number((quote && (quote.price || quote.close)) || 0);
+        if (!bar || !Number.isFinite(price) || price <= 0) return false;
+        const before = [bar.open, bar.high, bar.low, bar.close, bar.volume].join('|');
+        const high = Number(quote.high) || 0;
+        const low = Number(quote.low) || 0;
+        bar.close = price;
+        bar.high = Math.max(Number(bar.high) || price, price, high);
+        bar.low = Math.min(Number(bar.low) || price, price, low > 0 ? low : price);
+        if (tf === '1D') {
+            const open = Number(quote.open) || 0;
+            const volume = Number(quote.volume) || 0;
+            if (open > 0) bar.open = open;
+            if (volume > 0) bar.volume = volume;
+        }
+        return before !== [bar.open, bar.high, bar.low, bar.close, bar.volume].join('|');
+    }
+
+    function repaintLastBar(bar) {
+        if (!engine) return;
+        const series = engine.getCandleSeries ? engine.getCandleSeries() : null;
+        if (series && series.update) {
+            try {
+                series.update({ time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close });
+            } catch (e) { /* ignore */ }
+        }
+        const volSeries = engine.getVolumeSeries ? engine.getVolumeSeries() : null;
+        if (volSeries && volSeries.update) {
+            const colors = themeColors(state.getTheme());
+            try {
+                volSeries.update({
+                    time: bar.time,
+                    value: bar.volume,
+                    color: bar.close >= bar.open ? colors.volumeUp : colors.volumeDown,
+                });
+            } catch (e) { /* ignore */ }
+        }
+    }
+
+    // Áp quote realtime vào chart đang hiển thị (header gọi sau khi có quote).
+    function syncQuote(quote) {
+        if (!engine || !quote) return;
+        const symbol = state.getSymbol();
+        if (quote.symbol && String(quote.symbol).toUpperCase() !== String(symbol).toUpperCase()) return;
+        const tf = state.getTimeframe();
+        const bars = engine.getBars ? engine.getBars() : [];
+        const last = bars[bars.length - 1];
+        if (!last || !barCoversNow(last.time, tf)) return;
+        if (!patchBarWithQuote(last, tf, quote)) return;
+        repaintLastBar(last);
+        if (indicatorEngine) indicatorEngine.setData(bars);
+        if (analysisEngine) analysisEngine.setData(bars);
+        if (lastPriceLine) lastPriceLine.update();
+        if (positionLine) positionLine.render();
+        refreshLegend();
+        if (drawingEngine) drawingEngine.render();
+        if (workspace) workspace.onDataChange(bars);
+    }
+
+    async function fetchChartQuote(symbol) {
+        try {
+            const res = await fetch('/api/chart/quote?symbol=' + encodeURIComponent(symbol), { cache: 'no-store' });
+            if (!res.ok) return null;
+            const payload = await res.json();
+            return payload && payload.valid !== false ? payload : null;
+        } catch (e) {
+            return null;
+        }
     }
 
     // ---------- Dataset / lazy-load + loading state ----------
@@ -1013,6 +1110,17 @@ export function createStockDetailChart(options) {
                 showMessage('Không có dữ liệu biểu đồ cho mã này ở timeframe đã chọn.');
                 return;
             }
+            // Đồng bộ nến cuối với giá realtime — ưu tiên quote của header (cùng nguồn bảng
+            // giá), nếu chưa có thì tự lấy /api/chart/quote để giá chart = giá block đầu trang.
+            const liveQuote = getLiveQuote ? getLiveQuote() : null;
+            const quoteForSync = (liveQuote && (!liveQuote.symbol ||
+                String(liveQuote.symbol).toUpperCase() === String(symbol).toUpperCase()))
+                ? liveQuote
+                : await fetchChartQuote(symbol);
+            const lastBar = candles[candles.length - 1];
+            if (quoteForSync && lastBar && barCoversNow(lastBar.time, timeframe)) {
+                patchBarWithQuote(lastBar, timeframe, quoteForSync);
+            }
             state.set({ bars: candles, loading: false, error: null });
             eng.setData(candles);
             // Khi đổi timeframe (restoreRange != null): LƯU Ý LWC v5.2.1
@@ -1106,7 +1214,8 @@ export function createStockDetailChart(options) {
         legend.clear();
     }
 
-    return { load, setTimeframe, setTheme, destroy, resetChartHeight: resetChartHeightAfterFullscreen,
+    return { load, setTimeframe, setTheme, destroy, syncQuote,
+             resetChartHeight: resetChartHeightAfterFullscreen,
              // Đồng bộ nút toàn màn hình khi fullscreen do SHELL bật/thoát (parent-driven).
              refreshFullscreen: () => { if (fsManager) fsManager.refresh(); } };
 }

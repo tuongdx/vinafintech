@@ -58,7 +58,7 @@ Service du lieu nam tai app/services/vnstock_service.py (adapter Simplize).
 
 ## 6) Doi ten thuong hieu trong DB (mot lan)
 
-- VinaFintech -> VinaFintech, TuniAI -> VinaF AI (chi sua du lieu hien thi: FAQ, ten tac gia bai viet, features, site_name).
+- TuniX -> VinaFintech, TuniAI -> VinaF AI (chi sua du lieu hien thi: FAQ, ten tac gia bai viet, features, site_name).
 
 ```
 python scripts/rename_brand.py --dry-run
@@ -77,3 +77,16 @@ Voi production (PostgreSQL Render), dat `DATABASE_URL` truoc khi chay.
 - Them workflow duyet tin chi tiet hon va audit logs day du
 - Tich hop Chart.js/TradingView cho bieu do nen
 - Viet unit tests cho services va routers chinh
+
+## 8) Research Center (Bao cao phan tich)
+
+- Menu nguoi dung: /BaoCaoPhanTich (danh sach) va /BaoCaoPhanTich/{id} (chi tiet) — nam giua "Kham pha" va "Lai ngan hang".
+- Menu quan tri: /QuanTri -> "Bao cao phan tich" (Tong quan, Nguon, Bao cao, AI Analysis, Lich dong bo, Nhat ky).
+- API public: /api/research/stats, /api/research/reports, /api/research/reports/{id}, /api/research/stock/{symbol}, /api/research/sources, /api/research/types, /api/research/symbols.
+- API quan tri: /api/admin/research/* (nguon, bao cao, AI, lich dong bo, nhat ky).
+- Xu ly nen: app/services/research_scheduler.py — moi nguon kiem tra 2 gio/lan (nguon loi 6 gio/lan), xu ly PDF ngay khi phat hien, AI phan tich sau khi trich xuat xong. KHONG crawl/AI trong HTTP request.
+- Bang moi: research_sources, research_reports, research_report_symbols, research_jobs, research_logs.
+- Migration: python scripts/migrate_research_center.py (rollback: --down).
+- Nguon can cau hinh URL danh sach bao cao trong trang quan tri (mot so website chan bot 403 hoac dung SPA can URL API JSON).
+- AI: DEEPSEEK_API_KEY + RESEARCH_AI_* trong .env; ket qua AI phai duoc duyet (ai_approved) moi hien thi cho nguoi dung.
+- Kiem thu: python scripts/test_research_center.py (DB tam + HTTP server noi bo, khong goi AI that).

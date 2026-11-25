@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/frontend/Logo/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/frontend/Logo/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/frontend/Logo/favicon-48x48.png" />
+    <link rel="apple-touch-icon" href="/frontend/Logo/apple-touch-icon.png" />
+    <title>Báo cáo phân tích - VinaFintech</title>
+    <meta name="description" content="Tổng hợp báo cáo nghiên cứu và nhận định thị trường từ các công ty chứng khoán hàng đầu Việt Nam." />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://tunix.vn/BaoCaoPhanTich" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VinaFintech" />
+    <meta property="og:title" content="Báo cáo phân tích - VinaFintech" />
+    <meta property="og:description" content="Tổng hợp báo cáo nghiên cứu và nhận định thị trường từ các công ty chứng khoán hàng đầu Việt Nam." />
+    <meta property="og:url" content="https://tunix.vn/BaoCaoPhanTich" />
+    <meta property="og:image" content="https://tunix.vn/frontend/Logo/VinaFintechCause.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" /></noscript>
+    <link rel="stylesheet" href="/static/baocao-phantich.css?v=20261125g" />
+    <link rel="stylesheet" href="/static/block-tint.css?v=20261115a" />
+    <link rel="stylesheet" href="/static/theme-instant.css?v=20261115a" />
+</head>
+<body data-embed-root=".rc-page">
+    <div class="rc-page">
+        <div class="rc-head">
+            <h1>Báo cáo phân tích</h1>
+            <p class="rc-sub">Tổng hợp, tóm tắt AI báo cáo từ các CTCK hàng đầu; bản quyền thuộc đơn vị phát hành. Thông tin trên VinaFintech chỉ để tham khảo, không phải khuyến nghị đầu tư.</p>
+            <span class="rc-hero-pill" id="rcUpdatedAt" style="display:none;"></span>
+        </div>
+
+        <div class="rc-card-box">
+            <div class="rc-filters">
+                <div class="rc-field">
+                    <label for="rcSource">Công ty chứng khoán</label>
+                    <select id="rcSource"><option value="">Tất cả</option></select>
+                </div>
+                <div class="rc-field">
+                    <label for="rcType">Loại báo cáo</label>
+                    <select id="rcType"><option value="">Tất cả</option></select>
+                </div>
+                <div class="rc-field">
+                    <label for="rcTime">Thời gian</label>
+                    <select id="rcTime">
+                        <option value="">Mọi thời điểm</option>
+                        <option value="today">Hôm nay</option>
+                        <option value="7">7 ngày gần nhất</option>
+                        <option value="30">30 ngày gần nhất</option>
+                        <option value="90">3 tháng gần nhất</option>
+                        <option value="180">6 tháng gần nhất</option>
+                        <option value="custom">Tùy chọn ngày</option>
+                    </select>
+                </div>
+                <div class="rc-field rc-symbolpick">
+                    <label for="rcSymbolInput">Mã cổ phiếu (chọn nhiều)</label>
+                    <input id="rcSymbolInput" type="text" autocomplete="off" placeholder="VD: FPT" />
+                    <div class="rc-ac" id="rcSymbolAc"></div>
+                    <div class="picked" id="rcSymbolPicked"></div>
+                </div>
+                <div class="rc-field">
+                    <label for="rcSort">Sắp xếp</label>
+                    <select id="rcSort">
+                        <option value="newest">Mới nhất</option>
+                        <option value="oldest">Cũ nhất</option>
+                        <option value="source">Theo công ty chứng khoán</option>
+                        <option value="symbol">Theo mã cổ phiếu</option>
+                    </select>
+                </div>
+                <div class="rc-field rc-filter-actions">
+                    <label>&nbsp;</label>
+                    <button type="button" class="rc-btn" id="rcResetBtn" title="Xóa toàn bộ bộ lọc"><i class="fas fa-rotate-left"></i> Đặt lại</button>
+                </div>
+            </div>
+
+            <div class="rc-filters" id="rcDateRow" style="display:none;grid-template-columns:repeat(2,minmax(0,240px));margin-top:10px;">
+                <div class="rc-field">
+                    <label for="rcDateFrom">Từ ngày</label>
+                    <input type="date" id="rcDateFrom" />
+                </div>
+                <div class="rc-field">
+                    <label for="rcDateTo">Đến ngày</label>
+                    <input type="date" id="rcDateTo" />
+                </div>
+            </div>
+        </div>
+
+        <div class="rc-resultbar">
+            <div id="rcResultInfo">Đang tải báo cáo…</div>
+        </div>
+
+        <div id="rcList" class="rc-list">
+            <div class="rc-skeleton"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        </div>
+
+        <div class="rc-pager" id="rcPager"></div>
+    </div>
+
+    <script src="/static/baocao-phantich.js?v=20261125c"></script>
+    <script src="/static/context-menu.js?v=20261115a"></script>
+    <script src="/static/theme-instant.js?v=20261115a"></script>
+    <script src="/static/embed-frame.js?v=20261115a"></script>
+</body>
+</html>

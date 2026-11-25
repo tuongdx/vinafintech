@@ -3174,6 +3174,165 @@
             color: #fff;
         }
 
+        /* ===== RESEARCH CENTER (Báo cáo phân tích) ===== */
+        .research-tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eef2f6;
+            margin-bottom: 18px;
+        }
+        body.dark-mode .research-tabs { border-bottom-color: #23303d; }
+        .research-tabs button {
+            border: 0;
+            background: transparent;
+            color: #6b7a90;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 14px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        body.dark-mode .research-tabs button { color: #8b949e; }
+        .research-tabs button:hover { color: #008080; }
+        .research-tabs button.active {
+            color: #008080;
+            border-bottom-color: #008080;
+        }
+        .research-tab { display: none; }
+        .research-tab.active { display: block; }
+        .rcm-muted { color: #8a99b1; font-size: 12.5px; }
+        .rcm-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: 2px 9px;
+            white-space: nowrap;
+        }
+        .rcm-badge.ok { background: rgba(22,163,74,.12); color: #16a34a; }
+        .rcm-badge.warn { background: rgba(245,158,11,.16); color: #d97706; }
+        .rcm-badge.err { background: rgba(220,38,38,.12); color: #dc2626; }
+        .rcm-badge.off { background: rgba(138,153,177,.16); color: #6b7a90; }
+        .rcm-badge.info { background: rgba(0,128,128,.12); color: #008080; }
+        .rcm-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+        .rcm-btn {
+            border: 1px solid #eef2f6;
+            background: #fff;
+            color: #4a5a72;
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        body.dark-mode .rcm-btn { background: #1b242d; border-color: #23303d; color: #c9d1d9; }
+        .rcm-btn:hover { border-color: #008080; color: #008080; }
+        .rcm-btn.primary { background: #008080; border-color: #008080; color: #fff; }
+        .rcm-btn.danger { color: #dc2626; border-color: rgba(220,38,38,.35); }
+        .rcm-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .rcm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .rcm-box {
+            background: #fff;
+            border: 1px solid #eef2f6;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+        body.dark-mode .rcm-box { background: #1b242d; border-color: #23303d; }
+        .rcm-box h4 {
+            margin: 0 0 10px;
+            font-size: 13px;
+            color: #1f2d3d;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        body.dark-mode .rcm-box h4 { color: #e6edf3; }
+        .rcm-kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed #f0f4f8; }
+        body.dark-mode .rcm-kv { border-bottom-color: #23303d; }
+        .rcm-kv:last-child { border-bottom: 0; }
+        .rcm-kv b { color: #1f2d3d; }
+        body.dark-mode .rcm-kv b { color: #e6edf3; }
+        .rcm-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .rcm-form .full { grid-column: 1 / -1; }
+        .rcm-form label { display: block; font-size: 11.5px; font-weight: 700; color: #6b7a90; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 5px; }
+        .rcm-form input, .rcm-form select, .rcm-form textarea {
+            width: 100%;
+            border: 1px solid #eef2f6;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13px;
+            background: #f8fafd;
+            color: inherit;
+            font-family: inherit;
+        }
+        body.dark-mode .rcm-form input,
+        body.dark-mode .rcm-form select,
+        body.dark-mode .rcm-form textarea { background: #141b22; border-color: #23303d; }
+        .rcm-form textarea { min-height: 70px; resize: vertical; }
+        .rcm-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 25, 38, .55);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 16px;
+            z-index: 3000;
+            overflow: auto;
+        }
+        .rcm-modal.show { display: flex; }
+        .rcm-modal-box {
+            background: #fff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 760px;
+            box-shadow: 0 24px 60px rgba(15,25,38,.25);
+        }
+        body.dark-mode .rcm-modal-box { background: #1b242d; }
+        .rcm-modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        body.dark-mode .rcm-modal-head { border-bottom-color: #23303d; }
+        .rcm-modal-head h3 { margin: 0; font-size: 15px; color: #1f2d3d; }
+        body.dark-mode .rcm-modal-head h3 { color: #e6edf3; }
+        .rcm-modal-head button {
+            border: 0; background: transparent; font-size: 20px; cursor: pointer; color: #8a99b1; line-height: 1;
+        }
+        .rcm-modal-body { padding: 18px 20px; max-height: 66vh; overflow: auto; }
+        .rcm-modal-foot { padding: 14px 20px; border-top: 1px solid #eef2f6; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        body.dark-mode .rcm-modal-foot { border-top-color: #23303d; }
+        .rcm-section-title { font-size: 12px; font-weight: 700; color: #008080; text-transform: uppercase; letter-spacing: .4px; margin: 16px 0 6px; }
+        .rcm-content { font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+        .rcm-thumb { max-width: 100%; }
+        .rcm-source-cell { display: flex; flex-direction: column; gap: 2px; }
+        .rcm-source-cell b { color: #1f2d3d; font-size: 13px; }
+        body.dark-mode .rcm-source-cell b { color: #e6edf3; }
+        .rcm-title-cell { max-width: 380px; }
+        .rcm-title-cell b { font-size: 13px; color: #1f2d3d; display: block; }
+        body.dark-mode .rcm-title-cell b { color: #e6edf3; }
+        @media (max-width: 900px) {
+            .rcm-form { grid-template-columns: 1fr; }
+            .rcm-modal { padding: 16px 8px; }
+            .rcm-modal-body { max-height: 70vh; }
+        }
     </style>
     <link rel="stylesheet" href="/static/typography.css?v=20261115a" />
 
@@ -3219,6 +3378,10 @@
                 <button class="nav-item" data-panel="stocks" onclick="switchPanel('stocks')" id="navStocks">
                     <i class="fas fa-chart-line"></i>
                     <span>Cổ phiếu</span>
+                </button>
+                <button class="nav-item" data-panel="research" onclick="switchPanel('research')" id="navResearch">
+                    <i class="fas fa-chart-column"></i>
+                    <span>Báo cáo phân tích</span>
                 </button>
                 <button class="nav-item" data-panel="writingTool" onclick="switchPanel('writingTool')" id="navWritingTool">
                     <i class="fas fa-file-import"></i>
@@ -4088,6 +4251,301 @@
             </div>
 
             <!-- ============================================================ -->
+            <!-- PANEL: RESEARCH CENTER (BÁO CÁO PHÂN TÍCH) -->
+            <!-- ============================================================ -->
+            <div class="panel" id="panelResearch">
+                <div class="panel-header">
+                    <h2>VinaFintech Research Center <small style="font-weight:400;font-size:13px;color:#8a99b1;">(Báo cáo phân tích từ công ty chứng khoán)</small></h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn-primary" onclick="researchSyncAll()"><i class="fas fa-arrows-rotate"></i> Đồng bộ tất cả nguồn</button>
+                        <button class="btn-secondary" onclick="researchRefreshActiveTab()"><i class="fas fa-sync"></i> Làm mới</button>
+                    </div>
+                </div>
+
+                <div class="helper-text" style="margin:-4px 0 12px;">
+                    <i class="fas fa-info-circle"></i> Crawler, xử lý PDF/OCR và phân tích AI chạy ở <b>tác vụ nền</b> —
+                    bấm nút chỉ tạo tác vụ và trả về ngay, không treo trang quản trị. Nguồn chưa cấu hình URL sẽ
+                    không tự chạy; bật/tắt và sửa URL tại tab <b>Quản lý nguồn báo cáo</b>.
+                </div>
+
+                <div class="research-tabs" id="rcAdminTabs">
+                    <button type="button" class="active" data-rtab="overview" onclick="switchResearchTab('overview')"><i class="fas fa-th-large"></i> Tổng quan</button>
+                    <button type="button" data-rtab="sources" onclick="switchResearchTab('sources')"><i class="fas fa-tower-broadcast"></i> Quản lý nguồn báo cáo</button>
+                    <button type="button" data-rtab="reports" onclick="switchResearchTab('reports')"><i class="fas fa-file-lines"></i> Quản lý báo cáo</button>
+                    <button type="button" data-rtab="ai" onclick="switchResearchTab('ai')"><i class="fas fa-robot"></i> AI Analysis</button>
+                    <button type="button" data-rtab="schedule" onclick="switchResearchTab('schedule')"><i class="fas fa-calendar-days"></i> Lịch đồng bộ</button>
+                    <button type="button" data-rtab="logs" onclick="switchResearchTab('logs')"><i class="fas fa-list-check"></i> Nhật ký hệ thống</button>
+                </div>
+
+                <!-- TAB: TỔNG QUAN -->
+                <div class="research-tab active" id="rtabOverview">
+                    <div class="stats-row" id="rcAdminStats"></div>
+                    <div class="rcm-grid">
+                        <div class="rcm-box">
+                            <h4><i class="fas fa-satellite-dish" style="color:#008080;"></i> Trạng thái crawler</h4>
+                            <div id="rcAdminCrawler"><div class="rcm-muted">Đang tải…</div></div>
+                        </div>
+                        <div class="rcm-box">
+                            <h4><i class="fas fa-robot" style="color:#008080;"></i> AI &amp; chi phí</h4>
+                            <div id="rcAdminAiCost"><div class="rcm-muted">Đang tải…</div></div>
+                        </div>
+                    </div>
+                    <div class="rcm-box">
+                        <h4><i class="fas fa-clock-rotate-left" style="color:#008080;"></i> Tác vụ gần đây</h4>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th style="width:70px;">ID</th><th>Loại</th><th>Nguồn</th><th style="width:110px;">Trạng thái</th><th>Kết quả</th><th style="width:150px;">Thời gian</th></tr></thead>
+                                <tbody id="rcAdminRecentJobs"><tr><td colspan="6" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: NGUỒN BÁO CÁO -->
+                <div class="research-tab" id="rtabSources">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                        <div class="rcm-muted" id="rcAdminSourcesInfo">Đang tải…</div>
+                        <button class="btn-primary" onclick="openResearchSourceForm()"><i class="fas fa-plus"></i> Thêm nguồn</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nguồn</th>
+                                    <th style="width:120px;">Trạng thái</th>
+                                    <th style="width:150px;">Chu kỳ</th>
+                                    <th style="width:150px;">Lần đồng bộ</th>
+                                    <th style="width:90px;">Báo cáo</th>
+                                    <th style="width:70px;">Bật</th>
+                                    <th style="width:260px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rcAdminSourcesBody"><tr><td colspan="7" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="helper-text" style="margin-top:8px;">
+                        <i class="fas fa-lightbulb"></i> <b>Kiểm tra</b> chỉ tải trang danh sách và báo số liên kết tìm thấy (không ghi dữ liệu).
+                        <b>Chạy crawler</b> sẽ thu thập báo cáo mới, tải PDF, trích xuất nội dung và (nếu bật AI) phân tích AI.
+                    </div>
+                </div>
+
+                <!-- TAB: BÁO CÁO -->
+                <div class="research-tab" id="rtabReports">
+                    <div class="stock-filters">
+                        <div class="filter-cell">
+                            <label>Tìm kiếm</label>
+                            <input type="text" id="rcAdminReportSearch" placeholder="Tiêu đề / mã / nội dung…" oninput="researchReportsSearchDebounced()" />
+                        </div>
+                        <div class="filter-cell">
+                            <label>Nguồn</label>
+                            <select id="rcAdminReportSource" onchange="loadResearchReports(1)"><option value="">Tất cả</option></select>
+                        </div>
+                        <div class="filter-cell">
+                            <label>Loại báo cáo</label>
+                            <select id="rcAdminReportType" onchange="loadResearchReports(1)"><option value="">Tất cả</option></select>
+                        </div>
+                        <div class="filter-cell">
+                            <label>Mã cổ phiếu</label>
+                            <input type="text" id="rcAdminReportSymbol" placeholder="VD: FPT" oninput="researchReportsSearchDebounced()" />
+                        </div>
+                        <div class="filter-cell">
+                            <label>Trạng thái AI</label>
+                            <select id="rcAdminReportAi" onchange="loadResearchReports(1)">
+                                <option value="">Tất cả</option>
+                                <option value="pending">Chờ xử lý</option>
+                                <option value="processing">Đang xử lý</option>
+                                <option value="done">Đã phân tích</option>
+                                <option value="error">Lỗi</option>
+                                <option value="skipped">Chưa cấu hình AI</option>
+                            </select>
+                        </div>
+                        <div class="filter-cell">
+                            <label>Hiển thị</label>
+                            <select id="rcAdminReportVisible" onchange="loadResearchReports(1)">
+                                <option value="">Tất cả</option>
+                                <option value="true">Đang hiển thị</option>
+                                <option value="false">Đang ẩn</option>
+                            </select>
+                        </div>
+                        <div class="filter-cell">
+                            <label>Sắp xếp</label>
+                            <select id="rcAdminReportSort" onchange="loadResearchReports(1)">
+                                <option value="newest">Mới nhất</option>
+                                <option value="oldest">Cũ nhất</option>
+                                <option value="source">Theo nguồn</option>
+                                <option value="symbol">Theo mã</option>
+                            </select>
+                        </div>
+                        <div class="filter-cell filter-actions">
+                            <label>&nbsp;</label>
+                            <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:12px;" onclick="resetResearchReportFilters()"><i class="fas fa-times"></i> Xóa lọc</button>
+                        </div>
+                    </div>
+                    <div class="stock-summary" id="rcAdminReportsInfo"></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu đề</th>
+                                    <th style="width:120px;">Nguồn</th>
+                                    <th style="width:70px;">Mã</th>
+                                    <th style="width:120px;">Loại</th>
+                                    <th style="width:100px;">Ngày</th>
+                                    <th style="width:110px;">AI</th>
+                                    <th style="width:110px;">Hiển thị</th>
+                                    <th style="width:220px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rcAdminReportsBody"><tr><td colspan="8" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;">
+                        <button type="button" class="btn-secondary" onclick="researchReportsPage(-1)"><i class="fas fa-chevron-left"></i> Trang trước</button>
+                        <span id="rcAdminReportsPageInfo" style="font-size:13px;color:#8a99b1;"></span>
+                        <button type="button" class="btn-secondary" onclick="researchReportsPage(1)">Trang sau <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- TAB: AI ANALYSIS -->
+                <div class="research-tab" id="rtabAi">
+                    <div class="rcm-grid" id="rcAdminAiSummary"></div>
+                    <div class="helper-text" style="margin:-4px 0 12px;">
+                        <i class="fas fa-shield-halved"></i> Nội dung AI chỉ hiển thị cho người dùng sau khi được <b>duyệt</b>.
+                        AI chạy ở tác vụ nền khi bật cấu hình và có <code>DEEPSEEK_API_KEY</code>.
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Báo cáo</th>
+                                    <th style="width:110px;">Trạng thái AI</th>
+                                    <th style="width:130px;">Khuyến nghị AI</th>
+                                    <th style="width:110px;">Giá mục tiêu AI</th>
+                                    <th style="width:120px;">Token / Chi phí</th>
+                                    <th style="width:200px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rcAdminAiBody"><tr><td colspan="6" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: LỊCH ĐỒNG BỘ -->
+                <div class="research-tab" id="rtabSchedule">
+                    <div class="rcm-grid">
+                        <div class="rcm-box">
+                            <h4><i class="fas fa-sliders-h" style="color:#008080;"></i> Cấu hình đồng bộ</h4>
+                            <form id="rcAdminConfigForm" onsubmit="saveResearchConfig(event)">
+                                <div class="rcm-form">
+                                    <div class="full">
+                                        <label>Đồng bộ tự động</label>
+                                        <select id="rcAdminCfgAuto">
+                                            <option value="true">Bật — crawler tự chạy theo chu kỳ</option>
+                                            <option value="false">Tắt — chỉ chạy thủ công</option>
+                                        </select>
+                                    </div>
+                                    <div class="full">
+                                        <label>Phân tích AI</label>
+                                        <select id="rcAdminCfgAi">
+                                            <option value="true">Bật</option>
+                                            <option value="false">Tắt</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label>Số báo cáo xử lý mỗi lượt</label>
+                                        <input type="number" id="rcAdminCfgMaxReports" min="1" max="200" />
+                                    </div>
+                                    <div>
+                                        <label>Số báo cáo AI mỗi lượt</label>
+                                        <input type="number" id="rcAdminCfgMaxAi" min="0" max="100" />
+                                    </div>
+                                    <div class="full">
+                                        <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Lưu cấu hình</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <div class="rcm-muted" style="margin-top:10px;">
+                                Mặc định mỗi nguồn được kiểm tra 2 giờ/lần; nguồn đang lỗi kiểm tra lại 6 giờ/lần.
+                                Chu kỳ riêng cấu hình trong từng nguồn.
+                            </div>
+                        </div>
+                        <div class="rcm-box">
+                            <h4><i class="fas fa-diagram-project" style="color:#008080;"></i> Chu kỳ theo nguồn</h4>
+                            <div class="table-wrapper" style="max-height:300px;overflow:auto;">
+                                <table>
+                                    <thead><tr><th>Nguồn</th><th style="width:90px;">Chu kỳ</th><th style="width:120px;">Lần cuối</th><th style="width:80px;">Chạy</th></tr></thead>
+                                    <tbody id="rcAdminSyncSourcesBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rcm-box">
+                        <h4><i class="fas fa-list-check" style="color:#008080;"></i> Tác vụ đang chạy &amp; lịch sử</h4>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th style="width:70px;">ID</th><th>Loại</th><th>Nguồn</th><th style="width:110px;">Trạng thái</th><th>Kết quả</th><th style="width:150px;">Bắt đầu</th><th style="width:150px;">Kết thúc</th></tr></thead>
+                                <tbody id="rcAdminJobsBody"><tr><td colspan="7" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: NHẬT KÝ HỆ THỐNG -->
+                <div class="research-tab" id="rtabLogs">
+                    <div class="stock-filters">
+                        <div class="filter-cell">
+                            <label>Mức độ</label>
+                            <select id="rcAdminLogLevel" onchange="loadResearchLogs()">
+                                <option value="">Tất cả</option>
+                                <option value="info">Thông tin</option>
+                                <option value="warning">Cảnh báo</option>
+                                <option value="error">Lỗi</option>
+                            </select>
+                        </div>
+                        <div class="filter-cell">
+                            <label>Giai đoạn</label>
+                            <select id="rcAdminLogStage" onchange="loadResearchLogs()">
+                                <option value="">Tất cả</option>
+                                <option value="crawl">Crawler</option>
+                                <option value="download">Tải PDF</option>
+                                <option value="parse">Trích xuất</option>
+                                <option value="ocr">OCR</option>
+                                <option value="ai">AI</option>
+                                <option value="system">Hệ thống</option>
+                            </select>
+                        </div>
+                        <div class="filter-cell">
+                            <label>Tìm kiếm</label>
+                            <input type="text" id="rcAdminLogSearch" placeholder="Nội dung nhật ký…" onkeydown="if(event.key==='Enter'){loadResearchLogs();}" />
+                        </div>
+                        <div class="filter-cell filter-actions">
+                            <label>&nbsp;</label>
+                            <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:12px;" onclick="loadResearchLogs()"><i class="fas fa-sync"></i> Làm mới</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th style="width:150px;">Thời gian</th><th style="width:100px;">Mức độ</th><th style="width:110px;">Giai đoạn</th><th>Nội dung</th><th style="width:110px;">Thời lượng</th></tr></thead>
+                            <tbody id="rcAdminLogsBody"><tr><td colspan="5" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="helper-text" style="margin-top:8px;"><i class="fas fa-info-circle"></i> Lưu 100 nhật ký gần nhất theo bộ lọc — gồm lịch sử crawler, tải PDF, OCR, AI và lỗi.</div>
+                </div>
+
+                <!-- MODAL: nguồn / báo cáo -->
+                <div class="rcm-modal" id="rcAdminModal" aria-hidden="true">
+                    <div class="rcm-modal-box" role="dialog" aria-modal="true" aria-labelledby="rcAdminModalTitle">
+                        <div class="rcm-modal-head">
+                            <h3 id="rcAdminModalTitle">Chi tiết</h3>
+                            <button type="button" onclick="closeResearchModal()" aria-label="Đóng">×</button>
+                        </div>
+                        <div class="rcm-modal-body" id="rcAdminModalBody"></div>
+                        <div class="rcm-modal-foot" id="rcAdminModalFoot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
             <!-- PANEL: LOGS (LỊCH SỬ THAO TÁC CỦA NGƯỜI DÙNG TRANG QUẢN TRỊ) -->
             <!-- ============================================================ -->
             <div class="panel" id="panelLogs">
@@ -4524,6 +4982,12 @@
         }
         function canManageUsers() {
             return currentUser.role === 'super-admin' || currentUser.role === 'admin';
+        }
+
+        // Research Center (Báo cáo phân tích): quản trị nội dung trở lên được quản lý nguồn/báo cáo/AI.
+        function canManageResearch() {
+            return currentUser.role === 'super-admin' || currentUser.role === 'admin' ||
+                currentUser.role === 'content-manager';
         }
 
         function canManageNews() {
@@ -5820,6 +6284,10 @@
                 showWarning('Bạn không có quyền quản lý danh sách cổ phiếu.');
                 return;
             }
+            if (panelId === 'research' && !canManageResearch()) {
+                showWarning('Bạn không có quyền quản lý báo cáo phân tích.');
+                return;
+            }
             if (panelId === 'writingTool' && !canViewWritingTool()) {
                 showWarning('Bạn không có quyền sử dụng Tool hỗ trợ viết bài.');
                 return;
@@ -5869,6 +6337,7 @@
                 'users': 'Quản lý tài khoản & Hội viên',
                 'news': 'Quản lý tin tức',
                 'stocks': 'Quản lý danh sách cổ phiếu',
+                'research': 'Báo cáo phân tích',
                 'writingTool': 'Tool hỗ trợ viết bài',
                 'features': 'Các tính năng đang khoá hội viên',
                 'tickets': 'Quản lý góp ý',
@@ -5883,6 +6352,7 @@
             if (panelId === 'users') { loadUsers(); loadDeleteRequests(); }
             if (panelId === 'news') loadNews();
             if (panelId === 'stocks') loadStocks();
+            if (panelId === 'research') loadResearchPanel();
             if (panelId === 'writingTool') loadCrawlToolMeta();
             if (panelId === 'logs') { logMetaLoaded = false; logOffset = 0; loadAdminLogs(); }
             if (panelId === 'features') renderFeatures();
@@ -7854,6 +8324,783 @@
         window.requestDeleteUser = requestDeleteUser;
         window.approveDeleteRequest = approveDeleteRequest;
         window.rejectDeleteRequest = rejectDeleteRequest;
+        // ============================================================
+        // RESEARCH CENTER (Báo cáo phân tích) — quản trị
+        // ============================================================
+        const researchState = {
+            tab: 'overview',
+            sources: [],
+            types: [],
+            config: null,
+            reportsPage: 1,
+            reportsPages: 1,
+            reportsTotal: 0,
+            searchTimer: null,
+            jobTimer: null
+        };
+
+        function rcFmtDate(value, withTime) {
+            if (!value) return '—';
+            const d = new Date(value);
+            if (isNaN(d.getTime())) return String(value);
+            const date = d.toLocaleDateString('vi-VN');
+            return withTime ? date + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : date;
+        }
+        function rcNum(n) {
+            const v = Number(n || 0);
+            return isFinite(v) ? v.toLocaleString('vi-VN') : '0';
+        }
+        function rcMoney(n) {
+            const v = Number(n || 0);
+            return isFinite(v) && v > 0 ? v.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' đ' : '—';
+        }
+        function rcSourceName(id) {
+            const found = researchState.sources.find(function (s) { return s.id === id; });
+            return found ? (found.short_name || found.name) : '';
+        }
+        function rcAiBadge(status, approved) {
+            if (approved) return '<span class="rcm-badge ok">Đã duyệt</span>';
+            const map = {
+                pending: '<span class="rcm-badge warn">Chờ xử lý</span>',
+                processing: '<span class="rcm-badge info">Đang xử lý</span>',
+                done: '<span class="rcm-badge info">Chờ duyệt</span>',
+                error: '<span class="rcm-badge err">Lỗi</span>',
+                skipped: '<span class="rcm-badge off">Chưa cấu hình AI</span>'
+            };
+            return map[status] || '<span class="rcm-badge off">' + escapeHtml(status || '—') + '</span>';
+        }
+        function rcSourceBadge(source) {
+            if (source.last_status === 'error') return '<span class="rcm-badge err">Lỗi</span>';
+            if (source.last_status === 'running') return '<span class="rcm-badge info">Đang chạy</span>';
+            if (!source.enabled) return '<span class="rcm-badge off">Đang tắt</span>';
+            if (source.last_status === 'success') return '<span class="rcm-badge ok">Hoạt động</span>';
+            return '<span class="rcm-badge off">Chưa chạy</span>';
+        }
+        function rcJobBadge(status) {
+            const map = {
+                queued: '<span class="rcm-badge warn">Trong hàng đợi</span>',
+                running: '<span class="rcm-badge info">Đang chạy</span>',
+                success: '<span class="rcm-badge ok">Thành công</span>',
+                error: '<span class="rcm-badge err">Lỗi</span>'
+            };
+            return map[status] || '<span class="rcm-badge off">' + escapeHtml(status || '—') + '</span>';
+        }
+        function rcLogBadge(level) {
+            if (level === 'error') return '<span class="rcm-badge err">Lỗi</span>';
+            if (level === 'warning') return '<span class="rcm-badge warn">Cảnh báo</span>';
+            return '<span class="rcm-badge info">Thông tin</span>';
+        }
+
+        async function loadResearchPanel() {
+            if (!canManageResearch()) return;
+            try {
+                if (!researchState.types.length) {
+                    const resp = await fetch('/api/research/types');
+                    researchState.types = resp.ok ? await resp.json() : [];
+                }
+            } catch (e) { researchState.types = []; }
+            try {
+                researchState.sources = await authApi('/admin/research/sources');
+            } catch (e) {
+                researchState.sources = [];
+                showToast('❌ Không tải được danh sách nguồn: ' + e.message, 'error');
+            }
+            renderResearchSourceOptions();
+            switchResearchTab(researchState.tab || 'overview', true);
+        }
+
+        function renderResearchSourceOptions() {
+            const options = researchState.sources.map(function (s) {
+                return '<option value="' + s.id + '">' + escapeHtml(s.short_name || s.name) + '</option>';
+            }).join('');
+            const reportSelect = document.getElementById('rcAdminReportSource');
+            if (reportSelect) reportSelect.innerHTML = '<option value="">Tất cả</option>' + options;
+            const typeSelect = document.getElementById('rcAdminReportType');
+            if (typeSelect) {
+                typeSelect.innerHTML = '<option value="">Tất cả</option>' + researchState.types.map(function (t) {
+                    return '<option value="' + escapeHtml(t.key) + '">' + escapeHtml(t.label) + '</option>';
+                }).join('');
+            }
+        }
+
+        function switchResearchTab(tab, force) {
+            tab = tab || 'overview';
+            if (!force && researchState.tab === tab) { /* vẫn làm mới dữ liệu bên dưới */ }
+            researchState.tab = tab;
+            document.querySelectorAll('#rcAdminTabs button').forEach(function (btn) {
+                btn.classList.toggle('active', btn.getAttribute('data-rtab') === tab);
+            });
+            document.querySelectorAll('#panelResearch .research-tab').forEach(function (node) {
+                node.classList.toggle('active', node.id === 'rtab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+            });
+            if (tab === 'overview') loadResearchOverview();
+            if (tab === 'sources') loadResearchSources();
+            if (tab === 'reports') loadResearchReports(researchState.reportsPage || 1);
+            if (tab === 'ai') loadResearchAi();
+            if (tab === 'schedule') loadResearchSchedule();
+            if (tab === 'logs') loadResearchLogs();
+        }
+
+        function researchRefreshActiveTab() {
+            switchResearchTab(researchState.tab || 'overview', true);
+        }
+
+        // ---------- TỔNG QUAN ----------
+        async function loadResearchOverview() {
+            try {
+                const stats = await authApi('/admin/research/stats');
+                const cards = [
+                    ['Tổng số công ty chứng khoán', stats.sources_total, stats.sources_enabled + ' đang bật · ' + stats.sources_error + ' lỗi'],
+                    ['Tổng số nguồn báo cáo', stats.sources_enabled, 'Nguồn đang thu thập'],
+                    ['Tổng số báo cáo đã thu thập', stats.total_all_reports, stats.total_reports + ' đang hiển thị'],
+                    ['Báo cáo mới trong ngày', stats.reports_new_today, 'Thêm vào hôm nay'],
+                    ['Báo cáo chờ xử lý', stats.reports_pending, 'PDF chưa xử lý / lỗi'],
+                    ['Báo cáo đã phân tích AI', stats.ai_done, stats.ai_approved + ' đã duyệt'],
+                    ['Báo cáo gặp lỗi', stats.reports_error, stats.ai_error + ' lỗi AI'],
+                    ['Tác vụ đang chạy', stats.running_jobs, 'Trong hàng đợi + đang chạy']
+                ];
+                document.getElementById('rcAdminStats').innerHTML = cards.map(function (row) {
+                    return '<div class="stat-card">'
+                        + '<div class="stat-label">' + escapeHtml(row[0]) + '</div>'
+                        + '<div class="stat-value">' + rcNum(row[1]) + '</div>'
+                        + '<div class="stat-sub">' + escapeHtml(row[2]) + '</div>'
+                        + '</div>';
+                }).join('');
+
+                const crawler = stats.crawler_status || {};
+                const crawlerState = crawler.state === 'running'
+                    ? '<span class="rcm-badge info">Đang chạy</span>'
+                    : (crawler.state === 'error' ? '<span class="rcm-badge err">Lỗi</span>' : '<span class="rcm-badge ok">Chờ lịch</span>');
+                document.getElementById('rcAdminCrawler').innerHTML =
+                    '<div class="rcm-kv"><span>Trạng thái</span><b>' + crawlerState + '</b></div>'
+                    + '<div class="rcm-kv"><span>Nguồn đang xử lý</span><b>' + escapeHtml(crawler.running_source || '—') + '</b></div>'
+                    + '<div class="rcm-kv"><span>Tác vụ gần nhất</span><b>#' + escapeHtml(crawler.last_job_id || '—') + ' · ' + rcFmtDate(crawler.last_job_at, true) + '</b></div>'
+                    + '<div class="rcm-kv"><span>Đồng bộ thành công gần nhất</span><b>' + rcFmtDate(crawler.last_success_at, true) + '</b></div>';
+
+                document.getElementById('rcAdminAiCost').innerHTML =
+                    '<div class="rcm-kv"><span>Đã phân tích</span><b>' + rcNum(stats.ai_done) + ' báo cáo</b></div>'
+                    + '<div class="rcm-kv"><span>Chờ xử lý</span><b>' + rcNum(stats.ai_pending) + '</b></div>'
+                    + '<div class="rcm-kv"><span>Token vào / ra</span><b>' + rcNum(stats.ai_tokens_in) + ' / ' + rcNum(stats.ai_tokens_out) + '</b></div>'
+                    + '<div class="rcm-kv"><span>Chi phí ước tính</span><b>$' + Number(stats.ai_cost_usd || 0).toFixed(4) + '</b></div>';
+
+                renderResearchJobsTable('rcAdminRecentJobs', await authApi('/admin/research/jobs?limit=8'), 6);
+            } catch (e) {
+                showToast('❌ Không tải được tổng quan: ' + e.message, 'error');
+            }
+        }
+
+        function renderResearchJobsTable(elementId, rows, colspan) {
+            const body = document.getElementById(elementId);
+            if (!body) return;
+            if (!rows.length) {
+                body.innerHTML = '<tr><td colspan="' + colspan + '" style="text-align:center;color:#8a99b1;">Chưa có tác vụ nào</td></tr>';
+                return;
+            }
+            body.innerHTML = rows.map(function (job) {
+                const extra = job.job_type === 'crawl' || job.job_type === 'sync_all'
+                    ? 'Tìm thấy ' + job.reports_found + ' · mới ' + job.reports_new + ' · lỗi ' + job.reports_failed + ' · AI ' + job.ai_processed
+                    : (job.message || '—');
+                return '<tr>'
+                    + '<td>#' + job.id + '</td>'
+                    + '<td>' + escapeHtml(job.job_type) + '</td>'
+                    + '<td>' + escapeHtml(job.source_name || '—') + '</td>'
+                    + '<td>' + rcJobBadge(job.status) + '</td>'
+                    + '<td style="max-width:340px;font-size:12px;color:#6b7a90;">' + escapeHtml(extra) + '</td>'
+                    + '<td style="font-size:12px;">' + rcFmtDate(job.started_at || job.created_at, true) + (job.finished_at ? '<br><span class="rcm-muted">xong ' + rcFmtDate(job.finished_at, true) + '</span>' : '') + '</td>'
+                    + '</tr>';
+            }).join('');
+        }
+
+        // ---------- NGUỒN ----------
+        async function loadResearchSources() {
+            try {
+                researchState.sources = await authApi('/admin/research/sources');
+                renderResearchSources();
+                renderResearchSourceOptions();
+            } catch (e) {
+                showToast('❌ Không tải được nguồn: ' + e.message, 'error');
+            }
+        }
+
+        function renderResearchSources() {
+            const rows = researchState.sources;
+            const info = document.getElementById('rcAdminSourcesInfo');
+            if (info) {
+                info.textContent = rows.length + ' nguồn · ' + rows.filter(function (s) { return s.enabled; }).length + ' đang bật';
+            }
+            const body = document.getElementById('rcAdminSourcesBody');
+            if (!body) return;
+            if (!rows.length) {
+                body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#8a99b1;">Chưa có nguồn nào</td></tr>';
+                return;
+            }
+            body.innerHTML = rows.map(function (s) {
+                const lastSync = s.last_sync_at ? rcFmtDate(s.last_sync_at, true) : 'Chưa đồng bộ';
+                const err = s.last_error
+                    ? '<div class="rcm-muted" style="color:#dc2626;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + escapeHtml(s.last_error) + '">' + escapeHtml(s.last_error) + '</div>'
+                    : (s.notes ? '<div class="rcm-muted" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + escapeHtml(s.notes) + '">' + escapeHtml(s.notes) + '</div>' : '');
+                return '<tr>'
+                    + '<td><div class="rcm-source-cell"><b>' + escapeHtml(s.name) + '</b><span class="rcm-muted">' + escapeHtml(s.code) + ' · ' + escapeHtml(s.crawler_type) + '</span>' + err + '</div></td>'
+                    + '<td>' + rcSourceBadge(s) + (s.consecutive_failures ? '<div class="rcm-muted">lỗi ' + s.consecutive_failures + ' lần</div>' : '') + '</td>'
+                    + '<td style="font-size:12px;">' + (s.crawler_type === 'manual' ? '<span class="rcm-muted">Thủ công</span>' : escapeHtml(String(s.sync_interval_minutes)) + ' phút<br><span class="rcm-muted">lỗi: ' + escapeHtml(String(s.error_interval_minutes)) + ' phút</span>') + '</td>'
+                    + '<td style="font-size:12px;">' + lastSync + '</td>'
+                    + '<td>' + rcNum(s.total_reports) + '</td>'
+                    + '<td><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ' + (s.enabled ? 'checked' : '') + ' onchange="researchToggleSource(' + s.id + ')"></label></td>'
+                    + '<td><div class="rcm-actions">'
+                    + '<button type="button" class="rcm-btn" onclick="openResearchSourceForm(' + s.id + ')"><i class="fas fa-pen"></i> Sửa</button>'
+                    + '<button type="button" class="rcm-btn" onclick="researchTestSource(' + s.id + ')"><i class="fas fa-plug-circle-check"></i> Kiểm tra</button>'
+                    + '<button type="button" class="rcm-btn primary" onclick="researchCrawlSource(' + s.id + ')" ' + (s.crawler_type === 'manual' ? 'disabled title="Nguồn thủ công"' : '') + '><i class="fas fa-play"></i> Chạy crawler</button>'
+                    + '<button type="button" class="rcm-btn" onclick="researchSourceHistory(' + s.id + ')"><i class="fas fa-clock-rotate-left"></i> Lịch sử</button>'
+                    + '</div></td>'
+                    + '</tr>';
+            }).join('');
+        }
+
+        function openResearchSourceForm(sourceId) {
+            const source = sourceId ? researchState.sources.find(function (s) { return s.id === sourceId; }) : null;
+            const types = researchState.types.map(function (t) {
+                return '<option value="' + escapeHtml(t.key) + '"' + (source && source.default_report_type === t.key ? ' selected' : '') + '>' + escapeHtml(t.label) + '</option>';
+            }).join('');
+            const body = ''
+                + '<form id="rcSourceForm" onsubmit="submitResearchSource(event,' + (source ? source.id : 0) + ')">'
+                + '<div class="rcm-form">'
+                + '<div><label>Mã nguồn (code) *</label><input name="code" required maxlength="50" value="' + escapeHtml(source ? source.code : '') + '" ' + (source ? 'readonly' : '') + ' placeholder="VD: ssi"></div>'
+                + '<div><label>Tên công ty *</label><input name="name" required maxlength="200" value="' + escapeHtml(source ? source.name : '') + '" placeholder="VD: SSI"></div>'
+                + '<div><label>Tên ngắn</label><input name="short_name" maxlength="50" value="' + escapeHtml(source ? source.short_name : '') + '" placeholder="VD: SSI"></div>'
+                + '<div><label>Website</label><input name="website" maxlength="500" value="' + escapeHtml(source ? source.website : '') + '" placeholder="https://…"></div>'
+                + '<div class="full"><label>URL danh sách báo cáo</label><input name="listing_url" maxlength="1000" value="' + escapeHtml(source ? source.listing_url : '') + '" placeholder="https://…/bao-cao-phan-tich"></div>'
+                + '<div><label>Kiểu crawler</label><select name="crawler_type">'
+                + ['html', 'rss', 'json', 'manual'].map(function (t) {
+                    return '<option value="' + t + '"' + (source && source.crawler_type === t ? ' selected' : (!source && t === 'html' ? ' selected' : '')) + '>' + t + '</option>';
+                }).join('') + '</select></div>'
+                + '<div><label>Loại báo cáo mặc định</label><select name="default_report_type">' + types + '</select></div>'
+                + '<div><label>CSS selector vùng danh sách</label><input name="link_selector" maxlength="500" value="' + escapeHtml(source ? source.link_selector : '') + '" placeholder="VD: .report-list (trống = toàn trang)"></div>'
+                + '<div><label>Logo URL</label><input name="logo_url" maxlength="500" value="' + escapeHtml(source ? source.logo_url : '') + '"></div>'
+                + '<div class="full"><label>Cấu hình crawler JSON (json/rss, phân trang HTML)</label><textarea name="crawler_config" placeholder=\'{"item_path":"data.items","title_field":"title","url_field":"url","pdf_field":"pdf_url","date_field":"published_at","max_pages":50,"max_candidates":500,"page_url_template":"https://site/bao-cao/page/{page}"}\'>' + escapeHtml(source ? source.crawler_config : '') + '</textarea></div>'
+                + '<div><label>Chu kỳ đồng bộ (phút)</label><input type="number" name="sync_interval_minutes" min="15" max="10080" value="' + (source ? source.sync_interval_minutes : 120) + '"></div>'
+                + '<div><label>Chu kỳ khi lỗi (phút)</label><input type="number" name="error_interval_minutes" min="15" max="10080" value="' + (source ? source.error_interval_minutes : 360) + '"></div>'
+                + '<div class="full"><label>Ghi chú</label><textarea name="notes" maxlength="2000">' + escapeHtml(source ? source.notes : '') + '</textarea></div>'
+                + '</div>'
+                + '<div style="margin-top:12px;"><label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" name="enabled" ' + (!source || source.enabled ? 'checked' : '') + '> Bật thu thập dữ liệu</label></div>'
+                + '</form>';
+            showResearchModal(source ? 'Sửa nguồn báo cáo' : 'Thêm nguồn báo cáo', body,
+                '<button type="button" class="btn-secondary" onclick="closeResearchModal()">Hủy</button>'
+                + '<button type="button" class="btn-primary" onclick="document.getElementById(\'rcSourceForm\').requestSubmit()"><i class="fas fa-save"></i> Lưu</button>');
+        }
+
+        async function submitResearchSource(event, sourceId) {
+            event.preventDefault();
+            const form = event.target;
+            const field = function (name) {
+                const el = form.elements ? form.elements[name] : form[name];
+                return el ? el.value.trim() : '';
+            };
+            const payload = {
+                code: field('code'),
+                name: field('name'),
+                short_name: field('short_name'),
+                website: field('website'),
+                listing_url: field('listing_url'),
+                crawler_type: field('crawler_type'),
+                default_report_type: field('default_report_type'),
+                link_selector: field('link_selector'),
+                logo_url: field('logo_url'),
+                crawler_config: field('crawler_config'),
+                sync_interval_minutes: Number(field('sync_interval_minutes') || 120),
+                error_interval_minutes: Number(field('error_interval_minutes') || 360),
+                notes: field('notes'),
+                enabled: !!(form.elements && form.elements['enabled'] ? form.elements['enabled'].checked : form.enabled.checked)
+            };
+            try {
+                if (sourceId) await authApi('/admin/research/sources/' + sourceId, 'PUT', payload);
+                else await authApi('/admin/research/sources', 'POST', payload);
+                showToast('✅ Đã lưu nguồn báo cáo.', 'success');
+                closeResearchModal();
+                await loadResearchSources();
+                switchResearchTab('sources', true);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchToggleSource(sourceId) {
+            try {
+                await authApi('/admin/research/sources/' + sourceId + '/toggle', 'POST');
+                await loadResearchSources();
+                showToast('✅ Đã đổi trạng thái nguồn.', 'success');
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchCrawlSource(sourceId) {
+            try {
+                const job = await authApi('/admin/research/sources/' + sourceId + '/crawl', 'POST');
+                showToast('🕓 Đã tạo tác vụ #' + job.id + ' — crawler chạy ở nền.', 'success');
+                watchResearchJob(job.id);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchTestSource(sourceId) {
+            try {
+                const job = await authApi('/admin/research/sources/' + sourceId + '/test', 'POST');
+                showToast('🕓 Đang kiểm tra nguồn (tác vụ #' + job.id + ')…', 'success');
+                watchResearchJob(job.id, true);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchSyncAll() {
+            if (!await confirmDialog('Đồng bộ tất cả nguồn đang bật? Tác vụ chạy ở nền có thể mất vài phút.')) return;
+            try {
+                const job = await authApi('/admin/research/sync', 'POST');
+                showToast('🕓 Đã tạo tác vụ đồng bộ #' + job.id + '.', 'success');
+                watchResearchJob(job.id);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchSourceHistory(sourceId) {
+            try {
+                const rows = await authApi('/admin/research/jobs?source_id=' + sourceId + '&limit=30');
+                const body = rows.length
+                    ? '<div class="table-wrapper"><table><thead><tr><th>ID</th><th>Loại</th><th>Trạng thái</th><th>Kết quả</th><th>Thời gian</th></tr></thead><tbody>'
+                        + rows.map(function (job) {
+                            return '<tr><td>#' + job.id + '</td><td>' + escapeHtml(job.job_type) + '</td><td>' + rcJobBadge(job.status)
+                                + '</td><td style="font-size:12px;">' + escapeHtml(job.message || ('mới ' + job.reports_new + ' · lỗi ' + job.reports_failed))
+                                + '</td><td style="font-size:12px;">' + rcFmtDate(job.started_at || job.created_at, true) + '</td></tr>';
+                        }).join('') + '</tbody></table></div>'
+                    : '<div class="rcm-muted">Chưa có lịch sử thu thập cho nguồn này.</div>';
+                showResearchModal('Lịch sử thu thập — ' + (rcSourceName(sourceId) || ('nguồn #' + sourceId)), body,
+                    '<button type="button" class="btn-secondary" onclick="closeResearchModal()">Đóng</button>');
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        function watchResearchJob(jobId, silent) {
+            if (researchState.jobTimer) clearTimeout(researchState.jobTimer);
+            let attempts = 0;
+            const poll = async function () {
+                attempts += 1;
+                try {
+                    const rows = await authApi('/admin/research/jobs?limit=50');
+                    const job = rows.find(function (row) { return row.id === jobId; });
+                    if (job && (job.status === 'success' || job.status === 'error')) {
+                        if (!silent) {
+                            if (job.status === 'success') showToast('✅ Tác vụ #' + job.id + ' xong: ' + (job.message || ''), 'success');
+                            else showToast('❌ Tác vụ #' + job.id + ' lỗi: ' + (job.message || ''), 'error');
+                        } else {
+                            showToast((job.status === 'success' ? '✅ ' : '❌ ') + (job.message || ('Tác vụ #' + job.id)), job.status === 'success' ? 'success' : 'error');
+                        }
+                        researchRefreshActiveTab();
+                        return;
+                    }
+                } catch (e) { /* thử lại */ }
+                if (attempts >= 90) {
+                    showToast('⏳ Tác vụ vẫn đang chạy ở nền — bấm "Làm mới" để xem kết quả.', 'info');
+                    return;
+                }
+                researchState.jobTimer = setTimeout(poll, 2000);
+            };
+            setTimeout(poll, 1500);
+        }
+
+        // ---------- BÁO CÁO ----------
+        function researchReportsSearchDebounced() {
+            clearTimeout(researchState.searchTimer);
+            researchState.searchTimer = setTimeout(function () { loadResearchReports(1); }, 350);
+        }
+
+        function researchReportsPage(delta) {
+            const next = (researchState.reportsPage || 1) + delta;
+            if (next < 1 || next > (researchState.reportsPages || 1)) return;
+            loadResearchReports(next);
+        }
+
+        function resetResearchReportFilters() {
+            ['rcAdminReportSearch', 'rcAdminReportSymbol'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            ['rcAdminReportSource', 'rcAdminReportType', 'rcAdminReportAi', 'rcAdminReportVisible', 'rcAdminReportSort'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = id === 'rcAdminReportSort' ? 'newest' : '';
+            });
+            loadResearchReports(1);
+        }
+
+        async function loadResearchReports(page) {
+            const params = new URLSearchParams();
+            const get = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+            if (get('rcAdminReportSearch')) params.set('q', get('rcAdminReportSearch'));
+            if (get('rcAdminReportSource')) params.set('source', get('rcAdminReportSource'));
+            if (get('rcAdminReportType')) params.set('type', get('rcAdminReportType'));
+            if (get('rcAdminReportSymbol')) params.set('symbol', get('rcAdminReportSymbol').toUpperCase());
+            if (get('rcAdminReportAi')) params.set('ai_status', get('rcAdminReportAi'));
+            if (get('rcAdminReportVisible')) params.set('visible', get('rcAdminReportVisible'));
+            params.set('sort', get('rcAdminReportSort') || 'newest');
+            params.set('page', String(page || 1));
+            params.set('page_size', '20');
+            try {
+                const data = await authApi('/admin/research/reports?' + params.toString());
+                researchState.reportsPage = data.page;
+                researchState.reportsPages = data.pages;
+                researchState.reportsTotal = data.total;
+                document.getElementById('rcAdminReportsInfo').innerHTML =
+                    '<span class="stat-label">Tổng <b>' + rcNum(data.total) + '</b> báo cáo · trang ' + data.page + '/' + data.pages + '</span>';
+                document.getElementById('rcAdminReportsPageInfo').textContent = 'Trang ' + data.page + ' / ' + data.pages;
+                renderResearchReports(data.items);
+            } catch (e) {
+                showToast('❌ Không tải được báo cáo: ' + e.message, 'error');
+            }
+        }
+
+        function renderResearchReports(items) {
+            const body = document.getElementById('rcAdminReportsBody');
+            if (!body) return;
+            if (!items.length) {
+                body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#8a99b1;padding:20px;">Không có báo cáo phù hợp</td></tr>';
+                return;
+            }
+            body.innerHTML = items.map(function (item) {
+                const symbols = (item.symbols || []).join(', ') || '—';
+                const title = '<div class="rcm-title-cell"><b>' + escapeHtml(item.title) + '</b>'
+                    + '<div class="rcm-muted">PDF: ' + escapeHtml(item.download_status || '—') + ' · ' + rcNum(item.content_chars) + ' ký tự'
+                    + (item.pdf_allowed ? ' · <span style="color:#16a34a;">được phát PDF</span>' : ' · không phát PDF') + '</div></div>';
+                return '<tr>'
+                    + '<td>' + title + '</td>'
+                    + '<td style="font-size:12px;">' + escapeHtml(item.source_name || '') + '</td>'
+                    + '<td style="font-size:12px;">' + escapeHtml(symbols) + '</td>'
+                    + '<td style="font-size:12px;">' + escapeHtml(item.report_type_label || '') + '</td>'
+                    + '<td style="font-size:12px;">' + rcFmtDate(item.published_at) + '</td>'
+                    + '<td>' + rcAiBadge(item.ai_status, item.ai_approved) + '</td>'
+                    + '<td>' + (item.is_visible
+                        ? (item.ai_approved ? '<span class="rcm-badge ok">Hiển thị</span>' : '<span class="rcm-badge warn">Chờ duyệt AI</span>')
+                        : '<span class="rcm-badge off">Đang ẩn</span>') + '</td>'
+                    + '<td><div class="rcm-actions">'
+                    + '<button type="button" class="rcm-btn" onclick="openResearchReportDetail(' + item.id + ')"><i class="fas fa-eye"></i> Chi tiết</button>'
+                    + '<button type="button" class="rcm-btn" onclick="researchToggleVisible(' + item.id + ',' + (item.is_visible ? 'false' : 'true') + ')"><i class="fas fa-eye' + (item.is_visible ? '-slash' : '') + '"></i> ' + (item.is_visible ? 'Ẩn' : 'Hiện') + '</button>'
+                    + '<button type="button" class="rcm-btn" onclick="researchTogglePdf(' + item.id + ',' + (item.pdf_allowed ? 'false' : 'true') + ')"><i class="fas fa-file-pdf"></i> ' + (item.pdf_allowed ? 'Cấm PDF' : 'Cho PDF') + '</button>'
+                    + '<button type="button" class="rcm-btn danger" onclick="researchDeleteReport(' + item.id + ')"><i class="fas fa-trash"></i></button>'
+                    + '</div></td>'
+                    + '</tr>';
+            }).join('');
+        }
+
+        async function researchToggleVisible(id, visible) {
+            try {
+                await authApi('/admin/research/reports/' + id, 'PATCH', { is_visible: visible });
+                showToast(visible
+                    ? '✅ Đã bật hiển thị. Báo cáo chỉ xuất hiện trên website sau khi duyệt nội dung AI.'
+                    : '✅ Đã ẩn báo cáo trên website.', 'success');
+                loadResearchReports(researchState.reportsPage);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchTogglePdf(id, allowed) {
+            try {
+                await authApi('/admin/research/reports/' + id, 'PATCH', { pdf_allowed: allowed });
+                showToast('✅ ' + (allowed ? 'Đã cấp quyền' : 'Đã thu hồi quyền') + ' hiển thị PDF.', 'success');
+                loadResearchReports(researchState.reportsPage);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchDeleteReport(id) {
+            if (!await confirmDialog('Xoá báo cáo #' + id + '? Hành động không thể hoàn tác.')) return;
+            try {
+                await authApi('/admin/research/reports/' + id, 'DELETE');
+                showToast('✅ Đã xoá báo cáo.', 'success');
+                closeResearchModal();
+                loadResearchReports(researchState.reportsPage);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function openResearchReportDetail(id) {
+            try {
+                const item = await authApi('/admin/research/reports/' + id);
+                const symbols = (item.symbols || []).join(', ');
+                const typeOptions = researchState.types.map(function (t) {
+                    return '<option value="' + escapeHtml(t.key) + '"' + (item.report_type === t.key ? ' selected' : '') + '>' + escapeHtml(t.label) + '</option>';
+                }).join('');
+                const aiText = item.ai_summary
+                    ? '<div class="rcm-section-title">Tóm tắt AI</div><div class="rcm-content">' + escapeHtml(item.ai_summary) + '</div>'
+                        + (item.ai_thesis ? '<div class="rcm-section-title">Luận điểm đầu tư</div><div class="rcm-content">' + escapeHtml(item.ai_thesis) + '</div>' : '')
+                        + (item.ai_growth_drivers ? '<div class="rcm-section-title">Động lực tăng trưởng</div><div class="rcm-content">' + escapeHtml(item.ai_growth_drivers) + '</div>' : '')
+                        + (item.ai_business_results ? '<div class="rcm-section-title">Kết quả kinh doanh</div><div class="rcm-content">' + escapeHtml(item.ai_business_results) + '</div>' : '')
+                        + (item.ai_forecast ? '<div class="rcm-section-title">Dự phóng tài chính</div><div class="rcm-content">' + escapeHtml(item.ai_forecast) + '</div>' : '')
+                        + (item.ai_valuation ? '<div class="rcm-section-title">Định giá</div><div class="rcm-content">' + escapeHtml(item.ai_valuation) + '</div>' : '')
+                        + (item.ai_risks ? '<div class="rcm-section-title">Rủi ro</div><div class="rcm-content">' + escapeHtml(item.ai_risks) + '</div>' : '')
+                        + (item.ai_conclusion ? '<div class="rcm-section-title">Kết luận</div><div class="rcm-content">' + escapeHtml(item.ai_conclusion) + '</div>' : '')
+                    : '<div class="rcm-muted">Chưa có nội dung AI. ' + escapeHtml(item.ai_error || '') + '</div>';
+
+                const body = ''
+                    + '<div class="rcm-kv"><span>Nguồn</span><b>' + escapeHtml(item.source_name || '') + '</b></div>'
+                    + '<div class="rcm-kv"><span>Trạng thái xử lý PDF</span><b>' + escapeHtml(item.download_status || '—') + ' · ' + rcNum(item.content_chars) + ' ký tự · ' + rcNum(item.page_count) + ' trang</b></div>'
+                    + '<div class="rcm-kv"><span>AI</span><b>' + rcAiBadge(item.ai_status, item.ai_approved) + ' · ' + escapeHtml(item.ai_model || '—') + '</b></div>'
+                    + '<div class="rcm-kv"><span>Hiển thị website</span><b>'
+                    + (!item.is_visible ? 'Không (đang ẩn)' : (item.ai_approved ? 'Có' : 'Chưa — cần duyệt nội dung AI'))
+                    + '</b></div>'
+                    + '<div class="rcm-kv"><span>Token / chi phí</span><b>' + rcNum(item.ai_tokens_in) + ' / ' + rcNum(item.ai_tokens_out) + ' · $' + Number(item.ai_cost_usd || 0).toFixed(4) + '</b></div>'
+                    + '<div class="rcm-kv"><span>Báo cáo gốc</span><b>' + (item.source_url ? '<a href="' + escapeHtml(item.source_url) + '" target="_blank" rel="noopener">Mở trang nguồn</a>' : '—') + '</b></div>'
+                    + (item.last_error ? '<div class="rcm-kv"><span>Lỗi</span><b style="color:#dc2626;">' + escapeHtml(item.last_error) + '</b></div>' : '')
+                    + '<div class="rcm-section-title">Sửa metadata</div>'
+                    + '<form id="rcReportMetaForm" onsubmit="submitResearchReportMeta(event,' + item.id + ')">'
+                    + '<div class="rcm-form">'
+                    + '<div class="full"><label>Tiêu đề</label><input name="title" maxlength="500" value="' + escapeHtml(item.title) + '"></div>'
+                    + '<div><label>Loại báo cáo</label><select name="report_type">' + typeOptions + '</select></div>'
+                    + '<div><label>Ngày phát hành</label><input type="date" name="published_at" value="' + escapeHtml(item.published_at || '') + '"></div>'
+                    + '<div><label>Chuyên viên phân tích</label><input name="analyst" maxlength="200" value="' + escapeHtml(item.analyst || '') + '"></div>'
+                    + '<div><label>Ngành</label><input name="industry" maxlength="200" value="' + escapeHtml(item.industry || '') + '"></div>'
+                    + '<div><label>Khuyến nghị gốc</label><input name="recommendation" maxlength="50" value="' + escapeHtml(item.recommendation || '') + '"></div>'
+                    + '<div><label>Giá mục tiêu (VND)</label><input type="number" step="0.01" name="target_price" value="' + (item.target_price != null ? item.target_price : '') + '"></div>'
+                    + '<div><label>Giá tại thời điểm báo cáo</label><input type="number" step="0.01" name="price_at_report" value="' + (item.price_at_report != null ? item.price_at_report : '') + '"></div>'
+                    + '<div><label>Mã cổ phiếu (cách nhau dấu phẩy)</label><input name="symbols" value="' + escapeHtml(symbols) + '"></div>'
+                    + '<div><label>Hiển thị</label><select name="is_visible"><option value="true"' + (item.is_visible ? ' selected' : '') + '>Có</option><option value="false"' + (!item.is_visible ? ' selected' : '') + '>Không</option></select></div>'
+                    + '<div><label>Quyền phát PDF</label><select name="pdf_allowed"><option value="true"' + (item.pdf_allowed ? ' selected' : '') + '>Có</option><option value="false"' + (!item.pdf_allowed ? ' selected' : '') + '>Không</option></select></div>'
+                    + '</div></form>'
+                    + '<div class="rcm-section-title">Kết quả AI</div>' + aiText
+                    + '<div class="rcm-section-title">Nội dung trích xuất (1.500 ký tự đầu)</div><div class="rcm-content" style="max-height:220px;overflow:auto;background:#f8fafd;padding:10px;border-radius:8px;">' + escapeHtml(item.content_preview || '—') + '</div>';
+
+                const foot = ''
+                    + '<button type="button" class="btn-secondary" onclick="closeResearchModal()">Đóng</button>'
+                    + '<button type="button" class="btn-secondary" onclick="researchReprocess(' + item.id + ')"><i class="fas fa-rotate"></i> Xử lý lại PDF</button>'
+                    + '<button type="button" class="btn-secondary" onclick="researchRerunAi(' + item.id + ')"><i class="fas fa-robot"></i> Chạy lại AI</button>'
+                    + (item.ai_status === 'done'
+                        ? '<button type="button" class="' + (item.ai_approved ? 'btn-danger' : 'btn-success') + '" onclick="researchApproveAi(' + item.id + ',' + (!item.ai_approved) + ')">'
+                            + '<i class="fas fa-check"></i> ' + (item.ai_approved ? 'Bỏ duyệt AI' : 'Duyệt kết quả AI') + '</button>'
+                        : '')
+                    + '<button type="button" class="btn-primary" onclick="document.getElementById(\'rcReportMetaForm\').requestSubmit()"><i class="fas fa-save"></i> Lưu metadata</button>';
+                showResearchModal(item.title, body, foot);
+            } catch (e) {
+                showToast('❌ Không tải được chi tiết báo cáo: ' + e.message, 'error');
+            }
+        }
+
+        async function submitResearchReportMeta(event, id) {
+            event.preventDefault();
+            const form = event.target;
+            const field = function (name) {
+                const el = form.elements ? form.elements[name] : form[name];
+                return el ? el.value.trim() : '';
+            };
+            const payload = {
+                title: field('title'),
+                report_type: field('report_type'),
+                published_at: field('published_at') || null,
+                analyst: field('analyst'),
+                industry: field('industry'),
+                recommendation: field('recommendation'),
+                target_price: field('target_price') ? Number(field('target_price')) : null,
+                price_at_report: field('price_at_report') ? Number(field('price_at_report')) : null,
+                symbols: field('symbols'),
+                is_visible: field('is_visible') === 'true',
+                pdf_allowed: field('pdf_allowed') === 'true'
+            };
+            try {
+                await authApi('/admin/research/reports/' + id, 'PATCH', payload);
+                showToast('✅ Đã lưu metadata báo cáo.', 'success');
+                closeResearchModal();
+                loadResearchReports(researchState.reportsPage);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchApproveAi(id, approved) {
+            try {
+                await authApi('/admin/research/reports/' + id + '/approve?approved=' + (approved ? 'true' : 'false'), 'POST');
+                showToast('✅ ' + (approved ? 'Đã duyệt' : 'Đã bỏ duyệt') + ' kết quả AI.', 'success');
+                closeResearchModal();
+                researchRefreshActiveTab();
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchRerunAi(id) {
+            try {
+                const job = await authApi('/admin/research/reports/' + id + '/ai', 'POST');
+                showToast('🕓 Đã tạo tác vụ phân tích AI #' + job.id + '.', 'success');
+                closeResearchModal();
+                watchResearchJob(job.id);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchReprocess(id) {
+            try {
+                const job = await authApi('/admin/research/reports/' + id + '/process', 'POST');
+                showToast('🕓 Đã tạo tác vụ xử lý lại #' + job.id + '.', 'success');
+                closeResearchModal();
+                watchResearchJob(job.id);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        // ---------- AI ----------
+        async function loadResearchAi() {
+            try {
+                const data = await authApi('/admin/research/ai?limit=100');
+                const summary = data.summary || {};
+                const cards = [
+                    ['Chờ xử lý', summary.pending], ['Đang xử lý', summary.processing],
+                    ['Đã phân tích', summary.done], ['Đã duyệt', summary.approved],
+                    ['Lỗi', summary.error], ['Chi phí ước tính', '$' + Number(summary.cost_usd || 0).toFixed(4)]
+                ];
+                document.getElementById('rcAdminAiSummary').innerHTML = cards.map(function (row) {
+                    return '<div class="rcm-box"><div class="rcm-muted">' + escapeHtml(row[0]) + '</div><div style="font-size:20px;font-weight:800;color:#008080;">'
+                        + escapeHtml(String(row[1] == null ? 0 : row[1])) + '</div></div>';
+                }).join('');
+                const body = document.getElementById('rcAdminAiBody');
+                if (!data.items.length) {
+                    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#8a99b1;padding:20px;">Không có báo cáo cần xử lý AI</td></tr>';
+                    return;
+                }
+                body.innerHTML = data.items.map(function (item) {
+                    return '<tr>'
+                        + '<td><div class="rcm-title-cell"><b>' + escapeHtml(item.title) + '</b><div class="rcm-muted">' + escapeHtml(item.source_name) + '</div></div></td>'
+                        + '<td>' + rcAiBadge(item.ai_status, item.ai_approved) + '</td>'
+                        + '<td style="font-size:12px;">' + escapeHtml(item.ai_recommendation || '—') + '</td>'
+                        + '<td style="font-size:12px;">' + rcMoney(item.ai_target_price) + '</td>'
+                        + '<td style="font-size:12px;">' + rcNum(item.ai_tokens_in + item.ai_tokens_out) + '<br><span class="rcm-muted">$' + Number(item.ai_cost_usd || 0).toFixed(4) + '</span></td>'
+                        + '<td><div class="rcm-actions">'
+                        + '<button type="button" class="rcm-btn" onclick="openResearchReportDetail(' + item.id + ')"><i class="fas fa-eye"></i> Xem</button>'
+                        + '<button type="button" class="rcm-btn" onclick="researchRerunAi(' + item.id + ')"><i class="fas fa-robot"></i> Chạy AI</button>'
+                        + (item.ai_status === 'done'
+                            ? '<button type="button" class="rcm-btn primary" onclick="researchApproveAi(' + item.id + ',true)"><i class="fas fa-check"></i> Duyệt</button>'
+                            : '')
+                        + '</div></td>'
+                        + '</tr>';
+                }).join('');
+            } catch (e) {
+                showToast('❌ Không tải được dữ liệu AI: ' + e.message, 'error');
+            }
+        }
+
+        // ---------- LỊCH ĐỒNG BỘ ----------
+        async function loadResearchSchedule() {
+            try {
+                const config = await authApi('/admin/research/settings');
+                researchState.config = config;
+                document.getElementById('rcAdminCfgAuto').value = config.auto_sync_enabled ? 'true' : 'false';
+                document.getElementById('rcAdminCfgAi').value = config.ai_enabled ? 'true' : 'false';
+                document.getElementById('rcAdminCfgMaxReports').value = config.max_reports_per_run;
+                document.getElementById('rcAdminCfgMaxAi').value = config.max_ai_per_run;
+                const syncBody = document.getElementById('rcAdminSyncSourcesBody');
+                syncBody.innerHTML = researchState.sources.map(function (s) {
+                    return '<tr><td style="font-size:12px;">' + escapeHtml(s.short_name || s.name) + '</td>'
+                        + '<td style="font-size:12px;">' + (s.crawler_type === 'manual' ? '—' : s.sync_interval_minutes + '\'') + '</td>'
+                        + '<td style="font-size:11.5px;">' + (s.last_sync_at ? rcFmtDate(s.last_sync_at, true) : '—') + '</td>'
+                        + '<td><button type="button" class="rcm-btn" onclick="researchCrawlSource(' + s.id + ')"' + (s.crawler_type === 'manual' ? ' disabled' : '') + '><i class="fas fa-play"></i></button></td>'
+                        + '</tr>';
+                }).join('') || '<tr><td colspan="4" class="rcm-muted">Chưa có nguồn</td></tr>';
+                renderResearchJobsTable('rcAdminJobsBody', await authApi('/admin/research/jobs?limit=40'), 7);
+            } catch (e) {
+                showToast('❌ Không tải được lịch đồng bộ: ' + e.message, 'error');
+            }
+        }
+
+        async function saveResearchConfig(event) {
+            event.preventDefault();
+            const payload = {
+                auto_sync_enabled: document.getElementById('rcAdminCfgAuto').value === 'true',
+                ai_enabled: document.getElementById('rcAdminCfgAi').value === 'true',
+                max_reports_per_run: Number(document.getElementById('rcAdminCfgMaxReports').value || 20),
+                max_ai_per_run: Number(document.getElementById('rcAdminCfgMaxAi').value || 5)
+            };
+            try {
+                await authApi('/admin/research/settings', 'PUT', payload);
+                showToast('✅ Đã lưu cấu hình đồng bộ.', 'success');
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        // ---------- NHẬT KÝ ----------
+        async function loadResearchLogs() {
+            const params = new URLSearchParams();
+            const level = document.getElementById('rcAdminLogLevel').value;
+            const stage = document.getElementById('rcAdminLogStage').value;
+            const q = document.getElementById('rcAdminLogSearch').value.trim();
+            if (level) params.set('level', level);
+            if (stage) params.set('stage', stage);
+            if (q) params.set('q', q);
+            params.set('limit', '100');
+            try {
+                const rows = await authApi('/admin/research/logs?' + params.toString());
+                const body = document.getElementById('rcAdminLogsBody');
+                if (!rows.length) {
+                    body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#8a99b1;padding:20px;">Chưa có nhật ký</td></tr>';
+                    return;
+                }
+                body.innerHTML = rows.map(function (row) {
+                    return '<tr>'
+                        + '<td style="font-size:12px;">' + rcFmtDate(row.created_at, true) + '</td>'
+                        + '<td>' + rcLogBadge(row.level) + '</td>'
+                        + '<td style="font-size:12px;">' + escapeHtml(row.stage) + '</td>'
+                        + '<td style="font-size:12.5px;">' + escapeHtml(row.message) + (row.report_id ? ' <span class="rcm-muted">(báo cáo #' + row.report_id + ')</span>' : '') + '</td>'
+                        + '<td style="font-size:12px;">' + (row.duration_ms ? (row.duration_ms / 1000).toFixed(1) + 's' : '—') + '</td>'
+                        + '</tr>';
+                }).join('');
+            } catch (e) {
+                showToast('❌ Không tải được nhật ký: ' + e.message, 'error');
+            }
+        }
+
+        // ---------- MODAL ----------
+        function showResearchModal(title, bodyHtml, footHtml) {
+            document.getElementById('rcAdminModalTitle').textContent = title || 'Chi tiết';
+            document.getElementById('rcAdminModalBody').innerHTML = bodyHtml || '';
+            document.getElementById('rcAdminModalFoot').innerHTML = footHtml || '';
+            const modal = document.getElementById('rcAdminModal');
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeResearchModal() {
+            const modal = document.getElementById('rcAdminModal');
+            if (!modal) return;
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        window.switchResearchTab = switchResearchTab;
+        window.researchRefreshActiveTab = researchRefreshActiveTab;
+        window.researchSyncAll = researchSyncAll;
+        window.loadResearchReports = loadResearchReports;
+        window.researchReportsPage = researchReportsPage;
+        window.researchReportsSearchDebounced = researchReportsSearchDebounced;
+        window.resetResearchReportFilters = resetResearchReportFilters;
+        window.openResearchSourceForm = openResearchSourceForm;
+        window.submitResearchSource = submitResearchSource;
+        window.researchToggleSource = researchToggleSource;
+        window.researchCrawlSource = researchCrawlSource;
+        window.researchTestSource = researchTestSource;
+        window.researchSourceHistory = researchSourceHistory;
+        window.openResearchReportDetail = openResearchReportDetail;
+        window.submitResearchReportMeta = submitResearchReportMeta;
+        window.researchToggleVisible = researchToggleVisible;
+        window.researchTogglePdf = researchTogglePdf;
+        window.researchDeleteReport = researchDeleteReport;
+        window.researchApproveAi = researchApproveAi;
+        window.researchRerunAi = researchRerunAi;
+        window.researchReprocess = researchReprocess;
+        window.saveResearchConfig = saveResearchConfig;
+        window.loadResearchLogs = loadResearchLogs;
+        window.closeResearchModal = closeResearchModal;
         window.toggleMobileSidebar = toggleMobileSidebar;
         window.execCmd = execCmd;
         window.openImageUploadModal = openImageUploadModal;

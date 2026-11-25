@@ -67,10 +67,10 @@ def cond(key: str, label: str, passed: bool | None, value: Any, threshold: Any =
 def ai_condition(model_name: str, ai_payload: dict | None, required: bool = False) -> Condition:
     """Điều kiện AI: khi model chưa train ⇒ UNAVAILABLE (KHÔNG coi là PASS/FAIL)."""
     label_map = {
-        "wavelet_transformer": "Wavelet Transformer dự đoán tăng",
-        "cmdmamba": "CMDMamba dự đoán tăng",
+        "wavelet_transformer": "Mô hình Wavelet Transformer dự đoán tăng",
+        "cmdmamba": "Mô hình CMDMamba dự đoán tăng",
     }
-    label = label_map.get(model_name, f"AI {model_name} dự đoán tăng")
+    label = label_map.get(model_name, f"Mô hình AI {model_name} dự đoán tăng")
     models = (ai_payload or {}).get("models") or []
     found = next((m for m in models if m.get("model") == model_name), None)
     if not found or not found.get("trained"):

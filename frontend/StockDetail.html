@@ -4357,6 +4357,90 @@
             .cmp-chip { font-size: 11px; }
             .mb-rows { grid-template-columns: repeat(2, 1fr); }
         }
+        /* ----- Báo cáo phân tích từ công ty chứng khoán (VinaFintech Research Center) ----- */
+        /* Khoảng cách giữa các block do .left-col (gap: 18px) quyết định — không thêm margin.
+           Nền đồng bộ block "Tin tức liên quan" (.stock-news-block → block-tint.css). */
+        .analyst-reports-block {
+            background: linear-gradient(135deg, #ffffff 0%, #f0fbf9 100%);
+            border: 1px solid rgba(0, 128, 128, 0.22);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(31, 45, 61, .04);
+        }
+        body.dark-mode .analyst-reports-block {
+            background: linear-gradient(135deg, #151b23 0%, #0e2320 100%);
+            border-color: rgba(0, 128, 128, 0.45);
+        }
+        /* Tiêu đề block + link "Xem tất cả" ở góc trên bên phải */
+        .ar-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px 14px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .analyst-reports-block h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1f2d3d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        body.dark-mode .analyst-reports-block h3 { color: #e6edf3; }
+        .ar-item {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            padding: 11px 0;
+            border-bottom: 1px dashed #f0f4f8;
+        }
+        body.dark-mode .ar-item { border-bottom-color: #23303d; }
+        .ar-item:last-child { border-bottom: 0; }
+        .ar-item:hover .ar-title { color: #008080; }
+        .ar-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+        .ar-title { font-size: 13.5px; font-weight: 600; color: #1f2d3d; line-height: 1.45; transition: color .15s ease; }
+        body.dark-mode .ar-title { color: #e6edf3; }
+        .ar-meta { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 12px; color: #8a99b1; margin-top: 4px; }
+        .ar-meta b { color: #4a5a72; font-weight: 600; }
+        body.dark-mode .ar-meta b { color: #c9d1d9; }
+        .ar-badges { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+        .ar-badge {
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: 2px 8px;
+            white-space: nowrap;
+            background: rgba(0, 128, 128, .1);
+            color: #008080;
+        }
+        .ar-badge.ai { background: rgba(22, 163, 74, .12); color: #16a34a; }
+        .ar-summary {
+            margin-top: 6px;
+            font-size: 12.5px;
+            color: #4a5a72;
+            background: #f8fafd;
+            border-radius: 6px;
+            padding: 6px 10px;
+        }
+        body.dark-mode .ar-summary { background: #141b22; color: #c9d1d9; }
+        .ar-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            font-size: 13px;
+            font-weight: 600;
+            color: #008080;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .ar-all:hover { text-decoration: underline; }
+        .ar-empty { font-size: 13px; color: #8a99b1; padding: 6px 0; }
     </style>
     <link rel="stylesheet" href="/static/typography.css?v=20261115a" />
     <link rel="stylesheet" href="/static/block-tint.css?v=20261115a" />
@@ -4440,8 +4524,9 @@
                 <div class="ta-cond-head" id="taCondHead"></div>
                 <div class="ta-conds" id="taConds"></div>
                 <div class="ta-foot">
-                    Phân tích định lượng: xu hướng, momentum, chỉ báo kỹ thuật, dòng tiền và sức mạnh tương đối
-                    so với thị trường. Đây là <b>thông tin phân tích</b>, không phải khuyến nghị mua/bán.
+                    Phân tích định lượng dựa trên xu hướng giá, động lượng, hệ thống chỉ báo kỹ thuật, dòng tiền
+                    và sức mạnh tương đối so với chỉ số tham chiếu. Nội dung chỉ mang tính tham khảo,
+                    <b>không phải khuyến nghị mua/bán</b>.
                 </div>
             </div>
 
@@ -4775,6 +4860,19 @@
                 </div>
             </div>
 
+            <!-- 8. BÁO CÁO PHÂN TÍCH TỪ CÁC CÔNG TY CHỨNG KHOÁN (VinaFintech Research Center) -->
+            <div class="analyst-reports-block" id="analystReportsBlock">
+                <div class="ar-head">
+                    <h3>Báo cáo phân tích từ các công ty chứng khoán</h3>
+                    <a class="ar-all" id="analystReportsAll" href="#">
+                        <i class="fas fa-arrow-right"></i> Xem tất cả báo cáo phân tích <span id="analystReportsAllSym"></span>
+                    </a>
+                </div>
+                <div id="analystReportsList">
+                    <div class="info-loading"><i class="fas fa-spinner fa-spin"></i> Đang tải...</div>
+                </div>
+            </div>
+
         </div>
         <!-- END LEFT COLUMN -->
 
@@ -4805,7 +4903,7 @@
         let vinafintechChartModulePromise = null;
         // Version của khối chart engine — BẮT BUỘC bump khi sửa file trong /static/chart/
         // (module import không có query sẽ bị HTTP cache 1 giờ; thêm ?v= để lần tải sau lấy bản mới).
-        const CHART_ASSET_VER = '20261115f';
+        const CHART_ASSET_VER = '20261123a';
         // Thư viện LightweightCharts được nạp `defer` (không chặn parse) → đợi nó sẵn sàng
         // (deferred script chạy trước DOMContentLoaded) rồi mới import module chart.
         function whenChartLibReady() {
@@ -5136,6 +5234,8 @@
                         theme: document.body.classList.contains('dark-mode') ? 'dark' : 'light',
                         onHeightChange: function () { notifyParentHeight(); },
                         onTimeframeChange: function (tf) { setChartTimeframe(tf); },
+                        // Quote realtime của header — chart dùng để đồng bộ nến cuối (giá khớp nhau).
+                        getLiveQuote: function () { return currentQuote; },
                     });
                 }
                 await vinafintechChart.load(symbol);
@@ -6385,6 +6485,87 @@
             'tin-tuc': 'Tin tức',
         };
 
+        // ===== BÁO CÁO PHÂN TÍCH TỪ CÔNG TY CHỨNG KHOÁN (VinaFintech Research Center) =====
+        function openResearchReport(key) {
+            // StockDetail có thể nằm trong iframe lồng (shell → CoPhieu → StockDetail)
+            // nên gửi thẳng lên TOP (shell) thay vì parent.
+            const slug = String(key || '').trim();
+            if (!slug) return;
+            const host = (window.top && window.top !== window) ? window.top : null;
+            if (host) {
+                host.postMessage({ type: 'vinafintech-open-baocao', slug: slug }, '*');
+                return;
+            }
+            window.location.href = '/BaoCaoPhanTich/' + encodeURIComponent(slug);
+        }
+        function openResearchList(symbol) {
+            const sym = String(symbol || '').toUpperCase();
+            const host = (window.top && window.top !== window) ? window.top : null;
+            if (host) {
+                host.postMessage({ type: 'vinafintech-open-baocao-list', symbol: sym }, '*');
+                return;
+            }
+            window.location.href = '/BaoCaoPhanTich' + (sym ? '?ticker=' + encodeURIComponent(sym) : '');
+        }
+        function arFmtDate(value) {
+            const raw = String(value || '').slice(0, 10);
+            const parts = raw.split('-');
+            return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : '';
+        }
+        function arFmtPrice(value) {
+            const num = Number(value);
+            return isFinite(num) && num > 0 ? num.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' đ' : '';
+        }
+        async function loadAnalystReports(symbol) {
+            const block = document.getElementById('analystReportsBlock');
+            const list = document.getElementById('analystReportsList');
+            if (!block || !list) return;
+            const sym = String(symbol || '').trim().toUpperCase();
+            document.getElementById('analystReportsAllSym').textContent = sym;
+            const allLink = document.getElementById('analystReportsAll');
+            allLink.href = '/BaoCaoPhanTich' + (sym ? '?ticker=' + encodeURIComponent(sym) : '');
+            allLink.onclick = function (event) { event.preventDefault(); openResearchList(sym); };
+            try {
+                // Chỉ hiển thị 2 báo cáo mới nhất của mã; xem đầy đủ qua link "Xem tất cả".
+                const data = await api(`/research/stock/${encodeURIComponent(sym)}?limit=2`);
+                const items = (data && Array.isArray(data.items)) ? data.items : [];
+                if (!items.length) {
+                    // Không có báo cáo → ẩn cả khối, không hiện khung rỗng.
+                    block.style.display = 'none';
+                    return;
+                }
+                block.style.display = '';
+                list.innerHTML = items.map(function (item) {
+                    const badges = [];
+                    if (item.recommendation) badges.push('<span class="ar-badge">' + escapeHtml(item.recommendation) + '</span>');
+                    const target = arFmtPrice(item.target_price);
+                    if (target) badges.push('<span class="ar-badge">Giá mục tiêu ' + escapeHtml(target) + '</span>');
+                    if (item.ai_approved) badges.push('<span class="ar-badge ai"><i class="fas fa-robot"></i> AI đã phân tích</span>');
+                    const meta = [];
+                    if (item.source_name) meta.push('<span>' + escapeHtml(item.source_name) + '</span>');
+                    meta.push('<span>' + arFmtDate(item.published_at) + '</span>');
+                    if (item.analyst) meta.push('<span>CV: <b>' + escapeHtml(item.analyst) + '</b></span>');
+                    const summary = item.ai_summary_short
+                        ? '<div class="ar-summary">' + escapeHtml(item.ai_summary_short) + (item.ai_summary_short.length >= 240 ? '…' : '') + '</div>'
+                        : '';
+                    const reportKey = String(item.slug || item.id);
+                    return '<a class="ar-item" href="/BaoCaoPhanTich/' + encodeURIComponent(reportKey) + '" data-slug="' + escapeHtml(reportKey) + '">'
+                        + '<div class="ar-top"><div><div class="ar-title">' + escapeHtml(item.title) + '</div>'
+                        + '<div class="ar-meta">' + meta.join('') + '</div></div>'
+                        + '<div class="ar-badges">' + badges.join('') + '</div></div>'
+                        + summary + '</a>';
+                }).join('');
+                list.querySelectorAll('a.ar-item').forEach(function (link) {
+                    link.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        openResearchReport(link.getAttribute('data-slug'));
+                    });
+                });
+            } catch (e) {
+                block.style.display = 'none';
+            }
+        }
+
         function stockNewsCatLabel(slug) {
             const key = String(slug || '').trim().toLowerCase();
             if (!key) return '';
@@ -6898,6 +7079,7 @@
         });
 
         function showSymbolNotFound(symbol) {
+            stopQuotePolling();
             const notFound = document.getElementById('symbolNotFound');
             const notFoundSymbol = document.getElementById('notFoundSymbol');
             const leftCol = document.querySelector('.app-container .left-col');
@@ -7006,8 +7188,6 @@
             const stockSymbol = document.getElementById('stockSymbol');
             const stockExchange = document.getElementById('stockExchange');
             const stockCompanyName = document.getElementById('stockCompanyName');
-            const stockPrice = document.getElementById('stockPrice');
-            const stockChange = document.getElementById('stockChange');
 
             if (stockSymbol) stockSymbol.textContent = quote.symbol || symbol;
             // Nhãn "Sắp chia cổ tức" cạnh mã (nguồn: /api/stocks/upcoming-dividends qua dividend-badge.js)
@@ -7019,16 +7199,13 @@
             updateFavoriteBtn(quote.symbol || symbol);
             if (stockExchange) stockExchange.textContent = quote.exchange || '--';
             if (stockCompanyName) stockCompanyName.textContent = quote.name || quote.symbol || symbol;
-            if (stockPrice) stockPrice.textContent = formatNumber(quote.price || 0, 0);
-
-            if (stockChange) {
-                const positive = Number(quote.change || 0) >= 0;
-                stockChange.style.color = positive ? '#0f7b3a' : '#e74c3c';
-                stockChange.style.background = positive ? '#e3f5ec' : '#fde8e5';
-                stockChange.innerHTML = `<i class="fas fa-arrow-${positive ? 'up' : 'down'}"></i> ${formatSigned(quote.change || 0, 0)} (${formatSigned(quote.percent_change || 0, 2)}%)`;
-            }
+            renderQuotePrice(quote);
 
             currentQuote = quote;
+            // Đồng bộ nến cuối của biểu đồ theo ĐÚNG quote này → giá header và chart không lệch.
+            if (vinafintechChart && typeof vinafintechChart.syncQuote === 'function') {
+                try { vinafintechChart.syncQuote(quote); } catch (e) { /* ignore */ }
+            }
             renderMetrics(quote);
             if (!isIndex) {
                 // Giá trị hiện tại trong bảng cổ đông cần giá -> render lại sau khi có quote.
@@ -7048,6 +7225,68 @@
             // Dữ liệu trang chi tiết đã xong → báo tiến độ cho lớp chờ của shell.
             markChartFsDataReady();
         }
+
+        // ===== Giá realtime: header + nến cuối của biểu đồ tự cập nhật =====
+        // Backend cache quote ~15s (bảng giá VCI) → poll 15s khi tab đang hiển thị.
+        const QUOTE_POLL_MS = 15000;
+        let quotePollTimer = null;
+
+        function stopQuotePolling() {
+            if (quotePollTimer) {
+                clearInterval(quotePollTimer);
+                quotePollTimer = null;
+            }
+        }
+
+        function renderQuotePrice(quote) {
+            const stockPrice = document.getElementById('stockPrice');
+            const stockChange = document.getElementById('stockChange');
+            if (stockPrice) stockPrice.textContent = formatNumber(quote.price || 0, 0);
+            if (stockChange) {
+                const positive = Number(quote.change || 0) >= 0;
+                stockChange.style.color = positive ? '#0f7b3a' : '#e74c3c';
+                stockChange.style.background = positive ? '#e3f5ec' : '#fde8e5';
+                stockChange.innerHTML = `<i class="fas fa-arrow-${positive ? 'up' : 'down'}"></i> ${formatSigned(quote.change || 0, 0)} (${formatSigned(quote.percent_change || 0, 2)}%)`;
+            }
+        }
+
+        // Cập nhật giá realtime (không đụng tên/sàn/tin tức) — dùng cho vòng poll.
+        function applyLiveQuote(quote) {
+            currentQuote = quote;
+            renderQuotePrice(quote);
+            renderMetrics(quote);
+            if (shareholderData) renderShareholderTable();
+            if (vinafintechChart && typeof vinafintechChart.syncQuote === 'function') {
+                try { vinafintechChart.syncQuote(quote); } catch (e) { /* ignore */ }
+            }
+        }
+
+        function pollQuote(symbol) {
+            const sym = String(symbol || '').toUpperCase();
+            if (!sym || document.hidden) return;
+            const shown = (document.getElementById('stockSymbol') || {}).textContent || '';
+            if (String(shown).toUpperCase() !== sym) return;   // đã chuyển mã khác → bỏ qua
+            api(`/stocks/${encodeURIComponent(sym)}/quote`, { force: true })
+                .then(function (quote) {
+                    if (!quote || quote.valid === false) return;
+                    const now = (document.getElementById('stockSymbol') || {}).textContent || '';
+                    if (String(now).toUpperCase() !== sym) return;
+                    applyLiveQuote(quote);
+                })
+                .catch(function () { /* lỗi mạng: giữ giá cũ, lần poll sau thử lại */ });
+        }
+
+        function startQuotePolling(symbol) {
+            stopQuotePolling();
+            quotePollTimer = setInterval(function () { pollQuote(symbol); }, QUOTE_POLL_MS);
+        }
+
+        // Tab quay lại foreground → cập nhật ngay, không chờ hết chu kỳ.
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && quotePollTimer && currentQuote) {
+                pollQuote(currentQuote.symbol || getSymbolFromQuery());
+            }
+        });
 
         async function loadStockDetail(symbolOverride) {
             const symbol = (symbolOverride || getSymbolFromQuery()).trim().toUpperCase();
@@ -7071,6 +7310,7 @@
                 loadShareholderStructure(symbol);
                 loadReports(symbol, 'financial');
                 scheduleReportsAutoRefresh();   // tự nạp lại block Báo cáo khi qua mốc 12h trưa (giờ VN)
+                loadAnalystReports(symbol);     // báo cáo phân tích từ công ty chứng khoán (Research Center)
                 loadStockNews(symbol);          // nửa phải khối Báo cáo (chưa có tên công ty → chỉ khớp theo MÃ)
                 loadAccumulation(symbol, finishAccumTask);
                 // Block VinaF AI Analysis: chỉ hiển thị + chỉ gọi API khi đã đăng nhập
@@ -7097,6 +7337,8 @@
                     } catch (error) {
                         console.error('Failed to render stock quote:', error);
                     }
+                    // Giá realtime: poll định kỳ → header + nến cuối của chart luôn cập nhật.
+                    startQuotePolling(symbol);
                 })
                 .catch(function (error) {
                     console.error('Failed to load stock detail:', error);
@@ -7547,11 +7789,41 @@
             if (v === null || v === undefined || v === '') return '—';
             const n = Number(v);
             if (!isFinite(n)) return '—';
-            return n.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: dec === undefined ? 2 : dec });
+            // Dấu trừ typographic (−) cho số âm — chuẩn trình bày báo cáo tài chính.
+            return n.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: dec === undefined ? 2 : dec })
+                .replace(/^-/, '−');
         }
         function taTile(label, value, sub, cls) {
             return '<div class="ta-tile"><div class="k">' + label + '</div><div class="v ' + (cls || '') + '">' +
                 value + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
+        }
+        // API trả các mã trạng thái tiếng Anh (WEAK, OUTFLOW, WEAK_MARKET…) → quy đổi sang thuật ngữ
+        // tiếng Việt chuyên ngành chứng khoán khi hiển thị (giữ nguyên mã gốc trong payload).
+        const TA_VI = {
+            trend: { STRONG: 'Mạnh', MODERATE: 'Trung bình', WEAK: 'Yếu', UNKNOWN: 'Chưa xác định' },
+            direction: { UP: 'Tăng', DOWN: 'Giảm', FLAT: 'Đi ngang', UNKNOWN: 'Chưa xác định' },
+            momentum: { STRONG: 'Tích cực mạnh', POSITIVE: 'Tích cực', WEAK: 'Suy yếu', NEGATIVE: 'Tiêu cực', UNKNOWN: 'Chưa xác định' },
+            rsi: { OVERSOLD: 'Quá bán', OVERBOUGHT: 'Quá mua', NEUTRAL: 'Trung tính', UNKNOWN: 'Chưa xác định' },
+            volume: { SURGE: 'Đột biến', EXHAUSTION: 'Cạn kiệt', NORMAL: 'Bình thường', UNKNOWN: 'Chưa xác định' },
+            moneyFlow: { STRONG_INFLOW: 'Tiền vào mạnh', INFLOW: 'Tiền vào ròng', OUTFLOW: 'Tiền ra ròng', NEUTRAL: 'Trung tính', UNKNOWN: 'Chưa xác định' },
+            relativeStrength: { STRONG: 'Mạnh hơn hẳn thị trường', POSITIVE: 'Mạnh hơn thị trường', WEAK: 'Yếu hơn thị trường', VERY_WEAK: 'Yếu hơn nhiều thị trường', UNKNOWN: 'Chưa xác định' },
+            risk: { LOW: 'Thấp', MEDIUM: 'Trung bình', HIGH: 'Cao', UNKNOWN: 'Chưa xác định' },
+            strength: { VERY_STRONG: 'Rất mạnh', STRONG: 'Mạnh', MODERATE: 'Trung bình', WEAK: 'Yếu', UNKNOWN: 'Chưa xác định' },
+            setupState: { NO_SETUP: 'Chưa có mô hình', WATCH: 'Đang theo dõi', SETUP_FORMING: 'Đang hình thành', CONFIRMED: 'Đã xác nhận', ACTIVE: 'Đang hiệu lực', WEAKENING: 'Đang suy yếu', EXIT: 'Đã thoát', INVALIDATED: 'Vô hiệu' },
+            regime: { STRONG_UPTREND: 'Tăng mạnh', UPTREND: 'Xu hướng tăng', SIDEWAYS: 'Đi ngang', DOWNTREND: 'Xu hướng giảm', WEAK_MARKET: 'Thị trường yếu', UNKNOWN: 'Chưa xác định' },
+            strategy: { UPTREND: 'Theo xu hướng tăng', BOTTOM_FISHING: 'Bắt đáy có xác nhận', SWING: 'Lướt sóng' },
+            status: { OK: 'Đầy đủ', PARTIAL: 'Một phần', DATA_UNAVAILABLE: 'Không có dữ liệu' }
+        };
+        function taVi(group, value) {
+            const key = String(value == null ? '' : value).trim().toUpperCase();
+            if (!key) return '—';
+            const map = TA_VI[group] || {};
+            return map[key] || String(value);
+        }
+        // Ngày hiệu lực dữ liệu: API trả ISO (as_of) → hiển thị dd/mm/yyyy.
+        function taDate(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+            return m ? (m[3] + '/' + m[2] + '/' + m[1]) : (String(iso || '') || '—');
         }
         function taCondHtml(c) {
             const mark = c.state === 'PASS' ? '<span class="ok">✓</span>'
@@ -7573,45 +7845,71 @@
                 const setup = d.setup || {};
                 const risk = d.risk || {};
                 const ai = d.ai || {};
+                const aiEnsemble = ai.ensemble || {};
                 const trend = a.trend || {}, mom = a.momentum || {}, rsi = a.rsi || {}, vol = a.volume || {};
-                const mf = a.money_flow || {}, rs = a.relative_strength || {};
+                const mf = a.money_flow || {}, rs = a.relative_strength || {}, ps = a.price_structure || {};
+                const mkt = d.market_state || {};
+                const bench = mkt.benchmark || 'chỉ số tham chiếu';
+                const maVals = trend.ma_values || {};
                 const trendCls = trend.direction === 'UP' ? 'pos' : trend.direction === 'DOWN' ? 'neg' : 'na';
+                const momCls = (mom.composite || 0) > 0 ? 'pos' : (mom.composite || 0) < 0 ? 'neg' : '';
+                const maCls = trend.ma_alignment === 'STRONG' ? 'pos' : trend.ma_alignment === 'WEAK' ? 'neg' : '';
                 const rsiCls = rsi.state === 'OVERSOLD' ? 'pos' : rsi.state === 'OVERBOUGHT' ? 'neg' : '';
                 const mfCls = (mf.cmf || 0) > 0 ? 'pos' : (mf.cmf || 0) < 0 ? 'neg' : '';
                 const rsCls = (rs.score || 0) > 0 ? 'pos' : (rs.score || 0) < 0 ? 'neg' : '';
-                if (engine) engine.textContent = 'engine ' + (d.config_version || '');
+                const riskCls = risk.level === 'LOW' ? 'pos' : risk.level === 'HIGH' ? 'neg' : '';
+                const scoreCls = (scores.label === 'STRONG' || scores.label === 'VERY_STRONG') ? 'pos'
+                    : scores.label === 'WEAK' ? 'neg' : '';
+                const setupCls = setup.strength === 'STRONG' || setup.strength === 'VERY_STRONG' ? 'pos'
+                    : setup.strength === 'WEAK' ? 'neg' : '';
+                const regimeCls = (mkt.regime === 'UPTREND' || mkt.regime === 'STRONG_UPTREND') ? 'pos'
+                    : (mkt.regime === 'DOWNTREND' || mkt.regime === 'WEAK_MARKET') ? 'neg' : '';
+                if (engine) engine.textContent = 'phiên bản ' + (d.config_version || '—');
                 if (meta) {
-                    meta.textContent = 'Cập nhật: ' + (d.as_of || '—') + ' · dữ liệu: ' + (d.status || '—') +
-                        ' · trạng thái setup: ' + (setup.state || '—');
+                    meta.textContent = 'Cập nhật đến ' + taDate(d.as_of) +
+                        ' · Chất lượng dữ liệu: ' + taVi('status', d.status) +
+                        ' · Mô hình: ' + taVi('strategy', setup.strategy) +
+                        ' · Trạng thái: ' + taVi('setupState', setup.state);
                 }
                 grid.innerHTML = [
-                    taTile('Xu hướng', trend.label || '—', (trend.direction || '—') + ' · sức mạnh ' + taNum(trend.strength, 0), trendCls),
-                    taTile('Momentum', mom.label || '—', 'composite ' + taNum(mom.composite, 2) + '% · 3 tháng ' + taNum(mom.long_term, 1) + '%'),
-                    taTile('MA Alignment', trend.ma_alignment || '—', 'MA10 ' + taNum((trend.ma_values || {}).ma10, 0) + ' · MA20 ' + taNum((trend.ma_values || {}).ma20, 0)),
-                    taTile('RSI', taNum(rsi.value, 1), rsi.state || '', rsiCls),
-                    taTile('Volume', vol.label || '—', 'tỉ lệ ' + taNum(vol.volume_ratio, 2) + '× TB40'),
-                    taTile('Money Flow (CMF)', taNum(mf.cmf, 3), mf.state || '', mfCls),
-                    taTile('Sức mạnh tương đối', rs.label || '—', 'RS ' + taNum(rs.score, 2) + ' (so với thị trường)', rsCls),
-                    taTile('AI Score', ai.used_in_scoring ? taNum(scores.ai_score, 0) : '—',
-                        ai.used_in_scoring ? (ai.trained_models + '/' + ai.total_models + ' model hoạt động') : 'Model AI chưa được train',
+                    taTile('Xu hướng giá', taVi('trend', trend.label),
+                        'Chiều xu hướng: ' + taVi('direction', trend.direction) + ' · Điểm xu hướng ' + taNum(trend.strength, 0) + '/100', trendCls),
+                    taTile('Động lượng', taVi('momentum', mom.label),
+                        'Chỉ số tổng hợp ' + taNum(mom.composite, 2) + '% · 3 tháng ' + taNum(mom.long_term, 1) + '%', momCls),
+                    taTile('Cấu trúc MA', taVi('trend', trend.ma_alignment),
+                        'MA10 ' + taNum(maVals.ma10, 0) + ' · MA20 ' + taNum(maVals.ma20, 0) + ' · MA50 ' + taNum(maVals.ma50, 0), maCls),
+                    taTile('RSI (14 phiên)', taNum(rsi.value, 1), 'Trạng thái: ' + taVi('rsi', rsi.state), rsiCls),
+                    taTile('Khối lượng giao dịch', taVi('volume', vol.label),
+                        'Gấp ' + taNum(vol.volume_ratio, 2) + ' lần khối lượng trung bình 40 phiên'),
+                    taTile('Dòng tiền (CMF)', taNum(mf.cmf, 3), 'Trạng thái: ' + taVi('moneyFlow', mf.state), mfCls),
+                    taTile('Sức mạnh tương đối', taVi('relativeStrength', rs.label),
+                        'RS ' + taNum(rs.score, 2) + ' so với ' + bench, rsCls),
+                    taTile('Điểm AI', ai.used_in_scoring ? taNum(scores.ai_score, 0) : '—',
+                        ai.used_in_scoring
+                            ? (ai.trained_models + '/' + ai.total_models + ' mô hình hoạt động' +
+                               (aiEnsemble.probability_up != null
+                                   ? ' · P(tăng) ' + taNum(Number(aiEnsemble.probability_up) * 100, 0) + '%'
+                                   : ''))
+                            : 'Mô hình AI chưa được huấn luyện',
                         ai.used_in_scoring ? '' : 'na'),
-                    taTile('Risk Score', taNum(risk.risk_score, 0), risk.level || ''),
-                    taTile('VinaFintech Signal Score', taNum(scores.signal_score, 1), scores.label || ''),
-                    taTile('Setup Strength', setup.strength || '—', (setup.confirmations || 0) + '/' + (setup.total_conditions || 0) + ' điều kiện xác nhận' +
-                        (setup.unavailable_conditions ? ' · ' + setup.unavailable_conditions + ' chưa đánh giá được' : '')),
-                    taTile('Market State', (d.market_state || {}).regime || '—', (d.market_state || {}).benchmark || ''),
-                    taTile('Khoảng cách đỉnh 52T', taNum((a.price_structure || {}).distance_from_high_pct, 1) + '%',
-                        'vị trí trong biên: ' + taNum((a.price_structure || {}).position_in_range_pct, 0) + '%'),
+                    taTile('Điểm rủi ro', taNum(risk.risk_score, 0), 'Mức rủi ro: ' + taVi('risk', risk.level), riskCls),
+                    taTile('Điểm tín hiệu VinaFintech', taNum(scores.signal_score, 1), 'Xếp hạng: ' + taVi('strength', scores.label), scoreCls),
+                    taTile('Độ mạnh mô hình', taVi('strength', setup.strength),
+                        'Đạt ' + (setup.confirmations || 0) + '/' + (setup.total_conditions || 0) + ' điều kiện' +
+                        (setup.unavailable_conditions ? ' · ' + setup.unavailable_conditions + ' điều kiện chưa đánh giá được' : ''), setupCls),
+                    taTile('Trạng thái thị trường', taVi('regime', mkt.regime), 'Chỉ số tham chiếu: ' + bench, regimeCls),
+                    taTile('Khoảng cách đỉnh 52 tuần', taNum(ps.distance_from_high_pct, 1) + '%',
+                        'Vị trí trong biên 52 tuần: ' + taNum(ps.position_in_range_pct, 0) + '%'),
                 ].join('');
                 const conditions = d.conditions || [];
                 const passed = conditions.filter((c) => c.state === 'PASS').length;
                 const unavailable = conditions.filter((c) => c.state === 'UNAVAILABLE').length;
                 if (condHead) {
-                    condHead.textContent = 'Điều kiện đang hội tụ — ' + passed + '/' + conditions.length + ' đạt' +
-                        (unavailable ? ' (' + unavailable + ' điều kiện AI chưa đánh giá được)' : '');
+                    condHead.textContent = 'Điều kiện kỹ thuật đang hội tụ — đạt ' + passed + '/' + conditions.length +
+                        (unavailable ? ' (' + unavailable + ' điều kiện chưa đủ dữ liệu để đánh giá)' : '');
                 }
                 if (conds) conds.innerHTML = conditions.length ? conditions.map(taCondHtml).join('')
-                    : '<div class="ta-cond"><span class="na">—</span><span>Chưa đủ dữ liệu để đánh giá điều kiện.</span></div>';
+                    : '<div class="ta-cond"><span class="na">—</span><span>Chưa đủ dữ liệu để đánh giá các điều kiện kỹ thuật.</span></div>';
             } catch (err) {
                 grid.innerHTML = '<div class="ta-tile"><div class="k">Lỗi</div><div class="v na" style="font-size:12px;">' +
                     (err && err.message ? err.message : 'Không tải được phân tích') + '</div></div>';

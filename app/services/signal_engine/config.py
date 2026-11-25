@@ -88,6 +88,9 @@ DEFAULTS: dict[str, Any] = {
         "ensemble_min_agreement": 0.5,   # 0.5 = 2 model đồng thuận; chưa có model -> agreement = None
         "allow_untrained_boost": False,  # không cho model chưa train ảnh hưởng điểm
         "sequence_length": 60,
+        # Ngưỡng phân loại hướng từ xác suất tăng của ensemble (0.55/0.45 = dải trung tính ±5%).
+        "probability_bullish": 0.55,
+        "probability_bearish": 0.45,
     },
     "signal": {
         "weights": {

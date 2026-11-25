@@ -194,12 +194,11 @@
         thead th { text-align: left; font-size: 11.5px; font-weight: 700; color: #6b7a8f; text-transform: uppercase; letter-spacing: 0.4px; padding: 11px 13px; border-bottom: 1px solid #eef1f5; background: #fafbfd; white-space: nowrap; }
         tbody td { padding: 11px 13px; border-bottom: 1px solid #f2f4f8; font-size: 13.5px; white-space: nowrap; }
         tbody tr:last-child td { border-bottom: none; }
-        tbody tr:hover { background: #f8fafc; }
-        tbody tr { cursor: pointer; }
         .td-sym { font-weight: 700; }
         .td-sym .name { display: block; font-size: 11.5px; font-weight: 500; color: #8a99b1; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         /* Mã cổ phiếu là liên kết thật (hover hiện URL ở thanh trạng thái trình duyệt) */
-        .td-sym .pf-symlink { color: inherit; text-decoration: none; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả dòng không click được nên không đổi con trỏ/nền. */
+        .td-sym .pf-symlink { color: inherit; text-decoration: none; cursor: pointer; }
         .td-sym .pf-symlink:hover { color: #008080; text-decoration: underline; }
         body.dark-mode .td-sym .pf-symlink:hover { color: #4dd8c4; }
         .pos { color: #0f7b3a; }
@@ -413,8 +412,11 @@
         .pf-ev-group { margin-bottom: 16px; }
         .pf-ev-group:last-child { margin-bottom: 0; }
         .pf-ev-sym { font-weight: 800; font-size: 14px; color: #008080; margin-bottom: 8px; }
+        /* Chỉ text mã là link tới trang chi tiết CP; cả thẻ sự kiện không click được nên không đổi con trỏ/nền. */
+        .pf-ev-symlink { display: inline-block; font-weight: 800; font-size: 14px; color: #008080; text-decoration: none; cursor: pointer; }
+        .pf-ev-symlink:hover { color: #006e6e; text-decoration: underline; }
         .pf-ev-item { display: flex; gap: 11px; text-decoration: none; color: inherit; background: #f8fafc; border: 1px solid #e9edf2; border-radius: 11px; padding: 11px 13px; margin-bottom: 8px; transition: all 0.15s; }
-        .pf-ev-item:hover { border-color: #008080; }
+        a.pf-ev-item:hover { border-color: #008080; }
         .pf-ev-item .pf-ev-ico { flex: 0 0 auto; font-size: 16px; padding-top: 2px; width: 24px; text-align: center; }
         .pf-ev-item .pf-ev-body { flex: 1; min-width: 0; }
         .pf-ev-item .pf-ev-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap; }
@@ -513,7 +515,8 @@
         body.dark-mode .pf-field input, body.dark-mode .pf-wl-add input { background: #0d1117; border-color: #30363d; color: #e6edf3; }
         body.dark-mode thead th { background: #1c2128; border-bottom-color: #21262d; color: #adbac7; }
         body.dark-mode tbody td { border-bottom-color: #21262d; }
-        body.dark-mode tbody tr:hover { background: #1a1f26; }
+        body.dark-mode .pf-ev-symlink { color: #4dd8c4; }
+        body.dark-mode .pf-ev-symlink:hover { color: #7fe9d8; }
         body.dark-mode .td-sym .name { color: #6e7d92; }
         body.dark-mode .btn-ghost { background: #21262d; color: #e6edf3; }
         body.dark-mode .btn-ghost:hover { background: #30363d; }
@@ -1148,7 +1151,7 @@
                             const weight = (Number(h.market_value) || 0) / total * 100;
                             const adj = (h.adjustment || {});
                             const pend = pendText(h);
-                            return '<tr data-symbol="' + esc(h.symbol) + '">' +
+                            return '<tr>' +
                                 '<td><div class="td-sym"><a class="pf-symlink" href="' + esc(stockHref(h.symbol)) + '" data-symbol="' + esc(h.symbol) + '">' + esc(h.symbol) + '</a><span data-div="' + esc(h.symbol) + '"></span><span class="name">' + esc(h.name) + '</span>' +
                                     (pend ? '<span class="pf-pend" title="Cổ tức đã chốt quyền, chưa tới ngày chia — sẽ cộng vào số lượng/giá vốn đúng ngày chia"><i class="fas fa-hourglass-half"></i> Chờ nhận: ' + esc(pend) + '</span>' : '') +
                                 '</div></td>' +
@@ -2791,13 +2794,13 @@
                     .catch(function() { if (listEl) listEl.innerHTML = '<tr><td colspan="6" class="pf-empty">Không tải được.</td></tr>'; });
             }
             function bindWlList() {
-                document.querySelectorAll('#wlList tr[data-symbol]').forEach(function(el) {
-                    el.addEventListener('click', function(e) {
-                        if (e.target.closest('.wl-rm')) return;
-                        // Mã là <a href> thật → nhường Ctrl/Cmd/Shift/Alt và chuột giữa cho trình duyệt.
+                document.querySelectorAll('#wlList .pf-symlink[data-symbol]').forEach(function(a) {
+                    a.addEventListener('click', function(e) {
+                        // Chỉ text mã là hyperlink (href thật) → các ô khác trong dòng không click được.
+                        // Giữ Ctrl/Cmd/Shift/Alt và chuột giữa cho trình duyệt.
                         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return;
                         e.preventDefault();
-                        openStock(el.getAttribute('data-symbol'));
+                        openStock(a.getAttribute('data-symbol'));
                     });
                 });
                 if (!DEMO) document.querySelectorAll('.wl-rm').forEach(function(b) {
@@ -3081,7 +3084,7 @@
                         const cls = isHolding ? (pnl >= 0 ? 'pos' : 'neg') : '';
                         const dash = '<span style="color:#b6c2d2;">-</span>';
                         const pend = isHolding ? pendText(h) : '';
-                        html += '<tr data-symbol="' + esc(row.sym) + '">' +
+                        html += '<tr>' +
                             '<td><div class="td-sym"><a class="pf-symlink" href="' + esc(stockHref(row.sym)) + '" data-symbol="' + esc(row.sym) + '">' + esc(row.sym) + '</a><span data-div="' + esc(row.sym) + '"></span>' + (name ? '<span class="name">' + esc(name) + '</span>' : '') +
                                 (pend ? '<span class="pf-pend" title="Cổ tức đã chốt quyền, chưa tới ngày chia — sẽ cộng vào số lượng/giá vốn đúng ngày chia"><i class="fas fa-hourglass-half"></i> Chờ nhận: ' + esc(pend) + '</span>' : '') +
                             '</div></td>' +
@@ -3098,11 +3101,13 @@
                         '</tr>';
                     });
                     tbody.innerHTML = html;
-                    tbody.querySelectorAll('tr[data-symbol]').forEach(function(tr) {
-                        tr.addEventListener('click', function(e) {
+                    tbody.querySelectorAll('.pf-symlink[data-symbol]').forEach(function(a) {
+                        a.addEventListener('click', function(e) {
+                            // Chỉ text mã là hyperlink (href thật) → các ô khác trong dòng không click được.
+                            // Giữ Ctrl/Cmd/Shift/Alt và chuột giữa cho trình duyệt.
                             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return;
                             e.preventDefault();
-                            openStock(tr.getAttribute('data-symbol'));
+                            openStock(a.getAttribute('data-symbol'));
                         });
                     });
                     notifyParentHeight();
@@ -3361,7 +3366,7 @@
                 });
             }
             // Bấm button: đổi mục NGAY trong trang (không reload) + báo shell đổi URL đẹp /quan-ly-tai-san/{slug}.
-            // Menu con trên header vẫn dùng được như cũ (shell gửi `vinafintech-qlts-tab` → showTab → tự tô sáng button).
+            // Menu tài khoản trên header (mục "Quản lý tài sản") gửi `vinafintech-qlts-tab` → showTab → tự tô sáng button.
             function goTab(tab) {
                 if (!TAB_DEFS[tab]) return;
                 showTab(tab);
@@ -3387,7 +3392,7 @@
                 const def = TAB_DEFS[name];
                 if (!def) return;
                 currentTab = name;
-                // Tô sáng button của mục đang mở (mọi đường vào: button trong trang, menu con header, deep-link ?tab=).
+                // Tô sáng button của mục đang mở (mọi đường vào: button trong trang, menu tài khoản ở header, deep-link ?tab=).
                 document.querySelectorAll('#pfTabChips .pf-tabchip').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
                 const content = document.getElementById('pfTabBody');
                 if (!content) return;
@@ -3439,7 +3444,11 @@
                 });
                 let html = '';
                 Object.keys(groups).forEach(function(sym) {
-                    html += '<div class="pf-ev-group"><div class="pf-ev-sym">' + esc(sym) + '</div>';
+                    const isMarket = !sym || sym === 'Thị trường';
+                    // Chỉ text mã (tiêu đề nhóm) trỏ tới trang chi tiết CP; thẻ sự kiện không click được.
+                    html += '<div class="pf-ev-group">' + (isMarket
+                        ? '<div class="pf-ev-sym">' + esc(sym) + '</div>'
+                        : '<a class="pf-ev-symlink" href="' + esc(stockHref(sym)) + '" data-symbol="' + esc(sym) + '">' + esc(sym) + '</a>');
                     groups[sym].forEach(function(e) {
                         const m = EVENT_TYPE_META[e.event_type] || { icon: 'fa-bell', color: '#8a99b1', label: e.event_type };
                         const inner = '<div class="pf-ev-ico" style="color:' + m.color + '"><i class="fas ' + m.icon + '"></i></div>' +
@@ -3456,10 +3465,7 @@
                             : '/tintuc?id=' + encodeURIComponent(e.news_id);
                         html += e.news_id
                             ? '<a class="pf-ev-item" href="' + esc(newsUrl) + '" data-news="' + esc(e.news_id) + '" data-slug="' + esc(newsSlug) + '">' + inner + '</a>'
-                            : (e.symbol
-                                // Không có bài viết → link tới trang mã CP (URL chuẩn cấp ngành) để hover thấy URL đích.
-                                ? '<a class="pf-ev-item" href="' + esc(stockHref(e.symbol)) + '" data-symbol="' + esc(e.symbol) + '">' + inner + '</a>'
-                                : '<div class="pf-ev-item">' + inner + '</div>');
+                            : '<div class="pf-ev-item">' + inner + '</div>';
                     });
                     html += '</div>';
                 });
@@ -3478,8 +3484,10 @@
                         }
                     });
                 });
-                el.querySelectorAll('.pf-ev-item[data-symbol]').forEach(function(a) {
+                el.querySelectorAll('.pf-ev-symlink[data-symbol]').forEach(function(a) {
                     a.addEventListener('click', function(e) {
+                        // Chỉ text mã là hyperlink (href thật) → thẻ sự kiện bên dưới không click được.
+                        // Giữ Ctrl/Cmd/Shift cho trình duyệt mở tab mới.
                         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                         e.preventDefault();
                         openStock(a.getAttribute('data-symbol'));
@@ -3778,12 +3786,13 @@
                             .catch(function(e) { toast('❌ ' + ((e && e.message) || 'Xóa thất bại'), true); });
                     });
                 });
-                document.querySelectorAll('tbody tr[data-symbol]').forEach(function(tr) {
-                    tr.addEventListener('click', function(e) {
-                        // Mã trong ô là <a href> thật → nhường Ctrl/Cmd/Shift/Alt và chuột giữa.
+                document.querySelectorAll('tbody .td-sym .pf-symlink[data-symbol]').forEach(function(a) {
+                    a.addEventListener('click', function(e) {
+                        // Chỉ text mã là hyperlink (href thật) → các ô khác trong dòng không click được.
+                        // Giữ Ctrl/Cmd/Shift/Alt và chuột giữa cho trình duyệt.
                         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return;
                         e.preventDefault();
-                        openStock(tr.getAttribute('data-symbol'));
+                        openStock(a.getAttribute('data-symbol'));
                     });
                 });
             }

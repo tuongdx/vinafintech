@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "name": "wavelet_transformer",
+  "version": "1.0.0",
+  "spec_version": "1.0.0",
+  "feature_names": [
+    "wt_energy_l1",
+    "wt_energy_l2",
+    "wt_energy_l3",
+    "wt_energy_l4",
+    "wt_high_freq_share",
+    "wt_low_freq_share",
+    "wt_smooth_slope",
+    "wt_smooth_slope_short",
+    "mom_short",
+    "mom_medium",
+    "mom_long",
+    "rsi_dev",
+    "cmf",
+    "volume_delta",
+    "rs_score",
+    "trend_strength"
+  ],
+  "horizon_days": 10,
+  "scaling": {
+    "mean": [
+      0.097922,
+      0.150801,
+      0.262894,
+      0.488384,
+      0.248722,
+      0.488384,
+      -0.240486,
+      -0.084292,
+      -0.039295,
+      -0.075147,
+      -0.155664,
+      -0.04252,
+      -0.083993,
+      -0.057701,
+      0.0,
+      0.272868
+    ],
+    "scale": [
+      0.018858,
+      0.018945,
+      0.014961,
+      0.044677,
+      0.036536,
+      0.044677,
+      1.53643,
+      0.856911,
+      0.677989,
+      0.988671,
+      1.459975,
+      0.209892,
+      0.236049,
+      0.330689,
+      1.0,
+      0.336184
+    ]
+  },
+  "layers": [
+    {
+      "activation": "sigmoid",
+      "weights": [
+        [
+          0.09944,
+          -0.01842,
+          -0.137079,
+          0.010727,
+          0.041775,
+          0.010727,
+          0.003697,
+          -0.007405,
+          0.513993,
+          -0.190621,
+          -0.124246,
+          -0.529411,
+          0.025499,
+          0.032823,
+          0.0,
+          -0.009519
+        ]
+      ],
+      "bias": [
+        -0.079352
+      ]
+    }
+  ],
+  "label_rule": "lợi suất 10 phiên tới > 0 ⇒ 1 (0 nếu ≤ 0)",
+  "trained_at": "2026-11-20T17:06:05+00:00",
+  "train_symbols": [
+    "ACB",
+    "BCM",
+    "BID",
+    "BVH",
+    "CTG",
+    "FPT",
+    "GAS",
+    "GVR",
+    "HDB",
+    "HPG",
+    "LPB",
+    "MBB",
+    "MSN",
+    "MWG",
+    "PLX",
+    "POW",
+    "SAB",
+    "SHB",
+    "SSB",
+    "SSI",
+    "STB",
+    "TCB",
+    "TPB",
+    "VCB",
+    "VHM",
+    "VIB",
+    "VIC",
+    "VJC",
+    "VNM",
+    "VPB"
+  ],
+  "metrics": {
+    "samples": 2550,
+    "train_samples": 2040,
+    "test_samples": 510,
+    "head": "logistic",
+    "validation": {
+      "logistic": {
+        "val_auc": 0.5012
+      },
+      "mlp": {
+        "val_auc": 0.4688
+      }
+    },
+    "accuracy": 0.5529,
+    "majority_rate_test": 0.6255,
+    "auc": 0.5988,
+    "positive_rate": 0.4604,
+    "iterations": 14,
+    "split": "time-based: train+validation (cũ) → test (mới nhất)"
+  }
+}

@@ -236,19 +236,21 @@ body.dark-mode .crn-sym { color: #8b949e; }
 body.dark-mode .cr-news-all { background: #21262d; border-color: #3e4c61; color: #4dd8c4; }
 body.dark-mode .cr-news-all:hover { border-color: #4dd8c4; background: #14211e; }
 .cr-news-list { display: flex; flex-direction: column; gap: 8px; }
+/* Tin Crypto ĐỨNG IM khi di chuột — chỉ tiêu đề đổi màu (chuẩn theo block "Tin tức liên quan"
+   ở trang chi tiết cổ phiếu), KHÔNG tô nền/đổi viền cả tin. */
 .crn-item { display: flex; gap: 10px; align-items: stretch; width: 100%; text-align: left; background: #f6f8fb; text-decoration: none; color: inherit;
-    border: 1px solid #e9edf2; border-radius: 12px; padding: 9px 11px; cursor: pointer; font-family: inherit; transition: all .15s; }
-.crn-item:hover { border-color: #008080; background: #f0fbf9; }
+    border: 1px solid #e9edf2; border-radius: 12px; padding: 9px 11px; cursor: pointer; font-family: inherit; }
 body.dark-mode .crn-item { background: #10151c; border-color: #30363d; }
-body.dark-mode .crn-item:hover { border-color: #4dd8c4; background: #14211e; }
 .crn-thumb { width: 76px; height: 54px; flex: 0 0 auto; border-radius: 9px; object-fit: cover; background: #e6ebf2; }
 body.dark-mode .crn-thumb { background: #21262d; }
 .crn-thumb-fb { display: flex; align-items: center; justify-content: center; color: #008080; font-size: 18px; }
 body.dark-mode .crn-thumb-fb { color: #4dd8c4; }
 .crn-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; justify-content: center; flex: 1 1 auto; }
 .crn-title { font-size: 13.5px; font-weight: 600; color: #16202f; line-height: 1.42;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color .3s ease; }
+.crn-item:hover .crn-title { color: #008080; }
 body.dark-mode .crn-title { color: #e6edf3; }
+body.dark-mode .crn-item:hover .crn-title { color: #4db6b6; }
 .crn-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: #8a99b1; font-weight: 600; }
 body.dark-mode .crn-meta { color: #8b949e; }
 .crn-src { padding: 1px 7px; border-radius: 999px; background: #eef2f7; color: #5a6b85; font-size: 10.5px; }
