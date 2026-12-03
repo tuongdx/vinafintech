@@ -6271,46 +6271,62 @@
             switchPanel(to);
         }
 
-        function switchPanel(panelId) {
-            if (panelId === 'users' && !canManageUsers()) {
-                showWarning('Bạn không có quyền quản lý tài khoản.');
-                return;
-            }
-            if (panelId === 'news' && !canManageNews()) {
-                showWarning('Bạn không có quyền quản lý tin tức.');
-                return;
-            }
-            if (panelId === 'stocks' && !canManageStocks()) {
-                showWarning('Bạn không có quyền quản lý danh sách cổ phiếu.');
-                return;
-            }
-            if (panelId === 'research' && !canManageResearch()) {
-                showWarning('Bạn không có quyền quản lý báo cáo phân tích.');
-                return;
-            }
-            if (panelId === 'writingTool' && !canViewWritingTool()) {
-                showWarning('Bạn không có quyền sử dụng Tool hỗ trợ viết bài.');
-                return;
-            }
-            if (panelId === 'features' && !canManageFeatures()) {
-                showWarning('Bạn không có quyền quản lý hội viên.');
-                return;
-            }
-            if (panelId === 'tickets' && !canViewFeedback()) {
-                showWarning('Bạn không có quyền xem góp ý.');
-                return;
-            }
-            if (panelId === 'faq' && !canManageFaq()) {
-                showWarning('Bạn không có quyền quản lý FAQ.');
-                return;
-            }
-            if (panelId === 'contact' && !canViewContact()) {
-                showWarning('Bạn không có quyền xem tin nhắn liên hệ.');
-                return;
-            }
-            if (panelId === 'logs' && currentUser.role !== 'super-admin') {
-                showWarning('Tính năng này chỉ dành cho Super Admin.');
-                return;
+        // === URL theo menu: Dashboard = /QuanTri, menu khác = /QuanTri/<Menu> ===
+        // Khớp với ADMIN_PANEL_SLUGS trong app/main.py.
+        const PANEL_URLS = {
+            dashboard: '/QuanTri',
+            users: '/QuanTri/TaiKhoan',
+            news: '/QuanTri/TinTuc',
+            stocks: '/QuanTri/CoPhieu',
+            research: '/QuanTri/BaoCaoPhanTich',
+            writingTool: '/QuanTri/ToolHoTroVietBai',
+            features: '/QuanTri/TinhNangHoiVien',
+            tickets: '/QuanTri/GopY',
+            faq: '/QuanTri/FAQ',
+            contact: '/QuanTri/LienHe',
+            logs: '/QuanTri/NhatKy'
+        };
+        const URL_PANELS = {};
+        Object.keys(PANEL_URLS).forEach(function(panelId) {
+            URL_PANELS[PANEL_URLS[panelId].toLowerCase()] = panelId;
+        });
+
+        function panelFromUrl(pathname) {
+            const clean = String(pathname || '/').replace(/\/+$/, '').toLowerCase();
+            return URL_PANELS[clean] || null;
+        }
+
+        // 'push' khi người dùng đổi menu; 'replace' khi đồng bộ lúc tải trang hoặc
+        // quay lại/tiến tới để không sinh thêm lịch sử trình duyệt thừa.
+        function syncPanelUrl(panelId, mode) {
+            const target = PANEL_URLS[panelId];
+            if (!target || !mode) return;
+            if (window.location.pathname.replace(/\/+$/, '') === target) return;
+            if (mode === 'replace') window.history.replaceState({ panel: panelId }, '', target);
+            else window.history.pushState({ panel: panelId }, '', target);
+        }
+
+        function panelPermissionError(panelId) {
+            if (panelId === 'users' && !canManageUsers()) return 'Bạn không có quyền quản lý tài khoản.';
+            if (panelId === 'news' && !canManageNews()) return 'Bạn không có quyền quản lý tin tức.';
+            if (panelId === 'stocks' && !canManageStocks()) return 'Bạn không có quyền quản lý danh sách cổ phiếu.';
+            if (panelId === 'research' && !canManageResearch()) return 'Bạn không có quyền quản lý báo cáo phân tích.';
+            if (panelId === 'writingTool' && !canViewWritingTool()) return 'Bạn không có quyền sử dụng Tool hỗ trợ viết bài.';
+            if (panelId === 'features' && !canManageFeatures()) return 'Bạn không có quyền quản lý hội viên.';
+            if (panelId === 'tickets' && !canViewFeedback()) return 'Bạn không có quyền xem góp ý.';
+            if (panelId === 'faq' && !canManageFaq()) return 'Bạn không có quyền quản lý FAQ.';
+            if (panelId === 'contact' && !canViewContact()) return 'Bạn không có quyền xem tin nhắn liên hệ.';
+            if (panelId === 'logs' && currentUser.role !== 'super-admin') return 'Tính năng này chỉ dành cho Super Admin.';
+            return null;
+        }
+
+        function switchPanel(panelId, options) {
+            const permError = panelPermissionError(panelId);
+            if (permError) {
+                showWarning(permError);
+                // Không mở được menu → giữ thanh địa chỉ ở menu đang hiển thị.
+                if (currentAdminPanel) syncPanelUrl(currentAdminPanel, 'replace');
+                return false;
             }
             hideWarning();
 
@@ -6323,6 +6339,10 @@
                 panelForwardStack.length = 0;
             }
             currentAdminPanel = panelId;
+
+            // URL theo menu (popstate: thanh địa chỉ đã đúng nên không ghi lại)
+            const urlMode = (options && options.urlMode) || (jumpMode ? 'replace' : 'push');
+            if (urlMode !== 'none') syncPanelUrl(panelId, urlMode);
 
             document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
             const targetPanel = document.getElementById('panel' + panelId.charAt(0).toUpperCase() + panelId.slice(1));
@@ -6361,6 +6381,7 @@
             if (panelId === 'contact') loadContactMessages();
             if (panelId === 'dashboard') { renderRecentActivity(); renderDashFeatures(); }
             updatePanelNavButtons();
+            return true;
         }
 
         // ============================================================
@@ -8262,7 +8283,21 @@
         loadFaqs();
         // Tải sẵn tin nhắn liên hệ để badge "chưa đọc" hiện ngay trên menu (nếu có quyền)
         if (canViewContact()) loadContactMessages();
-        switchPanel('dashboard');
+        // Mở đúng menu theo URL (/QuanTri/TaiKhoan, /QuanTri/GopY, ...); URL lạ → Dashboard
+        const initialPanel = panelFromUrl(window.location.pathname) || 'dashboard';
+        if (!switchPanel(initialPanel, { urlMode: 'replace' })) {
+            switchPanel('dashboard', { urlMode: 'replace' });
+        }
+
+        // Nút Back/Forward của trình duyệt → đổi panel theo URL
+        window.addEventListener('popstate', function() {
+            const panel = panelFromUrl(window.location.pathname);
+            if (!panel || panel === currentAdminPanel) return;
+            _panelJump = 'pop';
+            if (!switchPanel(panel, { urlMode: 'none' }) && currentAdminPanel) {
+                syncPanelUrl(currentAdminPanel, 'replace');
+            }
+        });
 
         // Phím tắt Alt+← / Alt+→ điều hướng panel (bỏ qua khi đang gõ trong ô nhập)
         document.addEventListener('keydown', function(e) {

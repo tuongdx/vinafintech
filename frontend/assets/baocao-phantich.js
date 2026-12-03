@@ -148,11 +148,6 @@
         $('rcPager').innerHTML = '';
     }
 
-    // Danh sách công khai chỉ gồm báo cáo đã được duyệt nội dung AI.
-    function aiBadge() {
-        return '<span class="rc-badge ai-done"><i class="fas fa-circle-check"></i> AI đã phân tích</span>';
-    }
-
     // Màu badge khuyến nghị: Mua mạnh (xanh đậm) · Mua/Khả quan (xanh) ·
     // Nắm giữ/Trung lập (vàng) · Bán/Kém khả quan (đỏ) · Không khuyến nghị (xám).
     // Thứ tự kiểm tra quan trọng: "MUA MẠNH" trước "MUA", "KÉM KHẢ QUAN" trước "KHẢ QUAN".
@@ -233,7 +228,7 @@
             + '  </div>'
             + (meta.length ? '  <div class="rc-card-meta">' + meta.join('') + '</div>' : '')
             + summary
-            + '  <div class="rc-card-foot">' + aiBadge() + downloadControl(item) + '</div>'
+            + '  <div class="rc-card-foot">' + downloadControl(item) + '</div>'
             + '</article>';
     }
 

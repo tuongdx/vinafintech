@@ -302,7 +302,7 @@
         .pf-chip { border: 1px solid #e5eaf0; background: #fff; color: #4a5a72; font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
         .pf-chip:hover { border-color: #008080; color: #008080; }
         .pf-chip.active { background: #008080; border-color: #008080; color: #fff; }
-        .pf-alert-card { display: flex; gap: 12px; background: #f8fafc; border: 1px solid #e9edf2; border-left: 3px solid #008080; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; transition: all 0.15s; }
+        .pf-alert-card { display: flex; gap: 12px; background: #f8fafc; border: 1px solid #e9edf2; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; transition: all 0.15s; }
         .pf-alert-card:hover { border-color: #c3d4d4; }
         .pf-alert-card.unread { background: #f0fbf9; }
         .pf-alert-card .pf-ac-left { flex: 0 0 auto; font-size: 17px; padding-top: 2px; width: 26px; text-align: center; }
@@ -2318,7 +2318,6 @@
             }
             function cryptoItemHtml(it, kind) {
                 const isOpp = kind === 'opportunities';
-                const ic = isOpp ? { c: '#00a08a', i: 'fa-lightbulb' } : { c: '#d0314e', i: 'fa-triangle-exclamation' };
                 const sev = CRYPTO_SEV_META[String(it.severity || '').toUpperCase()] || CRYPTO_SEV_META.MEDIUM;
                 const str = Number(it.strength) || 0, conf = Number(it.confidence) || 0;
                 const head = symChip(it.symbol, cryptoHref(it.symbol)) +
@@ -2331,7 +2330,7 @@
                     if (it.confirmation) extra += '<div class="ca-confirm">Xác nhận: ' + esc(it.confirmation) + '</div>';
                 }
                 if (it.why) extra += '<div class="pf-ac-why">Vì sao: ' + esc(it.why) + '</div>';
-                return '<div class="pf-alert-card ca-card" style="border-left-color:' + ic.c + '">' +
+                return '<div class="pf-alert-card ca-card">' +
                     '<div class="pf-ac-main">' +
                         '<div class="pf-ac-top">' + head + '</div>' +
                         '<div class="pf-ac-title">' + esc(it.title) + '</div>' +
@@ -2348,7 +2347,7 @@
                     return '<span class="ca-chip" style="color:' + m.color + ';background:' + m.bg + '">' + p[1] + ' hạn · ' + m.label + '</span>';
                 }).join('');
                 const str = Number(it.strength) || 0;
-                return '<div class="pf-alert-card ca-card" style="border-left-color:#4a7fc4">' +
+                return '<div class="pf-alert-card ca-card">' +
                     '<div class="pf-ac-main">' +
                         '<div class="pf-ac-top">' + symChip(it.symbol, cryptoHref(it.symbol)) +
                             (cryptoInPosition(it.symbol) ? '<span class="ca-tag ca-pos">Vị thế</span>' : '') +
@@ -2545,7 +2544,6 @@
             }
             function stockItemHtml(it, kind) {
                 const isOpp = kind === 'opportunities';
-                const ic = isOpp ? { c: '#00a08a', i: 'fa-lightbulb' } : { c: '#d0314e', i: 'fa-triangle-exclamation' };
                 const sev = CRYPTO_SEV_META[String(it.severity || '').toUpperCase()] || CRYPTO_SEV_META.MEDIUM;
                 const str = Number(it.strength) || 0, conf = Number(it.confidence) || 0;
                 const head = symChip(it.symbol) +
@@ -2558,7 +2556,7 @@
                     if (it.confirmation) extra += '<div class="ca-confirm">Xác nhận: ' + esc(it.confirmation) + '</div>';
                 }
                 if (it.why) extra += '<div class="pf-ac-why">Vì sao: ' + esc(it.why) + '</div>';
-                return '<div class="pf-alert-card ca-card" style="border-left-color:' + ic.c + '">' +
+                return '<div class="pf-alert-card ca-card">' +
                     '<div class="pf-ac-main">' +
                         '<div class="pf-ac-top">' + head + '</div>' +
                         '<div class="pf-ac-title">' + esc(it.title) + '</div>' +
@@ -2575,7 +2573,7 @@
                     return '<span class="ca-chip" style="color:' + m.color + ';background:' + m.bg + '">' + p[1] + ' hạn · ' + m.label + '</span>';
                 }).join('');
                 const str = Number(it.strength) || 0;
-                return '<div class="pf-alert-card ca-card" style="border-left-color:#4a7fc4">' +
+                return '<div class="pf-alert-card ca-card">' +
                     '<div class="pf-ac-main">' +
                         '<div class="pf-ac-top">' + symChip(it.symbol) +
                             (stockInPosition(it.symbol) ? '<span class="ca-tag ca-pos">Vị thế</span>' : '') +

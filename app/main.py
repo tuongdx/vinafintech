@@ -48,6 +48,13 @@ ADMIN_ROLES = {
 
 # Những đường dẫn thuộc khu vực quản trị cần chặn
 ADMIN_PAGE_PATHS = {"/QuanTri", "/frontend/QuanTri.html"}
+# Trang quản trị theo menu: /QuanTri/<Menu> (vd /QuanTri/TaiKhoan) — xem ADMIN_PANEL_SLUGS
+ADMIN_PAGE_PREFIX = "/QuanTri/"
+
+
+def _is_admin_page_path(path: str) -> bool:
+    """True nếu path thuộc khu vực quản trị (cần chặn người không có quyền)."""
+    return path in ADMIN_PAGE_PATHS or path.startswith(ADMIN_PAGE_PREFIX)
 
 
 def _resolve_admin(request: Request) -> User | None:
@@ -82,7 +89,7 @@ def _resolve_admin(request: Request) -> User | None:
 
 @app.middleware("http")
 async def protect_admin_pages(request: Request, call_next):
-    if request.url.path in ADMIN_PAGE_PATHS and _resolve_admin(request) is None:
+    if _is_admin_page_path(request.url.path) and _resolve_admin(request) is None:
         # Giả vờ trang không tồn tại để không lộ khu vực quản trị
         return JSONResponse(status_code=404, content={"detail": "Not Found"})
     return await call_next(request)
@@ -207,7 +214,7 @@ async def cache_and_timing(request: Request, call_next):
                 path == "/"
                 or path == "/frontend/index.html"
                 or seg in INDEX_SHELL_PAGES
-                or path in ADMIN_PAGE_PATHS
+                or _is_admin_page_path(path)
             )
             if is_shell or path.endswith(".html"):
                 # Mọi file .html (kể cả nội dung nhúng /frontend/*.html) → LUÔN revalidate.
@@ -1120,6 +1127,37 @@ def bao_cao_phan_tich_detail_page(report_key: str):
     if _research_report_exists(key) is False:
         return _page_not_found_response(f"/BaoCaoPhanTich/{key}")
     return _index_response(f"/BaoCaoPhanTich/{key}")
+
+
+# Menu quản trị → slug URL (phải khớp PANEL_URLS bên frontend/QuanTri.html).
+# Dashboard không có slug: /QuanTri. Các menu khác: /QuanTri/<Menu>.
+ADMIN_PANEL_SLUGS = frozenset({
+    "taikhoan",
+    "tintuc",
+    "cophieu",
+    "baocaophantich",
+    "toolhotrovietbai",
+    "tinhnanghoivien",
+    "gopy",
+    "faq",
+    "lienhe",
+    "nhatky",
+})
+
+
+@app.get("/QuanTri/{panel}")
+def quan_tri_panel_page(panel: str):
+    """Trang quản trị theo menu: /QuanTri/<Menu> (vd /QuanTri/TaiKhoan).
+
+    Dùng CHUNG file QuanTri.html — JS đọc URL để mở đúng panel, nhờ vậy F5 hoặc
+    chia sẻ link vẫn vào đúng menu (Dashboard = /QuanTri).
+    """
+    if panel.strip().lower() not in ADMIN_PANEL_SLUGS:
+        return _page_not_found_response(f"/QuanTri/{panel}")
+    page_file = frontend_path / "QuanTri.html"
+    if not page_file.exists():
+        raise HTTPException(status_code=404, detail="Page file not found")
+    return FileResponse(str(page_file), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/{page_name}")

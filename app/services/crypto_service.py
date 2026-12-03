@@ -14,6 +14,7 @@ import re
 import threading
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 
@@ -62,6 +63,11 @@ _INTRO_DB_PREFIX = "crypto_intro"
 _INTRO_VI_DB_PREFIX = "crypto_intro_vi"   # khoá cũ (phiên bản trước) — đọc để nhập vào bản ghi mới
 _REC_TTL = 30 * 86400.0            # bản ghi (tên + mô tả gốc + bản dịch): 30 ngày
 _INTRO_TRY_COOLDOWN = 300.0        # không thử lại CoinGecko cho cùng 1 mã trong 5 phút
+# Giới thiệu tiếng Việt soạn sẵn (app/data/crypto_intros.json) — NGUỒN ƯU TIÊN, không phụ
+# thuộc CoinGecko/AI nên luôn hiển thị được sau khi deploy (kể cả khi mạng chặn nguồn phụ).
+_CURATED_INTROS_PATH = Path(__file__).resolve().parents[1] / "data" / "crypto_intros.json"
+_curated_state = {"mtime": None, "map": {}}
+_curated_lock = threading.Lock()
 _CG_BLOCK_SEC = 180.0              # bị 429 → nghỉ gọi CoinGecko 3 phút (circuit-breaker)
 _CG_MIN_INTERVAL = 1.2             # giãn cách tối thiểu giữa 2 request CoinGecko (điều tiết nhịp)
 _cg_block = {"until": 0.0}
@@ -235,6 +241,39 @@ def _clean_text(s: str) -> str:
     txt = _TAG_RE.sub(" ", s or "")
     txt = html.unescape(txt)
     return re.sub(r"\s+", " ", txt).strip()
+
+
+def _curated_intros() -> dict[str, dict]:
+    """Giới thiệu tiếng Việt SOẠN SẴN theo MÃ — đọc từ app/data/crypto_intros.json.
+
+    Đọc 1 lần rồi cache theo mtime (sửa file không cần restart). Đây là nguồn ƯU TIÊN của
+    /coin/{MÃ}: deploy không phụ thuộc CoinGecko (có thể bị chặn/429) và không tốn lượt dịch AI.
+    """
+    try:
+        mtime = _CURATED_INTROS_PATH.stat().st_mtime
+    except OSError:
+        return {}
+    with _curated_lock:
+        if _curated_state["mtime"] == mtime:
+            return _curated_state["map"]
+        cached: dict[str, dict] = _curated_state["map"]
+    try:
+        raw = json.loads(_CURATED_INTROS_PATH.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 — file lỗi/đang ghi → giữ bản đã nạp trước đó
+        return cached
+    out: dict[str, dict] = {}
+    coins = raw.get("coins") if isinstance(raw, dict) else None
+    for sym, entry in (coins or {}).items():
+        if not isinstance(entry, dict):
+            continue
+        desc = _clean_text(str(entry.get("description") or ""))
+        key = str(sym or "").strip().upper()
+        if key and desc:
+            out[key] = {"name": str(entry.get("name") or key), "description": desc}
+    with _curated_lock:
+        _curated_state["mtime"] = mtime
+        _curated_state["map"] = out
+    return out
 
 
 def _cg_names_fetch() -> dict[str, dict]:
@@ -479,6 +518,11 @@ def get_coin_intro(symbol: str) -> dict:
     if not sym:
         return {"symbol": "", "name": "", "description": "", "original": "", "source": "", "translating": False}
 
+    curated = _curated_intros().get(sym)      # nguồn soạn sẵn → trả ngay, không gọi CoinGecko/AI
+    if curated:
+        return {"symbol": sym, "name": curated["name"], "description": curated["description"],
+                "original": "", "source": "curated", "translating": False}
+
     key = f"cg:intro:{sym}"
     now = time.time()
     with _lock:
@@ -556,6 +600,7 @@ def get_markets() -> dict:
 
     top = _volume_ranking(tickers)
     names = _cg_names()   # tên đầy đủ (nguồn PHỤ CoinGecko) — chưa có thì dùng chính mã
+    curated = _curated_intros()   # tên tiếng Việt soạn sẵn — dùng khi CoinGecko không trả về
     items: list[dict] = []
     seen: set[str] = set()
     for entry in top:
@@ -571,7 +616,7 @@ def get_markets() -> dict:
                 "rank": len(items) + 1,
                 "symbol": base,
                 "pair": pair,
-                "name": names.get(base, {}).get("name") or entry.get("name") or base,
+                "name": names.get(base, {}).get("name") or (curated.get(base) or {}).get("name") or entry.get("name") or base,
                 "price": _f(t.get("lastPrice")),
                 "change_pct": round(change, 2),
                 "high": _f(t.get("highPrice")),

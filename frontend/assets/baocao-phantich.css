@@ -376,7 +376,7 @@ body.dark-mode .rc-page {
     margin-top: auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 10px;
     padding-top: 10px;
     border-top: 1px dashed var(--rc-line);
@@ -424,7 +424,6 @@ body.dark-mode .rc-page {
     padding: 3px 9px;
     white-space: nowrap;
 }
-.rc-badge.ai-done { background: rgba(22, 163, 74, .12); color: var(--rc-up); }
 .rc-badge.ai-pending { background: rgba(245, 158, 11, .14); color: #d97706; }
 .rc-badge.ai-error { background: rgba(220, 38, 38, .12); color: var(--rc-down); }
 .rc-badge.ai-off { background: rgba(138, 153, 177, .14); color: var(--rc-muted); }

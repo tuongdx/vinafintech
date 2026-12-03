@@ -142,6 +142,12 @@ Các bảng chính trong `app/models.py`:
 | `tools` | công cụ trợ giúp (viết bài/import JSON, quản lý mã cổ phiếu IPO) |
 
 > Bảo vệ khu vực `/QuanTri`: middleware chặn (404) nếu không phải admin/support.
+>
+> URL theo menu quản trị: Dashboard = `/QuanTri`; các menu khác = `/QuanTri/<Menu>`
+> (`/QuanTri/TaiKhoan`, `/QuanTri/TinTuc`, `/QuanTri/CoPhieu`, `/QuanTri/BaoCaoPhanTich`,
+> `/QuanTri/ToolHoTroVietBai`, `/QuanTri/TinhNangHoiVien`, `/QuanTri/GopY`, `/QuanTri/FAQ`,
+> `/QuanTri/LienHe`, `/QuanTri/NhatKy`). Tất cả dùng chung `frontend/QuanTri.html`; JS đọc URL để
+> mở đúng panel và cập nhật URL (History API) khi đổi menu — F5/chia sẻ link giữ đúng menu.
 
 ---
 

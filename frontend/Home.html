@@ -45,11 +45,10 @@
         .ov-hero {
             background: linear-gradient(135deg, #0b2f3a 0%, #005a5a 55%, #008080 100%);
             border-radius: 18px; color: #fff; padding: 24px 26px; position: relative; overflow: hidden;
+            display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 12px;
         }
         .ov-hero::after { content: ''; position: absolute; right: -70px; top: -70px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(0,160,138,0.45), transparent 70%); }
-        .ov-hero .ov-greet { font-size: 20px; font-weight: 800; }
-        .ov-hero .ov-ask { font-size: 14px; opacity: 0.88; margin-top: 4px; }
-        .ov-indices { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; align-items: stretch; }
+        .ov-indices { flex: 1 1 auto; min-width: 0; display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
         .vi-card {
             background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18);
             border-radius: 14px; padding: 12px 16px; min-width: 148px; flex: 0 0 auto;
@@ -60,17 +59,19 @@
         .vi-card .vi-chg.pos { color: #7be0c0; }
         .vi-card .vi-chg.neg { color: #ff9d9d; }
         .vi-card.vi-none .vi-value, .vi-card.vi-none .vi-chg { opacity: 0.55; }
-        /* Nút "Tùy chọn": NHỎ, nằm ở GÓC trên-phải của block xanh (không chiếm slot trong dãy thẻ chỉ số) */
+        /* Nút "Tùy chọn" (chỉ icon): ngang hàng thẻ chỉ số, KHÔNG nền/viền — icon đứng trực tiếp trên block xanh */
         .ov-opt-card {
-            position: absolute; top: 16px; right: 18px; z-index: 3;
-            display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
-            border-radius: 20px; padding: 6px 13px; color: #fff;
-            font-weight: 700; font-size: 12px; line-height: 1;
-            cursor: pointer; font-family: inherit; transition: background 0.2s, border-color 0.2s;
+            position: relative; z-index: 3; flex: 0 0 auto;
+            margin-top: 18px;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px;
+            background: transparent; border: 0;
+            padding: 0; color: #fff; opacity: 0.9;
+            line-height: 1;
+            cursor: pointer; font-family: inherit; transition: opacity 0.2s;
         }
-        .ov-opt-card i { font-size: 11.5px; }
-        .ov-opt-card:hover { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.5); }
+        .ov-opt-card i { font-size: 13px; }
+        .ov-opt-card:hover { opacity: 1; }
         .ov-opt-card:focus-visible { outline: 2px solid rgba(255,255,255,0.7); outline-offset: 2px; }
         /* Popup "Tùy chọn" chỉ số — nổi TRÊN trang, KHÔNG nằm trong block xanh */
         .ov-pop {
@@ -148,6 +149,25 @@
         .ov-stock .os-reasons li { display: flex; gap: 7px; font-size: 11.5px; line-height: 1.4; color: #43506a; }
         .ov-stock .os-reasons li i { color: #008080; margin-top: 2px; }
         .ov-stock .os-trend { margin-top: 9px; font-size: 10.5px; color: #9aa8bd; }
+
+        /* ===== Thay thế khi KHÔNG có mã nổi bật: 3 Báo cáo phân tích mới nhất ===== */
+        /* Dùng chung lưới .ov-hot (3 → 2 → 1 cột) và giữ nguyên hàng trạng thái thị trường
+           (.ov-market) nên block thay thế cao ĐÚNG BẰNG block "Cơ hội nổi bật hôm nay";
+           chiều cao thẻ (--rp-card-h) do JS đo từ thẻ cơ hội ở đúng độ rộng hiện tại. */
+        .ov-reports .rp-card { display: flex; flex-direction: column; gap: 8px; height: var(--rp-card-h, auto); overflow: hidden; padding: 14px; border: 1px solid #e9edf2; border-radius: 14px; background: #fff; color: inherit; text-decoration: none; transition: all 0.2s; }
+        .ov-reports .rp-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,128,128,0.14); border-color: rgba(0,128,128,0.4); }
+        .ov-reports .rp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .ov-reports .rp-src { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 20px; color: #008080; background: rgba(0,128,128,0.08); border: 1px solid rgba(0,128,128,0.18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ov-reports .rp-rec { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+        .ov-reports .rp-rec.buy { color: #0b7a5c; background: #e7f5f0; }
+        .ov-reports .rp-rec.hold { color: #8a6d1a; background: #fdf3d7; }
+        .ov-reports .rp-rec.sell { color: #b33951; background: #fdeaea; }
+        .ov-reports .rp-title { font-size: 13px; font-weight: 700; line-height: 1.42; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.3s ease; }
+        .ov-reports .rp-card:hover .rp-title { color: #008080; }
+        .ov-reports .rp-syms { display: flex; flex-wrap: wrap; gap: 5px; }
+        .ov-reports .rp-sym { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 20px; color: #008080; background: rgba(0,128,128,0.08); border: 1px solid rgba(0,128,128,0.18); }
+        .ov-reports .rp-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 11px; color: #8a99b1; }
+        .ov-reports .rp-sum { flex: 1 1 auto; min-height: 0; font-size: 11.5px; line-height: 1.45; color: #43506a; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 
         /* ===== Market Radar ===== */
         .ov-radar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -228,7 +248,7 @@
         .ov-ai .ai-name { font-size: 14px; font-weight: 800; }
         .ov-ai .ai-sub { font-size: 11.5px; color: #8a99b1; }
         .ov-ai .ai-tagline { font-size: 12px; color: #008080; font-weight: 700; letter-spacing: 0.2px; line-height: 1.6; margin: -8px 0 14px; }
-        .ov-ai .ai-text { font-size: 14px; color: #12203a; line-height: 1.7; border-left: 3px solid #008080; padding-left: 14px; }
+        .ov-ai .ai-text { font-size: 14px; color: #12203a; line-height: 1.7; }
         .ov-ai .ai-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
         .ov-ai .ai-stat { background: #fff; border: 1px solid #e9edf2; border-radius: 11px; padding: 9px 13px; }
         .ov-ai .ai-stat .as-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; color: #8a99b1; font-weight: 700; }
@@ -281,6 +301,11 @@
         body.dark-mode .ov-stock .os-meta .om-chip.hot { background: #2b2410; color: #e6c36a; }
         body.dark-mode .ov-stock .os-meta .om-chip.idx { background: #21262d; color: #9fb0c7; }
         body.dark-mode .ov-stock .os-trend { color: #6b7a8f; }
+        body.dark-mode .ov-reports .rp-card { background: #161b22; border-color: #21262d; }
+        body.dark-mode .ov-reports .rp-card:hover { border-color: rgba(0,128,128,0.55); }
+        body.dark-mode .ov-reports .rp-src, body.dark-mode .ov-reports .rp-sym { background: #1c2530; border-color: rgba(0,128,128,0.35); color: #4db6b6; }
+        body.dark-mode .ov-reports .rp-meta { color: #8b949e; }
+        body.dark-mode .ov-reports .rp-sum { color: #c9d1d9; }
         body.dark-mode .ov-market .om-note { color: #8b949e; }
         body.dark-mode .ov-market.pos .om-pill { color: #4db6b6; background: #0f2a21; }
         body.dark-mode .ov-market.neutral .om-pill { color: #e6c36a; background: #2b2410; }
@@ -326,7 +351,7 @@
         @media (max-width: 1180px) { .ov-body { grid-template-columns: 1fr; } .ov-side { position: static; } .ov-hot { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 1020px) { .ov-radar { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 820px) { .ov-radar, .ov-opps, .ov-news { grid-template-columns: 1fr; } }
-        @media (max-width: 560px) { .ov-hot { grid-template-columns: 1fr; } .ov-hero { padding: 20px; } .ov-hero .ov-greet { padding-right: 112px; } }
+        @media (max-width: 560px) { .ov-hot { grid-template-columns: 1fr; } .ov-hero { padding: 20px; } }
     </style>
     <link rel="stylesheet" href="/static/block-tint.css?v=20261115a" />
 
@@ -338,9 +363,7 @@
     <div class="dashboard">
         <!-- HERO -->
         <header class="ov-hero">
-            <button type="button" class="ov-opt-card" id="ovOptCard" title="Chọn chỉ số hiển thị"><i class="fas fa-sliders-h"></i> Tùy chọn</button>
-            <div class="ov-greet" id="ovGreet">Chào buổi sáng 👋</div>
-            <div class="ov-ask">Thị trường hôm nay có gì đáng chú ý?</div>
+            <button type="button" class="ov-opt-card" id="ovOptCard" title="Chọn chỉ số hiển thị" aria-label="Chọn chỉ số hiển thị"><i class="fas fa-sliders-h"></i></button>
             <div class="ov-indices" id="ovIndices"></div>
         </header>
 
@@ -348,7 +371,7 @@
             <div class="ov-main">
                 <!-- CƠ HỘI NỔI BẬT HÔM NAY -->
                 <section class="ov-sec">
-                    <h2>🔥 Cơ hội nổi bật hôm nay</h2>
+                    <h2 id="ovSecTitle">🔥 Cơ hội nổi bật hôm nay</h2>
                     <div class="ov-market" id="ovMarket"></div>
                     <div class="ov-hot" id="ovHot"><div class="ov-empty">Đang tải…</div></div>
                 </section>
@@ -400,16 +423,13 @@
         (function() {
             const sparkCache = {};
             const PALETTE = ['#008080', '#00a08a', '#4a7fc4', '#f5a623', '#7b61c4', '#d0314e', '#4f8f68', '#8a99b1'];
-            // Số tin ở block "Tin tức quan trọng": 9 khi block "Cơ hội nổi bật hôm nay" KHÔNG có mã nào,
-            // ngược lại 6. oppHasStocks = null nghĩa là block cơ hội CHƯA render xong (tạm hiển thị 6).
-            const NEWS_LIMIT_NO_OPP = 9;
-            const NEWS_LIMIT_WITH_OPP = 6;
-            // Block "Tin tức quan trọng": CHỈ 2 chuyên mục Chứng khoán · Ngân hàng.
-            // Mỗi chuyên mục lấy tin MỚI NHẤT của nó (theo giờ BÀI VIẾT lấy từ nguồn, KHÔNG phải giờ import)
-            // rồi trộn lại: 9 tin → lấy 5/chuyên mục rồi cắt còn 9; 6 tin → 3+3.
+            // Block "Tin tức quan trọng": LUÔN 6 tin, không phụ thuộc block "Cơ hội nổi bật hôm nay"
+            // có mã hay không (kể cả khi block đó được thay bằng Báo cáo phân tích mới nhất).
+            const NEWS_LIMIT = 6;
+            // CHỈ 2 chuyên mục Chứng khoán · Ngân hàng. Mỗi chuyên mục lấy tin MỚI NHẤT của nó
+            // (theo giờ BÀI VIẾT lấy từ nguồn, KHÔNG phải giờ import) rồi trộn lại → 3 + 3 tin.
             const HOME_NEWS_CATEGORIES = ['chung-khoan', 'ngan-hang'];
-            const NEWS_PER_CATEGORY = Math.ceil(NEWS_LIMIT_NO_OPP / HOME_NEWS_CATEGORIES.length); // 5 tin/chuyên mục
-            let oppHasStocks = null;
+            const NEWS_PER_CATEGORY = Math.ceil(NEWS_LIMIT / HOME_NEWS_CATEGORIES.length); // 3 tin/chuyên mục
             let newsByCat = {}; // { 'chung-khoan': [bài mới nhất, ...], ... }
 
             function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -483,13 +503,6 @@
                 }
             });
 
-            // Greeting
-            (function() {
-                const h = new Date().getHours();
-                const g = h < 12 ? 'Chào buổi sáng' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
-                document.getElementById('ovGreet').textContent = g;
-            })();
-
             function scoreRing(score, size) {
                 size = size || 38;
                 const s = Number(score) || 0;
@@ -528,6 +541,7 @@
             // ---------- Đáng chú ý ----------
             function renderHot(list) {
                 const el = document.getElementById('ovHot');
+                setOppSectionMode('opps');
                 if (!list || !list.length) { el.innerHTML = '<div class="ov-empty">Chưa có dữ liệu.</div>'; return; }
                 el.innerHTML = list.map(function(s) {
                     return '<a class="ov-stock" href="' + esc(stockHref(s.symbol)) + '" data-symbol="' + esc(s.symbol) + '">' +
@@ -551,48 +565,125 @@
             // ---------- Cơ hội nổi bật hôm nay (engine backend) ----------
             const OM_TOOLTIP = 'Opportunity Score là điểm đánh giá mức độ nổi bật của cổ phiếu dựa trên xu hướng giá, dòng tiền, động lượng, vị trí giá, yếu tố cơ bản và sức mạnh ngành. Đây không phải là khuyến nghị mua hoặc bán.';
             function omLiq(v) { const n = Number(v) || 0; if (!n) return '--'; return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + ' tỷ'; }
-            // Dữ liệu dùng cho fallback "khối ngoại mua mạnh" của block Cơ hội nổi bật.
-            let marketDashPromise = null;
-            let screenerPromise = null;
-            const screenerStockMap = {};
 
-            function omForeignMoney(v) {
-                const n = Number(v) || 0;
-                return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + ' tỷ';
+            // ---------- Báo cáo phân tích mới nhất (thay block Cơ hội khi không có mã nổi bật) ----------
+            const OPP_TITLE = '🔥 Cơ hội nổi bật hôm nay';
+            const REPORT_TITLE = 'Báo cáo phân tích mới nhất';
+            let oppMode = 'opps';          // 'opps' | 'reports'
+            let latestReportsLoaded = false;
+
+            // Đổi tiêu đề + chế độ lưới của block đầu tiên. Ở chế độ báo cáo: ẩn hàng trạng thái
+            // thị trường (#ovMarket) và bù đúng chiều cao đó vào thẻ để block không đổi kích thước.
+            function setOppSectionMode(mode) {
+                if (oppMode === mode) return;
+                oppMode = mode;
+                const titleEl = document.getElementById('ovSecTitle');
+                const hotEl = document.getElementById('ovHot');
+                const marketEl = document.getElementById('ovMarket');
+                if (titleEl) titleEl.textContent = mode === 'reports' ? REPORT_TITLE : OPP_TITLE;
+                if (hotEl) hotEl.classList.toggle('ov-reports', mode === 'reports');
+                if (marketEl) marketEl.style.display = mode === 'reports' ? 'none' : '';
             }
 
-            // Chưa đủ 3 mã cơ hội → bổ sung các mã được khối ngoại mua ròng mạnh nhất.
-            // Card giữ nguyên cấu trúc/thông tin như mã cơ hội; ô điểm thay bằng giá trị mua ròng.
-            function buildForeignBuyFallback(existing, limit) {
-                const waits = [marketDashPromise, screenerPromise].filter(Boolean);
-                return Promise.all(waits).then(function(res) {
-                    const dash = res[0] || {};
-                    const buys = ((dash.radar || {}).foreign_buy || []).slice();
-                    const used = {};
-                    (existing || []).forEach(function(it) { used[String(it.symbol || '').toUpperCase()] = true; });
-                    const out = [];
-                    buys.forEach(function(fb) {
-                        if (out.length >= limit) return;
-                        const sym = String(fb.symbol || '').toUpperCase();
-                        if (!sym || used[sym]) return;
-                        used[sym] = true;
-                        const row = screenerStockMap[sym] || {};
-                        const net = Number(fb.net_value) || 0;
-                        out.push({
-                            symbol: sym,
-                            name: fb.name || row.name || sym,
-                            price: fb.price || row.price || 0,
-                            percent_change: (fb.percent_change != null) ? fb.percent_change : row.percent_change,
-                            volume: row.volume || 0,
-                            volume_ratio: row.volume_ratio || 0,
-                            is_foreign_buy: true,
-                            net_buy_value: net,
-                            reasons: ['Khối ngoại mua ròng ' + omForeignMoney(net) + ' trong phiên'],
-                            sector_name: row.sectorName || ''
-                        });
-                    });
-                    return out;
+            function rpDate(iso) {
+                const d = new Date(iso || '');
+                if (isNaN(d.getTime())) return '';
+                return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            }
+            function rpRecClass(rec) {
+                const s = String(rec || '').toUpperCase();
+                if (/MUA|TÍCH LŨY|KHẢ QUAN|OUTPERFORM/.test(s)) return 'buy';
+                if (/BÁN|GIẢM|KÉM|UNDERPERFORM/.test(s)) return 'sell';
+                return 'hold';
+            }
+            function reportCardHtml(r) {
+                const rec = String(r.recommendation || '').trim();
+                const syms = (Array.isArray(r.symbols) ? r.symbols : []).slice(0, 4)
+                    .map(function(s) { return '<span class="rp-sym">' + esc(s) + '</span>'; }).join('');
+                const date = rpDate(r.published_at);
+                const meta = (date ? '<span><i class="far fa-calendar"></i> ' + esc(date) + '</span>' : '')
+                    + (r.report_type_label ? '<span>' + esc(r.report_type_label) + '</span>' : '');
+                const summary = String(r.ai_summary_short || '').trim();
+                const href = r.path || ('/BaoCaoPhanTich/' + encodeURIComponent(r.slug || r.id || ''));
+                return '<a class="rp-card" href="' + esc(href) + '">' +
+                    '<div class="rp-top"><span class="rp-src">' + esc(r.source_name || 'VinaFintech') + '</span>' +
+                    (rec ? '<span class="rp-rec ' + rpRecClass(rec) + '">' + esc(rec) + '</span>' : '') + '</div>' +
+                    '<div class="rp-title">' + esc(r.title || '') + '</div>' +
+                    (syms ? '<div class="rp-syms">' + syms + '</div>' : '') +
+                    (meta ? '<div class="rp-meta">' + meta + '</div>' : '') +
+                    (summary ? '<div class="rp-sum">' + esc(summary) + '</div>' : '') +
+                '</a>';
+            }
+
+            // Không có mã nổi bật → hiển thị 3 báo cáo phân tích mới nhất trong CÙNG block/kích thước.
+            function renderLatestReports() {
+                const el = document.getElementById('ovHot');
+                if (!el) return;
+                setOppSectionMode('reports');
+                if (!latestReportsLoaded) el.innerHTML = '<div class="ov-empty">Đang tải báo cáo phân tích…</div>';
+                fetchJson('/api/research/reports?sort=newest&page=1&page_size=3').then(function(d) {
+                    latestReportsLoaded = true;
+                    const items = (d && Array.isArray(d.items)) ? d.items.slice(0, 3) : [];
+                    if (!items.length) {
+                        el.innerHTML = '<div class="ov-empty">Chưa có báo cáo phân tích mới.</div>';
+                        return;
+                    }
+                    el.innerHTML = items.map(reportCardHtml).join('');
+                    syncReportCardHeight(true);
+                    notifyParentHeight();
+                    // Font/ảnh có thể đổi cách xuống dòng sau khi tải xong → đo lại vài lần cho chuẩn.
+                    const resync = function() { syncReportCardHeight(true); notifyParentHeight(); };
+                    if (document.fonts && document.fonts.ready) document.fonts.ready.then(resync);
+                    setTimeout(resync, 600);
+                    setTimeout(resync, 1600);
                 });
+            }
+
+            // Đo chiều cao thẻ "Cơ hội" chuẩn ở ĐÚNG độ rộng hiện tại rồi ép thẻ báo cáo cao bằng
+            // ⇒ block thay thế cao đúng bằng block "Cơ hội nổi bật hôm nay" ở mọi breakpoint.
+            function probeOppCardHeight(hot) {
+                const width = hot.getBoundingClientRect().width;
+                if (!width) return 0;
+                const probe = document.createElement('div');
+                probe.className = 'ov-hot';
+                probe.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + width + 'px;visibility:hidden;pointer-events:none;';
+                probe.innerHTML = oppCardHtml({
+                    symbol: 'AAA', name: 'Tên doanh nghiệp', score: 88, price: 21500, percent_change: 2.4,
+                    volume: 5800000, volume_ratio: 2.1, rsi: 62,
+                    reasons: ['Dòng tiền vào mạnh', 'Phá vỡ nền tích lũy', 'Sức mạnh ngành dẫn dắt'],
+                    trend_status: 'Uptrend', sector_name: 'Ngân hàng'
+                });
+                hot.parentNode.insertBefore(probe, hot);
+                const card = probe.querySelector('.ov-stock');
+                const h = card ? Math.ceil(card.getBoundingClientRect().height) : 0;
+                probe.remove();
+                return h;
+            }
+            // Đo chiều cao hàng trạng thái thị trường. Khi block đang ở chế độ báo cáo, hàng này bị ẩn:
+            // tạm cho hiện (visibility:hidden, đúng bề rộng thật) để đo rồi ẩn lại ngay — không gây nháy.
+            function marketRowHeight() {
+                const m = document.getElementById('ovMarket');
+                if (!m) return 0;
+                if (m.style.display !== 'none') return Math.ceil(m.getBoundingClientRect().height) | 0;
+                m.style.visibility = 'hidden';
+                m.style.display = '';
+                const h = Math.ceil(m.getBoundingClientRect().height) | 0;
+                m.style.display = 'none';
+                m.style.visibility = '';
+                return h;
+            }
+
+            // Cache chiều cao theo độ rộng lưới: khi shell hiện/ẩn thanh cuộn, độ rộng đổi →
+            // đo lại 1 lần cho mỗi độ rộng (tránh vòng lặp đo lại vô hạn).
+            const rpHeightCache = {};
+            function syncReportCardHeight(force) {
+                const hot = document.getElementById('ovHot');
+                if (!hot || oppMode !== 'reports' || !hot.querySelector('.rp-card')) return;
+                const w = Math.round(hot.getBoundingClientRect().width);
+                if (!w) return;
+                if (force || rpHeightCache[w] == null) rpHeightCache[w] = probeOppCardHeight(hot) + marketRowHeight();
+                const h = rpHeightCache[w];
+                if (h > 0) hot.style.setProperty('--rp-card-h', h + 'px');
             }
 
             function oppCardHtml(s) {
@@ -601,19 +692,14 @@
                 if (s.volume_ratio > 0) chips.push('<span class="om-chip ' + (s.volume_ratio >= 1.5 ? 'hot' : s.volume_ratio >= 1.2 ? 'up' : '') + '"><i class="fas fa-chart-line"></i> V ' + s.volume_ratio.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'x TB20</span>');
                 if (s.rsi != null) chips.push('<span class="om-chip up"><i class="fas fa-tachometer-alt"></i> RSI ' + fmt(s.rsi, 0) + '</span>');
                 const reasons = (Array.isArray(s.reasons) && s.reasons.length ? s.reasons : []).slice(0, 3);
-                const netTy = (Number(s.net_buy_value) || 0) / 1e9;
-                const scoreHtml = s.is_foreign_buy
-                    ? '<div class="os-score" title="Giá trị khối ngoại mua ròng trong phiên"><span class="os-score-num">' + netTy.toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + '</span><span class="os-score-lb">tỷ mua ròng</span></div>'
-                    : '<div class="os-score" title="' + esc(OM_TOOLTIP) + '"><span class="os-score-num">' + (Number(s.score) || 0) + '</span><span class="os-score-lb">/100</span></div>';
+                const scoreHtml = '<div class="os-score" title="' + esc(OM_TOOLTIP) + '"><span class="os-score-num">' + (Number(s.score) || 0) + '</span><span class="os-score-lb">/100</span></div>';
                 return '<a class="ov-stock opp" href="' + esc(stockHref(s.symbol)) + '" data-symbol="' + esc(s.symbol) + '">' +
                     '<div class="os-top"><div><div class="os-sym">' + esc(s.symbol) + '</div><div class="os-name">' + esc(s.name) + '</div></div>' + scoreHtml + '</div>' +
                     '<div class="os-price">' + fmt(s.price, 0) + '</div>' +
                     '<div class="os-pct ' + cls(s.percent_change) + '">' + pct(s.percent_change) + '</div>' +
                     '<div class="os-meta">' + chips.join('') + '</div>' +
                     (reasons.length ? '<ul class="os-reasons">' + reasons.map(function(r) { return '<li><i class="fas fa-check"></i><span>' + esc(r) + '</span></li>'; }).join('') + '</ul>' : '') +
-                    (s.is_foreign_buy
-                        ? '<div class="os-trend"><i class="fas fa-arrow-right-to-bracket"></i> Khối ngoại mua mạnh' + (s.sector_name ? ' · ' + esc(s.sector_name) : '') + '</div>'
-                        : (s.trend_status ? '<div class="os-trend"><i class="fas fa-arrow-trend-up"></i> ' + esc(s.trend_status) + (s.sector_name ? ' · ' + esc(s.sector_name) : '') + '</div>' : '')) +
+                    (s.trend_status ? '<div class="os-trend"><i class="fas fa-arrow-trend-up"></i> ' + esc(s.trend_status) + (s.sector_name ? ' · ' + esc(s.sector_name) : '') + '</div>' : '') +
                 '</a>';
             }
 
@@ -634,12 +720,12 @@
                     }
                 }
                 const paint = function(list) {
-                    oppHasStocks = list.length > 0; // block cơ hội có mã → "Tin tức quan trọng" hiển thị 6 tin
                     if (!list.length) {
-                        el.innerHTML = '<div class="ov-empty">Chưa ghi nhận đủ tín hiệu nổi bật trong phiên hôm nay.</div>';
-                        refreshNewsCount(); // không có mã nào → tin tức hiển thị 9 tin
+                        // Không có mã nổi bật → thay bằng 3 báo cáo phân tích mới nhất (cùng block, cùng chiều cao)
+                        renderLatestReports();
                         return;
                     }
+                    setOppSectionMode('opps');
                     el.innerHTML = list.map(oppCardHtml).join('');
                     el.querySelectorAll('.ov-stock').forEach(function(c) {
                         c.addEventListener('click', function(e) {
@@ -649,13 +735,10 @@
                             openStock(c.getAttribute('data-symbol'));
                         });
                     });
-                    refreshNewsCount();
                 };
                 if (items.length >= 3) { paint(items); return; }
-                // Chưa đủ 3 mã cơ hội → hiển thị thêm mã khối ngoại mua mạnh (cùng cấu trúc card).
-                return buildForeignBuyFallback(items, 3 - items.length)
-                    .then(function(extra) { paint(items.concat(extra).slice(0, 3)); })
-                    .catch(function() { paint(items); });
+                // Chưa đủ 3 mã cơ hội → chỉ hiển thị số mã thật đang có (không độn mã khối ngoại).
+                paint(items);
             }
 
             // ---------- Market Radar ----------
@@ -795,13 +878,11 @@
             }
 
             // ---------- News (card grid) ----------
-            // Số tin sẽ hiển thị theo trạng thái block "Cơ hội nổi bật hôm nay".
-            function newsShowCount() { return oppHasStocks === false ? NEWS_LIMIT_NO_OPP : NEWS_LIMIT_WITH_OPP; }
             function newsTs(n) { const t = Date.parse((n && (n.published_at || n.created_at)) || ''); return isFinite(t) ? t : 0; }
             // Mỗi chuyên mục lấy `ceil(total/số menu)` tin mới nhất → gộp, sắp theo GIỜ BÀI VIẾT
-            // giảm dần rồi cắt còn đúng `total` (9 hoặc 6).
+            // giảm dần rồi cắt còn đúng `total` tin.
             function buildHomeNews() {
-                const total = newsShowCount();
+                const total = NEWS_LIMIT;
                 const perCat = Math.ceil(total / HOME_NEWS_CATEGORIES.length);
                 const merged = [];
                 HOME_NEWS_CATEGORIES.forEach(function(c) {
@@ -810,8 +891,6 @@
                 merged.sort(function(a, b) { return newsTs(b) - newsTs(a); });
                 return merged.slice(0, total);
             }
-            // Block cơ hội render xong (có/không có mã) → vẽ lại tin tức với đúng số lượng.
-            function refreshNewsCount() { if (Object.keys(newsByCat).length) renderNews(); }
             function renderNews(buckets) {
                 const el = document.getElementById('ovNews');
                 if (buckets) newsByCat = buckets;
@@ -1110,10 +1189,25 @@
                 { key: 'sp500', label: 'S&P 500' },
                 { key: 'nasdaq', label: 'NASDAQ' }
             ];
-            const INDEX_DEFAULT = ['vnindex', 'vn30', 'hnx', 'hnx30'];
+            // Mặc định: CHỌN TOÀN BỘ chỉ số trong "Tùy chọn" (user vẫn bỏ bớt được, lựa chọn lưu vào localStorage).
+            const INDEX_LEGACY_DEFAULT = ['vnindex', 'vn30', 'hnx', 'hnx30'];
+            const INDEX_DEFAULT = INDEX_OPTS.map(function(o) { return o.key; });
             const INDEX_STORE = 'vinafintech_home_indices';
+            const INDEX_STORE_V2 = 'vinafintech_home_indices_v2';
             const INDEX_MAIN = { vnindex: 1, vn30: 1, hnx: 1, upcom: 1 };
             let indicesMap = {};
+            // Một lần duy nhất: ai đang lưu đúng mặc định CŨ (4 chỉ số) được nâng lên mặc định mới (toàn bộ).
+            function migrateSelection() {
+                try {
+                    if (localStorage.getItem(INDEX_STORE_V2)) return;
+                    localStorage.setItem(INDEX_STORE_V2, '1');
+                    const s = JSON.parse(localStorage.getItem(INDEX_STORE));
+                    if (Array.isArray(s) && s.length === INDEX_LEGACY_DEFAULT.length &&
+                        INDEX_LEGACY_DEFAULT.every(function(k) { return s.indexOf(k) >= 0; })) {
+                        saveSelection(INDEX_DEFAULT.slice());
+                    }
+                } catch (e) {}
+            }
             function getSelection() {
                 try {
                     const s = JSON.parse(localStorage.getItem(INDEX_STORE));
@@ -1126,6 +1220,7 @@
                 return INDEX_DEFAULT.slice();
             }
             function saveSelection(sel) { localStorage.setItem(INDEX_STORE, JSON.stringify(sel)); }
+            migrateSelection();
             function renderIndices() {
                 const el = document.getElementById('ovIndices');
                 const sel = getSelection();
@@ -1216,6 +1311,9 @@
             function renderOptPanel() {
                 const panel = optPopupEl();
                 if (!panel) return;
+                // Giữ nguyên vị trí cuộn của danh sách sau khi dựng lại (chọn/bỏ chọn không bị nhảy lên đầu).
+                const prevList = panel.querySelector('.op-list');
+                const prevScroll = prevList ? prevList.scrollTop : 0;
                 const sel = getSelection();
                 panel.innerHTML = '<div class="op-head"><div class="op-title">Chọn chỉ số hiển thị</div>' +
                         '<button type="button" class="op-x" id="opClose" title="Đóng"><i class="fas fa-times"></i></button></div>' +
@@ -1226,6 +1324,8 @@
                         }).join('') +
                     '</div>' +
                     '<div class="op-actions"><button type="button" id="opDone">Xong</button><button type="button" id="opReset">Mặc định</button></div>';
+                const list = panel.querySelector('.op-list');
+                if (list) list.scrollTop = prevScroll;
                 panel.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
                     cb.addEventListener('change', function() {
                         const key = cb.getAttribute('data-key');
@@ -1234,7 +1334,6 @@
                         else { s = s.filter(function(k) { return k !== key; }); }
                         saveSelection(s);
                         renderIndices();
-                        renderOptPanel();
                     });
                 });
                 const close = document.getElementById('opClose');
@@ -1306,8 +1405,6 @@
                 // Khởi động TẤT CẢ fetch song song cùng lúc
                 const dashP = fetchJson('/api/stocks/market-dashboard');
                 const screenerP = fetchJson('/api/stocks/stock-screener');
-                marketDashPromise = dashP;   // fallback "khối ngoại mua mạnh" của Cơ hội nổi bật
-                screenerPromise = screenerP;
                 let oppP;   // gán sau khi khai báo hàm loadTodayOpp() bên dưới
                 // "Cơ hội mới": snapshot backend tự cập nhật theo thị trường vào 12h trưa hằng ngày
                 let discP;
@@ -1337,15 +1434,11 @@
                     renderAi(d);
                 });
 
-                // 2) Screener: URL chuẩn cấp ngành cho link mã + rổ fallback
+                // 2) Screener: URL chuẩn cấp ngành cho link mã
                 screenerP.then(function(sd) {
                     if (!sd) return;
                     notableStocks = sd.stocks || [];
                     setStockUrls(notableStocks);
-                    notableStocks.forEach(function(s) {
-                        const sym = String((s && s.symbol) || '').toUpperCase();
-                        if (sym) screenerStockMap[sym] = s;
-                    });
                 });
 
                 // 3) Cơ hội nổi bật hôm nay (engine backend); fallback rổ cũ nếu lỗi
@@ -1359,10 +1452,8 @@
                 const fallbackHot = function() {
                     return screenerP.then(function() {
                         const fallback = notableStocks.length ? pickNotable(notableStocks) : [];
-                        oppHasStocks = fallback.length > 0;
                         if (fallback.length) renderHot(fallback);
                         else document.getElementById('ovHot').innerHTML = '<div class="ov-empty">Không tải được dữ liệu. <a href="' + location.pathname + location.search + '">Thử lại</a></div>';
-                        refreshNewsCount();
                     });
                 };
                 const loadTodayOpp = function(attempt) {
@@ -1435,8 +1526,10 @@
                 setTimeout(notifyParentHeight, 60);
                 setTimeout(notifyParentHeight, 400);
             });
-            window.addEventListener('resize', notifyParentHeight);
+            window.addEventListener('resize', function() { syncReportCardHeight(); notifyParentHeight(); });
             if (window.ResizeObserver) { const obs = new ResizeObserver(notifyParentHeight); obs.observe(document.querySelector('.dashboard') || document.body); }
+            // Độ rộng lưới block đầu đổi (shell hiện/ẩn thanh cuộn) → giữ thẻ báo cáo cao bằng thẻ cơ hội.
+            if (window.ResizeObserver) { new ResizeObserver(function() { syncReportCardHeight(); }).observe(document.getElementById('ovHot')); }
             applyEmbedTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
             load();
         })();

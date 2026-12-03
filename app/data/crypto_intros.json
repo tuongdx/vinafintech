@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-03",
+  "note": "Giới thiệu tiếng Việt soạn sẵn cho các mã crypto phổ biến (nguồn ưu tiên của /api/crypto/coin/{MÃ}). Thêm mã mới = thêm 1 khoá MÃ vào \"coins\"; mã không có trong file sẽ dùng luồng CoinGecko + dịch AI như cũ.",
+  "coins": {
+    "BTC": {
+      "name": "Bitcoin",
+      "description": "Bitcoin (BTC) là đồng tiền mã hóa đầu tiên trên thế giới, ra đời năm 2009 theo bản whitepaper của Satoshi Nakamoto (bút danh, danh tính đến nay vẫn chưa rõ). Mạng vận hành ngang hàng trên cơ chế đồng thuận Proof of Work, không có cơ quan trung ương phát hành và giới hạn tổng cung ở 21 triệu BTC. Nguồn cung mới chỉ được tạo ra qua hoạt động đào (mining) và giảm một nửa sau mỗi khoảng bốn năm (sự kiện halving), khiến Bitcoin thường được xem là tài sản có nguồn cung khan hiếm theo lập trình."
+    },
+    "ETH": {
+      "name": "Ethereum",
+      "description": "Ethereum (ETH) là nền tảng blockchain lập trình được ra mắt năm 2015, cho phép triển khai hợp đồng thông minh (smart contract) và ứng dụng phi tập trung (dApp). Ether (ETH) là tài sản gốc dùng để trả phí giao dịch (gas) và làm tài sản thế chấp trong các giao thức tài chính phi tập trung. Từ tháng 9/2022 Ethereum chuyển sang đồng thuận Proof of Stake (The Merge), cắt giảm mạnh mức tiêu thụ năng lượng so với trước. Ethereum hiện là nơi tập trung phần lớn stablecoin, DeFi và NFT."
+    },
+    "USDT": {
+      "name": "Tether",
+      "description": "Tether (USDT) là stablecoin neo giá 1:1 với đô la Mỹ, do Tether Limited phát hành và hiện là đồng stablecoin có khối lượng giao dịch lớn nhất thị trường. USDT tồn tại trên nhiều blockchain như Ethereum, TRON hay Solana, được dùng phổ biến làm phương tiện trung gian khi giao dịch crypto và chuyển tiền xuyên biên giới. Giá trị của USDT phụ thuộc vào cam kết dự trữ và mức độ tín nhiệm của đơn vị phát hành."
+    },
+    "BNB": {
+      "name": "BNB",
+      "description": "BNB là token gốc của hệ sinh thái Binance, ra mắt năm 2017 dưới dạng token ERC-20 trên Ethereum và sau đó chuyển sang blockchain riêng (BNB Smart Chain). BNB được dùng để trả phí giao dịch trên sàn Binance với ưu đãi giảm giá, trả phí mạng BSC và tham gia các hoạt động trong hệ sinh thái. Giá trị của BNB gắn chặt với hoạt động của sàn Binance và mạng BSC."
+    },
+    "SOL": {
+      "name": "Solana",
+      "description": "Solana (SOL) là blockchain hiệu năng cao, hướng tới xử lý hàng nghìn giao dịch mỗi giây với chi phí rất thấp. Mạng kết hợp cơ chế Proof of History và Proof of Stake, thu hút mạnh các dự án DeFi, NFT và ứng dụng tiêu dùng. Solana từng nhiều lần gián đoạn hoạt động do sự cố mạng, nên tính ổn định luôn là yếu tố nhà đầu tư cần theo dõi."
+    },
+    "XRP": {
+      "name": "XRP",
+      "description": "XRP là tài sản gốc của XRP Ledger, mạng blockchain ra đời năm 2012 hướng tới thanh toán xuyên biên giới nhanh và chi phí thấp. Ripple — công ty phát triển chính — hợp tác với các tổ chức tài chính để đưa XRP vào các luồng thanh toán quốc tế. Phần lớn nguồn cung XRP do Ripple nắm giữ và giải phóng dần qua cơ chế escrow, nên giá XRP chịu ảnh hưởng lớn từ các diễn biến pháp lý liên quan đến Ripple."
+    },
+    "USDC": {
+      "name": "USD Coin",
+      "description": "USD Coin (USDC) là stablecoin neo giá 1:1 với đô la Mỹ, do Circle phát hành với dự trữ gồm tiền mặt và tín phiếu kho bạc ngắn hạn được công bố định kỳ. USDC được dùng rộng rãi trong DeFi, trên các sàn giao dịch và trong ứng dụng thanh toán nhờ tính minh bạch và mức độ tuân thủ cao. Token hiện có mặt trên nhiều blockchain như Ethereum, Solana, Base và Arbitrum."
+    },
+    "ADA": {
+      "name": "Cardano",
+      "description": "Cardano (ADA) là blockchain Proof of Stake ra mắt năm 2017, phát triển theo hướng nghiên cứu học thuật với giao thức đồng thuận Ouroboros. Cardano hướng tới hạ tầng bền vững cho hợp đồng thông minh, danh tính số và tài chính phi tập trung tại các thị trường mới nổi. ADA là tài sản dùng để trả phí giao dịch, tham gia staking và bỏ phiếu quản trị mạng."
+    },
+    "DOGE": {
+      "name": "Dogecoin",
+      "description": "Dogecoin (DOGE) ra đời năm 2013 như một meme coin lấy cảm hứng từ hình ảnh chú chó Shiba Inu, sau đó trở thành một trong những tài sản được cộng đồng quan tâm nhất. Mạng dựa trên mã nguồn Litecoin với thời gian tạo block khoảng 1 phút và không giới hạn tổng cung. DOGE nổi tiếng với biến động mạnh theo tâm lý cộng đồng và các bình luận trên mạng xã hội."
+    },
+    "TRX": {
+      "name": "TRON",
+      "description": "TRON (TRX) là blockchain ra mắt năm 2017, tập trung vào nội dung số, giải trí và các ứng dụng tài chính phi tập trung. TRON nổi bật nhờ phí giao dịch thấp và là một trong những mạng lưu hành USDT lớn nhất. TRX được dùng để trả phí năng lượng, staking và bỏ phiếu cho các super representative của mạng."
+    },
+    "AVAX": {
+      "name": "Avalanche",
+      "description": "Avalanche (AVAX) ra mắt năm 2020 với cơ chế đồng thuận cùng tên cho thời gian xác nhận giao dịch rất nhanh. Nền tảng hỗ trợ tạo subnet — những mạng con độc lập nhưng vẫn kết nối với hệ sinh thái chính, phù hợp cho ứng dụng tài chính, game và tổ chức. AVAX dùng để trả phí, staking và quản trị mạng."
+    },
+    "LINK": {
+      "name": "Chainlink",
+      "description": "Chainlink (LINK) là mạng oracle phi tập trung, cung cấp dữ liệu từ bên ngoài blockchain (giá, thời tiết, sự kiện…) cho hợp đồng thông minh một cách đáng tin cậy. Chainlink là hạ tầng quan trọng của DeFi và đã mở rộng sang CCIP để truyền dữ liệu, tài sản giữa các chuỗi. LINK là token trả phí cho các node cung cấp dịch vụ."
+    },
+    "DOT": {
+      "name": "Polkadot",
+      "description": "Polkadot (DOT) do Gavin Wood — đồng sáng lập Ethereum — khởi xướng, hướng tới việc kết nối nhiều blockchain lại với nhau qua relay chain và các parachain. Kiến trúc này cho phép các chuỗi chuyên biệt chia sẻ bảo mật và trao đổi dữ liệu với nhau. DOT được dùng để staking, bỏ phiếu quản trị và giành suất parachain."
+    },
+    "LTC": {
+      "name": "Litecoin",
+      "description": "Litecoin (LTC) ra đời năm 2011, thường được ví là bản \"bạc kỹ thuật số\" bên cạnh Bitcoin nhờ thời gian tạo block ngắn hơn (khoảng 2,5 phút) và thuật toán Scrypt. Litecoin có tổng cung giới hạn 84 triệu đồng và từng được dùng để thử nghiệm các cập nhật trước khi áp dụng cho Bitcoin. Đây là một trong những altcoin lâu đời nhất còn hoạt động."
+    },
+    "SHIB": {
+      "name": "Shiba Inu",
+      "description": "Shiba Inu (SHIB) ra mắt năm 2020 như một meme coin lấy hình ảnh chú chó Shiba, sau đó phát triển thành hệ sinh thái gồm sàn phi tập trung ShibaSwap và mạng layer-2 Shibarium. Nguồn cung ban đầu rất lớn và một phần đã được gửi cho Vitalik Buterin rồi bị đốt. SHIB biến động mạnh và chịu ảnh hưởng lớn từ tâm lý cộng đồng."
+    },
+    "BCH": {
+      "name": "Bitcoin Cash",
+      "description": "Bitcoin Cash (BCH) là kết quả của đợt hard fork Bitcoin vào tháng 8/2017, khi một nhóm phát triển muốn tăng kích thước block để giao dịch rẻ và nhanh hơn. BCH sau đó tiếp tục nâng giới hạn block và bổ sung các tính năng như phát hành token trên chuỗi. Đây là một trong những bản fork của Bitcoin được giao dịch nhiều nhất."
+    },
+    "TON": {
+      "name": "Toncoin",
+      "description": "Toncoin (TON) là token của The Open Network, blockchain ban đầu do đội ngũ Telegram phát triển và sau đó chuyển giao cho cộng đồng. TON nổi lên nhờ tích hợp với Telegram qua mini-app, ví và các ứng dụng trong hệ sinh thái. Mạng dùng cơ chế sharding, phí thấp và hướng tới lượng người dùng lớn."
+    },
+    "XLM": {
+      "name": "Stellar",
+      "description": "Stellar (XLM) là mạng blockchain mã nguồn mở ra đời năm 2014, tập trung vào thanh toán và chuyển tiền xuyên biên giới với chi phí thấp. Stellar Development Foundation hợp tác với các tổ chức tài chính và công ty fintech để xây dựng hạ tầng chuyển tiền. XLM (Lumens) là tài sản gốc dùng trả phí và làm cầu nối giữa các loại tiền tệ."
+    },
+    "UNI": {
+      "name": "Uniswap",
+      "description": "Uniswap (UNI) là token quản trị của Uniswap — sàn giao dịch phi tập trung hoạt động theo mô hình automated market maker trên Ethereum và nhiều mạng khác. UNI được dùng để bỏ phiếu cho các đề xuất thay đổi giao thức và phân bổ ngân quỹ. Giá trị UNI gắn với khối lượng giao dịch và doanh thu phí của giao thức."
+    },
+    "ATOM": {
+      "name": "Cosmos",
+      "description": "Cosmos (ATOM) là hệ sinh thái hướng tới \"internet của các blockchain\", cho phép các chuỗi độc lập kết nối và trao đổi tài sản qua giao thức IBC. Cosmos SDK là bộ công cụ được nhiều dự án lớn sử dụng để xây dựng blockchain riêng. ATOM dùng cho staking, quản trị và bảo mật chuỗi Cosmos Hub."
+    },
+    "ETC": {
+      "name": "Ethereum Classic",
+      "description": "Ethereum Classic (ETC) là blockchain tách ra từ Ethereum năm 2016 sau sự cố hack The DAO, khi một phần cộng đồng quyết định không hoàn tác giao dịch. ETC giữ nguyên nguyên tắc \"code is law\" và vẫn vận hành bằng đồng thuận Proof of Work. Hệ sinh thái ETC nhỏ hơn Ethereum nhưng duy trì hoạt động ổn định trong nhiều năm."
+    },
+    "FIL": {
+      "name": "Filecoin",
+      "description": "Filecoin (FIL) là mạng lưu trữ phi tập trung, cho phép thuê dung lượng ổ đĩa từ các nhà khai thác trên toàn cầu thay vì dùng máy chủ tập trung. Filecoin gắn với IPFS và dùng cơ chế chứng minh lưu trữ để đảm bảo dữ liệu được giữ đúng cam kết. FIL là token trả phí lưu trữ và thưởng cho người cung cấp dung lượng."
+    },
+    "APT": {
+      "name": "Aptos",
+      "description": "Aptos (APT) là blockchain layer-1 ra mắt năm 2022, phát triển bởi đội ngũ từng tham gia dự án Diem của Meta, sử dụng ngôn ngữ lập trình Move. Mạng hướng tới tốc độ cao, phí thấp và bảo mật cho tài sản số. APT dùng để trả phí giao dịch, staking và quản trị."
+    },
+    "ARB": {
+      "name": "Arbitrum",
+      "description": "Arbitrum (ARB) là giải pháp mở rộng layer-2 cho Ethereum theo hướng optimistic rollup: gom nhiều giao dịch lại và xác nhận trên Ethereum để giảm phí. Arbitrum hiện là một trong những mạng layer-2 có tổng giá trị khóa (TVL) lớn nhất. ARB là token quản trị của Arbitrum DAO."
+    },
+    "OP": {
+      "name": "Optimism",
+      "description": "Optimism (OP) là mạng layer-2 optimistic rollup của Ethereum, đồng thời phát triển bộ công cụ OP Stack được nhiều dự án dùng để xây dựng \"Superchain\". Mục tiêu là giữ phí giao dịch thấp trong khi vẫn thừa hưởng bảo mật của Ethereum. OP là token quản trị dùng cho các quyết định của cộng đồng."
+    },
+    "NEAR": {
+      "name": "NEAR Protocol",
+      "description": "NEAR Protocol là blockchain layer-1 ứng dụng cơ chế sharding (Nightshade), hướng tới trải nghiệm thân thiện với người dùng và chi phí thấp. Mạng tập trung vào ứng dụng tiêu dùng, ví đơn giản hoá và các dự án liên quan tới AI. NEAR dùng để trả phí, staking và quản trị."
+    },
+    "ICP": {
+      "name": "Internet Computer",
+      "description": "Internet Computer (ICP) do DFINITY phát triển, cho phép chạy ứng dụng và hợp đồng thông minh (canister) trực tiếp trên blockchain với tốc độ gần như web thông thường. Mạng hướng tới việc thay thế một phần hạ tầng cloud truyền thống. ICP dùng để trả phí tính toán và tham gia quản trị mạng."
+    },
+    "INJ": {
+      "name": "Injective",
+      "description": "Injective (INJ) là blockchain layer-1 xây trên Cosmos SDK, tối ưu cho các ứng dụng tài chính như sàn phái sinh, thị trường dự đoán và tài sản token hóa. Mạng có phí thấp, xử lý nhanh và kết nối với hệ sinh thái Cosmos qua IBC. INJ dùng để trả phí, staking và quản trị."
+    },
+    "SUI": {
+      "name": "Sui",
+      "description": "Sui là blockchain layer-1 ra mắt năm 2023 bởi Mysten Labs, dùng ngôn ngữ Move và mô hình dữ liệu hướng đối tượng giúp xử lý giao dịch song song. Mạng hướng tới game, ứng dụng tiêu dùng và thanh toán với độ trễ thấp. SUI là token dùng để trả phí, staking và quản trị."
+    },
+    "PEPE": {
+      "name": "Pepe",
+      "description": "PEPE là meme coin ra mắt tháng 4/2023 trên Ethereum, lấy hình ảnh ếch Pepe nổi tiếng trên mạng. Token không có đội ngũ phát triển công khai hay lộ trình sản phẩm rõ ràng, giá trị chủ yếu dựa vào cộng đồng và tâm lý thị trường. PEPE thuộc nhóm tài sản rủi ro cao và biến động rất mạnh."
+    },
+    "AAVE": {
+      "name": "Aave",
+      "description": "Aave (AAVE) là giao thức cho vay phi tập trung trên nhiều blockchain, cho phép người dùng gửi tài sản để nhận lãi hoặc vay bằng tài sản thế chấp. Aave nổi tiếng với tính năng flash loan và cơ chế quản trị bằng token. AAVE dùng để staking bảo hiểm và bỏ phiếu thay đổi giao thức."
+    },
+    "POL": {
+      "name": "Polygon",
+      "description": "Polygon (POL, trước đây là MATIC) là hệ sinh thái mở rộng cho Ethereum, gồm chuỗi PoS, các giải pháp zkEVM và mạng lưới nhiều chain kết nối. Mục tiêu là giảm phí và tăng tốc độ giao dịch trong khi vẫn dùng chung thanh khoản với Ethereum. POL là token thay MATIC trong vai trò bảo mật và quản trị mạng."
+    },
+    "VET": {
+      "name": "VeChain",
+      "description": "VeChain (VET) là blockchain tập trung vào quản lý chuỗi cung ứng và dữ liệu doanh nghiệp, với các giải pháp truy xuất nguồn gốc, chứng nhận và tài chính chuỗi cung ứng. VeChain hợp tác với nhiều doanh nghiệp, tổ chức để đưa dữ liệu vận hành lên chuỗi. VET và VTHO (token năng lượng) cùng vận hành mạng."
+    },
+    "ALGO": {
+      "name": "Algorand",
+      "description": "Algorand (ALGO) là blockchain Proof of Stake thuần túy do Silvio Micali — chuyên gia mật mã học đoạt giải Turing — sáng lập. Mạng hướng tới giao dịch nhanh, phí rất thấp và tính cuối cùng tức thời, phù hợp với thanh toán và tài chính. ALGO dùng để trả phí, staking và quản trị."
+    },
+    "HBAR": {
+      "name": "Hedera",
+      "description": "Hedera (HBAR) sử dụng thuật toán đồng thuận hashgraph thay vì blockchain dạng chuỗi khối truyền thống, cho tốc độ cao và phí rất thấp. Mạng được điều hành bởi hội đồng gồm nhiều tập đoàn lớn và hướng tới ứng dụng doanh nghiệp. HBAR là token trả phí dịch vụ mạng."
+    },
+    "XMR": {
+      "name": "Monero",
+      "description": "Monero (XMR) là đồng tiền mã hóa tập trung vào quyền riêng tư, ẩn thông tin người gửi, người nhận và số lượng trong mỗi giao dịch bằng các kỹ thuật như ring signature và stealth address. Monero không giới hạn tổng cung và khối lượng phát hành mới giảm dần theo thời gian. Do tính ẩn danh, XMR thường bị các sàn lớn hạn chế hoặc delist."
+    },
+    "LDO": {
+      "name": "Lido DAO",
+      "description": "Lido (LDO) là giao thức staking thanh khoản (liquid staking) lớn nhất trên Ethereum, cho phép stake ETH và nhận lại stETH vẫn có thể dùng tiếp trong DeFi. LDO là token quản trị của Lido DAO, quyết định phí, chiến lược và phân bổ ngân quỹ. Mức độ phụ thuộc của stETH vào thanh khoản thị trường là rủi ro cần theo dõi."
+    },
+    "TIA": {
+      "name": "Celestia",
+      "description": "Celestia (TIA) là mạng modular tập trung vào lớp khả dụng dữ liệu (data availability) cho các rollup khác. Thay vì tự vận hành toàn bộ chuỗi, các dự án có thể dùng Celestia để lưu dữ liệu với chi phí thấp. TIA là token trả phí cho không gian khối và bảo mật mạng."
+    },
+    "SEI": {
+      "name": "Sei",
+      "description": "Sei là blockchain layer-1 tối ưu cho giao dịch tài chính, với cơ chế khớp lệnh on-chain nhanh và phí thấp. Mạng hướng tới sàn giao dịch phi tập trung, thị trường dự đoán và các ứng dụng DeFi chuyên sâu. SEI dùng để trả phí, staking và quản trị."
+    },
+    "RENDER": {
+      "name": "Render",
+      "description": "Render (RENDER, trước đây là RNDR) là mạng lưới GPU phi tập trung, kết nối người cần sức mạnh tính toán đồ hoạ hoặc AI với chủ máy có GPU nhàn rỗi. Mạng được dùng cho render 3D, dựng phim và các tác vụ AI. RENDER là token thanh toán cho công việc tính toán."
+    },
+    "GRT": {
+      "name": "The Graph",
+      "description": "The Graph (GRT) là giao thức lập chỉ mục dữ liệu blockchain, giúp ứng dụng truy vấn dữ liệu on-chain nhanh chóng thay vì tự xử lý toàn bộ chuỗi. Nhiều dApp dùng subgraph của The Graph để hiển thị dữ liệu người dùng. GRT trả thưởng cho indexer và curator tham gia mạng."
+    },
+    "IMX": {
+      "name": "Immutable",
+      "description": "Immutable (IMX) là nền tảng layer-2 trên Ethereum dành cho game và NFT, giúp giao dịch trong game có phí gần như bằng 0. Hệ sinh thái có nhiều game Web3 hợp tác phát hành. IMX là token dùng để trả phí, staking và quản trị."
+    },
+    "STX": {
+      "name": "Stacks",
+      "description": "Stacks (STX) là layer-2 trên Bitcoin, cho phép chạy hợp đồng thông minh và ứng dụng DeFi dựa trên bảo mật của Bitcoin. Giao dịch trên Stacks được neo vào Bitcoin thông qua cơ chế proof-of-transfer. STX dùng để staking và quản trị mạng."
+    },
+    "WLD": {
+      "name": "Worldcoin",
+      "description": "Worldcoin (WLD) gắn với dự án World của Sam Altman, dùng thiết bị quét mống mắt (Orb) để xác minh danh tính số và phân phối token cho người tham gia. Dự án gây nhiều tranh luận về quyền riêng tư và quản lý dữ liệu sinh trắc học. WLD là token dùng trong hệ sinh thái World App."
+    },
+    "CRO": {
+      "name": "Cronos",
+      "description": "Cronos (CRO) là token gốc của hệ sinh thái Crypto.com, dùng trên Cronos Chain (EVM) và trong các sản phẩm như ví, sàn, thẻ thanh toán. CRO được dùng để staking nhận ưu đãi phí, hoàn tiền và bỏ phiếu quản trị. Giá trị CRO gắn với hoạt động của Crypto.com."
+    },
+    "OKB": {
+      "name": "OKB",
+      "description": "OKB là token gốc của sàn OKX, dùng để giảm phí giao dịch, tham gia các chương trình ưu đãi và quản trị hệ sinh thái OKX. OKB cũng được dùng trong mạng OKT Chain/OKC. Giá trị OKB phụ thuộc vào hoạt động của sàn và chính sách đốt token định kỳ."
+    }
+  }
+}
