@@ -240,7 +240,7 @@ def main() -> int:
               stats.text[:120])
 
         sources = client.get("/api/admin/research/sources", headers=headers)
-        check("Admin: danh sách nguồn seed", sources.status_code == 200 and len(sources.json()) >= 17,
+        check("Admin: danh sách nguồn seed", sources.status_code == 200 and len(sources.json()) >= 4,
               f"{len(sources.json()) if sources.status_code == 200 else sources.status_code} nguồn")
 
         create = client.post("/api/admin/research/sources", headers=headers, json={

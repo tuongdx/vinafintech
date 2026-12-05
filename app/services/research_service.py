@@ -30,44 +30,26 @@ DEFAULT_CONFIG: dict[str, Any] = {
 }
 
 # (code, name, short_name, website, listing_url, crawler_type, default_report_type, enabled, notes)
-# Chỉ bật sẵn nguồn đã kiểm chứng công khai được; nguồn còn lại admin cấu hình URL trong
-# "Quản lý nguồn báo cáo" (một số website chặn bot 403 hoặc dùng SPA cần URL/API riêng).
+# Chỉ thu thập báo cáo từ 4 nguồn được phép: ACBS, KB Securities (KBSV), BSC, SHS.
+# ACBS đã kiểm chứng công khai được nên bật sẵn; KBSV/BSC/SHS cần admin cấu hình URL
+# trong "Quản lý nguồn báo cáo" trước khi bật thu thập.
 SEED_SOURCES: tuple[tuple[str, str, str, str, str, str, str, bool, str], ...] = (
     ("acbs", "ACBS", "ACBS", "https://acbs.com.vn", "https://acbs.com.vn/trung-tam-phan-tich/bao-cao-doanh-nghiep", "html", "company", True,
      "Đã kiểm chứng: trang danh sách + trang chi tiết có link PDF; crawler tự duyệt phân trang (6 báo cáo/trang)."),
-    ("ssi", "SSI", "SSI", "https://www.ssi.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo (SSI thay đổi cấu trúc đường dẫn)."),
-    ("vndirect", "VNDirect", "VNDirect", "https://www.vndirect.com.vn", "", "manual", "company", False,
-     "Website chặn bot (HTTP 403). Cần URL/API nội bộ hoặc bật sau khi cấu hình."),
-    ("vietcap", "Vietcap", "Vietcap", "https://www.vietcap.com.vn", "", "manual", "company", False,
-     "Danh sách báo cáo tải bằng JavaScript (SPA) — cần URL API JSON."),
-    ("mbs", "MBS", "MBS", "https://www.mbs.com.vn", "", "manual", "company", False,
-     "Website chặn bot (HTTP 403). Cần cấu hình lại."),
-    ("vcbs", "VCBS", "VCBS", "https://vcbs.com.vn", "", "manual", "company", False,
-     "Danh sách báo cáo tải bằng JavaScript (SPA) — cần URL API JSON."),
-    ("hsc", "HSC", "HSC", "https://www.hsc.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo."),
-    ("fpts", "FPTS", "FPTS", "https://www.fpts.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo."),
     ("kbsv", "KB Securities (KBSV)", "KBSV", "https://www.kbsec.com.vn", "", "manual", "company", False,
      "Cần cấu hình URL danh sách báo cáo."),
     ("bsc", "BSC", "BSC", "https://www.bsc.com.vn", "", "manual", "company", False,
      "Cần cấu hình URL danh sách báo cáo."),
-    ("mirae", "Mirae Asset", "Mirae Asset", "https://www.miraeasset.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo."),
-    ("vdsc", "Viet Dragon Securities (VDSC)", "VDSC", "https://www.vdsc.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo."),
     ("shs", "SHS", "SHS", "https://www.shs.com.vn", "", "manual", "company", False,
      "Cần cấu hình URL danh sách báo cáo."),
-    ("dsc", "DSC", "DSC", "https://www.dsc.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo."),
-    ("vps", "VPS", "VPS", "https://vps.com.vn", "https://vps.com.vn/ca-nhan/thi-truong-khuyen-nghi?view=bao-cao-doanh-nghiep", "html", "company", True,
-     "Đã kiểm chứng: danh sách Next.js, phân trang ?page=N (6 báo cáo/trang) — crawler tự dò tham số page."),
-    ("phs", "PHS", "PHS", "https://www.phs.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo."),
-    ("yuanta", "Yuanta Việt Nam", "Yuanta", "https://www.yuanta.com.vn", "", "manual", "company", False,
-     "Cần cấu hình URL danh sách báo cáo."),
 )
+
+# Mã các nguồn cũ đã bị loại khỏi SEED_SOURCES. ``ensure_seed_sources`` xoá chúng
+# (kèm báo cáo đã thu thập) để hệ thống chỉ lấy báo cáo từ ACBS, KBSV, BSC, SHS.
+REMOVED_SOURCE_CODES: frozenset[str] = frozenset({
+    "ssi", "vndirect", "vietcap", "mbs", "vcbs", "hsc", "fpts",
+    "mirae", "vdsc", "dsc", "vps", "phs", "yuanta",
+})
 
 
 def _utcnow() -> datetime:
@@ -100,6 +82,35 @@ def ensure_seed_sources(db: Session) -> None:
     if added:
         db.commit()
         logger.info("Đã thêm %d nguồn Research Center", added)
+    _remove_retired_sources(db)
+
+
+def _remove_retired_sources(db: Session) -> None:
+    """Xoá các nguồn đã bị loại (kèm báo cáo) — chỉ lấy báo cáo từ 4 nguồn được phép."""
+    retired = (
+        db.query(ResearchSource)
+        .filter(ResearchSource.code.in_(REMOVED_SOURCE_CODES))
+        .all()
+    )
+    if not retired:
+        return
+    for source in retired:
+        report_ids = [
+            row[0]
+            for row in db.query(ResearchReport.id)
+            .filter(ResearchReport.source_id == source.id)
+            .all()
+        ]
+        if report_ids:
+            db.query(ResearchReportSymbol).filter(
+                ResearchReportSymbol.report_id.in_(report_ids)
+            ).delete(synchronize_session=False)
+            db.query(ResearchReport).filter(
+                ResearchReport.id.in_(report_ids)
+            ).delete(synchronize_session=False)
+        db.delete(source)
+        logger.info("Đã xoá nguồn %s (%s) và %d báo cáo", source.name, source.code, len(report_ids))
+    db.commit()
 
 
 # ---------------------------------------------------------------------------
@@ -271,6 +282,7 @@ def report_to_dict(db: Session, report: ResearchReport, *, detail: bool = False,
             "ai_risks": report.ai_risks,
             "ai_conclusion": report.ai_conclusion,
             "meta_edited_by": report.meta_edited_by,
+            "deleted_at": _iso(report.deleted_at),
         })
     return data
 
@@ -339,6 +351,7 @@ def list_reports(
     approved_only: bool = False,
     ai_status: str | None = None,
     admin: bool = False,
+    deleted: bool | None = None,
 ) -> dict[str, Any]:
     query = db.query(ResearchReport)
     if visible_only:
@@ -348,6 +361,11 @@ def list_reports(
     # Website công khai chỉ trả báo cáo đã được quản trị duyệt nội dung AI.
     if approved_only:
         query = query.filter(ResearchReport.ai_approved.is_(True))
+    # Mặc định loại báo cáo đã xoá (tab "Đã xoá" truyền deleted=True để chỉ lấy chúng).
+    if deleted:
+        query = query.filter(ResearchReport.deleted_at.isnot(None))
+    else:
+        query = query.filter(ResearchReport.deleted_at.is_(None))
     if source_id:
         query = query.filter(ResearchReport.source_id == source_id)
     if source_code:
@@ -436,12 +454,16 @@ def list_reports(
 
 
 def get_report(db: Session, report_id: int, *, visible_only: bool = True, approved_only: bool = False,
-               admin: bool = False) -> ResearchReport | None:
+               admin: bool = False, deleted: bool | None = None) -> ResearchReport | None:
     query = db.query(ResearchReport).filter(ResearchReport.id == report_id)
     if visible_only:
         query = query.filter(ResearchReport.is_visible.is_(True))
     if approved_only:
         query = query.filter(ResearchReport.ai_approved.is_(True))
+    if deleted:
+        query = query.filter(ResearchReport.deleted_at.isnot(None))
+    else:
+        query = query.filter(ResearchReport.deleted_at.is_(None))
     return query.first()
 
 
@@ -455,6 +477,7 @@ def get_report_by_slug(db: Session, slug: str, *, visible_only: bool = True,
         query = query.filter(ResearchReport.is_visible.is_(True))
     if approved_only:
         query = query.filter(ResearchReport.ai_approved.is_(True))
+    query = query.filter(ResearchReport.deleted_at.is_(None))
     return query.first()
 
 
@@ -472,6 +495,7 @@ def related_reports(db: Session, report: ResearchReport, limit: int = 6) -> dict
                 ResearchReport.id != report.id,
                 ResearchReport.is_visible.is_(True),
                 ResearchReport.ai_approved.is_(True),
+                ResearchReport.deleted_at.is_(None),
                 ResearchReport.id.in_(
                     db.query(ResearchReportSymbol.report_id).filter(ResearchReportSymbol.symbol.in_(symbols))
                 ),
@@ -484,6 +508,7 @@ def related_reports(db: Session, report: ResearchReport, limit: int = 6) -> dict
             ResearchReport.id != report.id,
             ResearchReport.is_visible.is_(True),
             ResearchReport.ai_approved.is_(True),
+            ResearchReport.deleted_at.is_(None),
             ResearchReport.source_id == report.source_id,
         )
         .order_by(func.coalesce(ResearchReport.published_at, ResearchReport.created_at).desc(), ResearchReport.id.desc())
@@ -496,6 +521,7 @@ def related_reports(db: Session, report: ResearchReport, limit: int = 6) -> dict
                 ResearchReport.id != report.id,
                 ResearchReport.is_visible.is_(True),
                 ResearchReport.ai_approved.is_(True),
+                ResearchReport.deleted_at.is_(None),
                 ResearchReport.industry == report.industry,
             )
             .order_by(func.coalesce(ResearchReport.published_at, ResearchReport.created_at).desc(), ResearchReport.id.desc())
@@ -509,6 +535,7 @@ def public_stats(db: Session) -> dict[str, Any]:
     base = db.query(ResearchReport).filter(
         ResearchReport.is_visible.is_(True),
         ResearchReport.ai_approved.is_(True),
+        ResearchReport.deleted_at.is_(None),
     )
     total = base.count()
     today_count = base.filter(
@@ -516,14 +543,16 @@ def public_stats(db: Session) -> dict[str, Any]:
     ).count()
     sources_count = (
         db.query(func.count(func.distinct(ResearchReport.source_id)))
-        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True))
+        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True),
+                ResearchReport.deleted_at.is_(None))
         .scalar()
         or 0
     )
     symbols_count = (
         db.query(func.count(func.distinct(ResearchReportSymbol.symbol)))
         .join(ResearchReport, ResearchReport.id == ResearchReportSymbol.report_id)
-        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True))
+        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True),
+                ResearchReport.deleted_at.is_(None))
         .scalar()
         or 0
     )
@@ -540,25 +569,27 @@ def public_stats(db: Session) -> dict[str, Any]:
 def admin_stats(db: Session) -> dict[str, Any]:
     today = datetime.utcnow().date()
     day_start = datetime(today.year, today.month, today.day)
-    ai_cost = db.query(func.coalesce(func.sum(ResearchReport.ai_cost_usd), 0.0)).scalar() or 0.0
-    ai_tokens_in = db.query(func.coalesce(func.sum(ResearchReport.ai_tokens_in), 0)).scalar() or 0
-    ai_tokens_out = db.query(func.coalesce(func.sum(ResearchReport.ai_tokens_out), 0)).scalar() or 0
+    active = db.query(ResearchReport).filter(ResearchReport.deleted_at.is_(None))
+    ai_cost = active.with_entities(func.coalesce(func.sum(ResearchReport.ai_cost_usd), 0.0)).scalar() or 0.0
+    ai_tokens_in = active.with_entities(func.coalesce(func.sum(ResearchReport.ai_tokens_in), 0)).scalar() or 0
+    ai_tokens_out = active.with_entities(func.coalesce(func.sum(ResearchReport.ai_tokens_out), 0)).scalar() or 0
     running_jobs = db.query(ResearchJob).filter(ResearchJob.status.in_(("queued", "running"))).count()
     error_sources = db.query(ResearchSource).filter(ResearchSource.last_status == "error").count()
     return {
         **public_stats(db),
-        "total_all_reports": db.query(ResearchReport).count(),
+        "total_all_reports": active.count(),
+        "deleted_reports": db.query(ResearchReport).filter(ResearchReport.deleted_at.isnot(None)).count(),
         "sources_total": db.query(ResearchSource).count(),
         "sources_enabled": db.query(ResearchSource).filter(ResearchSource.enabled.is_(True)).count(),
         "sources_error": error_sources,
-        "reports_new_today": db.query(ResearchReport).filter(ResearchReport.created_at >= day_start).count(),
-        "reports_pending": db.query(ResearchReport).filter(ResearchReport.download_status.in_(("pending", "error"))).count(),
-        "ai_pending": db.query(ResearchReport).filter(ResearchReport.ai_status.in_(("pending", "processing"))).count(),
-        "ai_done": db.query(ResearchReport).filter(ResearchReport.ai_status == "done").count(),
-        "ai_approved": db.query(ResearchReport).filter(ResearchReport.ai_approved.is_(True)).count(),
-        "ai_error": db.query(ResearchReport).filter(ResearchReport.ai_status == "error").count(),
-        "reports_error": db.query(ResearchReport).filter(ResearchReport.download_status == "error").count(),
-        "hidden_reports": db.query(ResearchReport).filter(ResearchReport.is_visible.is_(False)).count(),
+        "reports_new_today": active.filter(ResearchReport.created_at >= day_start).count(),
+        "reports_pending": active.filter(ResearchReport.download_status.in_(("pending", "error"))).count(),
+        "ai_pending": active.filter(ResearchReport.ai_status.in_(("pending", "processing"))).count(),
+        "ai_done": active.filter(ResearchReport.ai_status == "done").count(),
+        "ai_approved": active.filter(ResearchReport.ai_approved.is_(True)).count(),
+        "ai_error": active.filter(ResearchReport.ai_status == "error").count(),
+        "reports_error": active.filter(ResearchReport.download_status == "error").count(),
+        "hidden_reports": active.filter(ResearchReport.is_visible.is_(False)).count(),
         "running_jobs": running_jobs,
         "ai_cost_usd": round(float(ai_cost), 6),
         "ai_tokens_in": int(ai_tokens_in),
@@ -600,7 +631,8 @@ def source_options(db: Session) -> list[dict[str, Any]]:
     rows = db.query(ResearchSource).order_by(ResearchSource.sort_order, ResearchSource.name).all()
     counts = dict(
         db.query(ResearchReport.source_id, func.count(ResearchReport.id))
-        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True))
+        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True),
+                ResearchReport.deleted_at.is_(None))
         .group_by(ResearchReport.source_id)
         .all()
     )
@@ -622,7 +654,8 @@ def symbol_options(db: Session, q: str | None = None, limit: int = 30) -> list[d
     query = (
         db.query(ResearchReportSymbol.symbol, func.count(ResearchReportSymbol.id).label("total"))
         .join(ResearchReport, ResearchReport.id == ResearchReportSymbol.report_id)
-        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True))
+        .filter(ResearchReport.is_visible.is_(True), ResearchReport.ai_approved.is_(True),
+                ResearchReport.deleted_at.is_(None))
         .group_by(ResearchReportSymbol.symbol)
         .order_by(func.count(ResearchReportSymbol.id).desc(), ResearchReportSymbol.symbol.asc())
     )

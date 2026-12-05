@@ -5,7 +5,7 @@ tránh dồn tải khi Render free 512MB). Scheduler thread kiểm tra mỗi ph�
 
 - Nguồn đến hạn → tạo job ``crawl`` (mặc định 2 giờ/lần; nguồn lỗi 6 giờ/lần).
 - Có báo cáo chưa xử lý PDF → job ``process``.
-- Có báo cáo chưa phân tích AI → job ``ai`` (chỉ khi bật AI + có API key).
+- AI KHÔNG tự chạy: chỉ chạy thủ công qua nút "Chạy AI" (job ``ai``) để tối ưu chi phí.
 
 KHÔNG chạy crawler/AI trong request HTTP: router chỉ tạo job rồi trả về ngay.
 """
@@ -163,13 +163,8 @@ def tick() -> None:
         if pending_reports and not _has_active_job(db, "process") and not _has_active_job(db, "crawl"):
             enqueue_job(db, job_type="process", triggered_by="scheduler")
 
-        ai_pending = db.query(ResearchReport).filter(
-            ResearchReport.ai_status == "pending",
-            ResearchReport.download_status == "done",
-        ).count()
-        ai_ready = bool(config.get("ai_enabled")) and bool((settings.deepseek_api_key or "").strip())
-        if ai_pending and ai_ready and not _has_active_job(db, "ai"):
-            enqueue_job(db, job_type="ai", triggered_by="scheduler")
+        # KHÔNG tự xếp lịch chạy AI — báo cáo giữ trạng thái "Chờ AI" cho tới khi
+        # quản trị viên chạy thủ công (tab AI Analysis / nút "Chạy AI") để tối ưu chi phí.
 
 
 # ---------------------------------------------------------------------------
@@ -267,15 +262,7 @@ def _run_crawl(db: Session, job: ResearchJob, *, check_only: bool = False) -> No
                 job.reports_failed += 1
                 db.commit()
 
-        if processed and config.get("ai_enabled") and (settings.deepseek_api_key or "").strip():
-            max_ai = int(config.get("max_ai_per_run") or 5)
-            done = 0
-            for report in processed:
-                if done >= max_ai:
-                    break
-                if _analyze_report(db, report, job):
-                    done += 1
-            job.ai_processed = done
+        # KHÔNG tự chạy AI sau khi crawl — AI chỉ chạy thủ công để tối ưu chi phí.
 
         source.last_status = "success"
         source.last_sync_at = _utcnow()
@@ -284,7 +271,7 @@ def _run_crawl(db: Session, job: ResearchJob, *, check_only: bool = False) -> No
         source.total_reports = db.query(ResearchReport).filter(ResearchReport.source_id == source.id).count()
         job.message = (
             f"{source.name}: {len(candidates)} liên kết, {len(created)} báo cáo mới, "
-            f"{job.reports_failed} lỗi, AI xử lý {job.ai_processed}."
+            f"{job.reports_failed} lỗi."
         )
         db.commit()
         research_crawler.add_log(
@@ -367,15 +354,7 @@ def _run_process(db: Session, job: ResearchJob) -> None:
     job.reports_new = len(processed)
     db.commit()
 
-    if processed and config.get("ai_enabled") and (settings.deepseek_api_key or "").strip():
-        max_ai = int(config.get("max_ai_per_run") or 5)
-        done = 0
-        for report in processed:
-            if done >= max_ai:
-                break
-            if _analyze_report(db, report, job):
-                done += 1
-        job.ai_processed = done
+    # KHÔNG tự chạy AI sau khi xử lý PDF — AI chỉ chạy thủ công để tối ưu chi phí.
     job.message = f"Xử lý {len(processed)}/{len(rows)} báo cáo, lỗi {job.reports_failed}."
     db.commit()
 

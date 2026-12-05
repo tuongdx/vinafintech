@@ -4178,12 +4178,6 @@
                         <i class="fas fa-sync"></i> Quét &amp; thêm cổ phiếu mới
                     </button>
                 </div>
-                <div class="helper-text" style="margin:-4px 0 12px;">
-                    <i class="fas fa-info-circle"></i> Nhấn nút <strong>Quét &amp; thêm cổ phiếu mới</strong> để quét toàn bộ cổ phiếu
-                    đang niêm yết trên thị trường (HOSE, HNX, UPCoM) và <strong>tự động thêm</strong> các mã mới chưa có trong danh sách
-                    (ví dụ cổ phiếu vừa IPO). Mã đã có sẽ được giữ nguyên.
-                </div>
-
                 <div class="stock-summary" id="stockSummary"></div>
 
                 <div class="stock-filters">
@@ -4241,13 +4235,6 @@
                         <tbody id="stockTableBody"></tbody>
                     </table>
                 </div>
-                <div class="helper-text" style="margin-top:8px;">
-                    <i class="fas fa-info-circle"></i> Bảng liệt kê <strong>toàn bộ cổ phiếu</strong> hiện có trên các sàn
-                    (HOSE, HNX, UPCoM) cùng với các mã mới do hệ thống tự thêm khi quét (cột "Loại" = <em>Tự cập nhật</em>).
-                    Khi có cổ phiếu mới IPO, nhấn nút <strong>Quét &amp; thêm cổ phiếu mới</strong> ở trên để các API dữ liệu
-                    (giá, lịch sử, báo cáo…) nhận dạng được mã này — hệ thống đồng thời <strong>tự động phân nhóm ngành (ICB)</strong>
-                    cho mã mới nên mã xuất hiện ngay trong cây nhóm ngành và bộ lọc cổ phiếu.
-                </div>
             </div>
 
             <!-- ============================================================ -->
@@ -4262,16 +4249,11 @@
                     </div>
                 </div>
 
-                <div class="helper-text" style="margin:-4px 0 12px;">
-                    <i class="fas fa-info-circle"></i> Crawler, xử lý PDF/OCR và phân tích AI chạy ở <b>tác vụ nền</b> —
-                    bấm nút chỉ tạo tác vụ và trả về ngay, không treo trang quản trị. Nguồn chưa cấu hình URL sẽ
-                    không tự chạy; bật/tắt và sửa URL tại tab <b>Quản lý nguồn báo cáo</b>.
-                </div>
-
                 <div class="research-tabs" id="rcAdminTabs">
                     <button type="button" class="active" data-rtab="overview" onclick="switchResearchTab('overview')"><i class="fas fa-th-large"></i> Tổng quan</button>
                     <button type="button" data-rtab="sources" onclick="switchResearchTab('sources')"><i class="fas fa-tower-broadcast"></i> Quản lý nguồn báo cáo</button>
                     <button type="button" data-rtab="reports" onclick="switchResearchTab('reports')"><i class="fas fa-file-lines"></i> Quản lý báo cáo</button>
+                    <button type="button" data-rtab="deleted" onclick="switchResearchTab('deleted')"><i class="fas fa-trash-can"></i> Báo cáo đã xoá</button>
                     <button type="button" data-rtab="ai" onclick="switchResearchTab('ai')"><i class="fas fa-robot"></i> AI Analysis</button>
                     <button type="button" data-rtab="schedule" onclick="switchResearchTab('schedule')"><i class="fas fa-calendar-days"></i> Lịch đồng bộ</button>
                     <button type="button" data-rtab="logs" onclick="switchResearchTab('logs')"><i class="fas fa-list-check"></i> Nhật ký hệ thống</button>
@@ -4322,10 +4304,6 @@
                             </thead>
                             <tbody id="rcAdminSourcesBody"><tr><td colspan="7" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
                         </table>
-                    </div>
-                    <div class="helper-text" style="margin-top:8px;">
-                        <i class="fas fa-lightbulb"></i> <b>Kiểm tra</b> chỉ tải trang danh sách và báo số liên kết tìm thấy (không ghi dữ liệu).
-                        <b>Chạy crawler</b> sẽ thu thập báo cáo mới, tải PDF, trích xuất nội dung và (nếu bật AI) phân tích AI.
                     </div>
                 </div>
 
@@ -4406,13 +4384,44 @@
                     </div>
                 </div>
 
+                <!-- TAB: BÁO CÁO ĐÃ XOÁ -->
+                <div class="research-tab" id="rtabDeleted">
+                    <div class="stock-filters">
+                        <div class="filter-cell">
+                            <label>Tìm kiếm</label>
+                            <input type="text" id="rcAdminDeletedSearch" placeholder="Tiêu đề / mã / nguồn…" oninput="deletedReportsSearchDebounced()" />
+                        </div>
+                        <div class="filter-cell filter-actions">
+                            <label>&nbsp;</label>
+                            <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:12px;" onclick="loadDeletedReports(1)"><i class="fas fa-sync"></i> Làm mới</button>
+                        </div>
+                    </div>
+                    <div class="stock-summary" id="rcAdminDeletedInfo"></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu đề</th>
+                                    <th style="width:120px;">Nguồn</th>
+                                    <th style="width:90px;">Mã</th>
+                                    <th style="width:100px;">Ngày</th>
+                                    <th style="width:120px;">Ngày xoá</th>
+                                    <th style="width:200px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rcAdminDeletedBody"><tr><td colspan="6" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;">
+                        <button type="button" class="btn-secondary" onclick="deletedReportsPage(-1)"><i class="fas fa-chevron-left"></i> Trang trước</button>
+                        <span id="rcAdminDeletedPageInfo" style="font-size:13px;color:#8a99b1;"></span>
+                        <button type="button" class="btn-secondary" onclick="deletedReportsPage(1)">Trang sau <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
                 <!-- TAB: AI ANALYSIS -->
                 <div class="research-tab" id="rtabAi">
                     <div class="rcm-grid" id="rcAdminAiSummary"></div>
-                    <div class="helper-text" style="margin:-4px 0 12px;">
-                        <i class="fas fa-shield-halved"></i> Nội dung AI chỉ hiển thị cho người dùng sau khi được <b>duyệt</b>.
-                        AI chạy ở tác vụ nền khi bật cấu hình và có <code>DEEPSEEK_API_KEY</code>.
-                    </div>
                     <div class="table-wrapper">
                         <table>
                             <thead>
@@ -4529,7 +4538,7 @@
                             <tbody id="rcAdminLogsBody"><tr><td colspan="5" style="text-align:center;color:#8a99b1;">Đang tải…</td></tr></tbody>
                         </table>
                     </div>
-                    <div class="helper-text" style="margin-top:8px;"><i class="fas fa-info-circle"></i> Lưu 100 nhật ký gần nhất theo bộ lọc — gồm lịch sử crawler, tải PDF, OCR, AI và lỗi.</div>
+                    <div class="helper-text" style="margin-top:8px;"><i class="fas fa-info-circle"></i> Lưu 100 nhật ký gần nhất theo bộ lọc</div>
                 </div>
 
                 <!-- MODAL: nguồn / báo cáo -->
@@ -8370,6 +8379,8 @@
             reportsPage: 1,
             reportsPages: 1,
             reportsTotal: 0,
+            deletedPage: 1,
+            deletedPages: 1,
             searchTimer: null,
             jobTimer: null
         };
@@ -8471,6 +8482,7 @@
             if (tab === 'overview') loadResearchOverview();
             if (tab === 'sources') loadResearchSources();
             if (tab === 'reports') loadResearchReports(researchState.reportsPage || 1);
+            if (tab === 'deleted') loadDeletedReports(researchState.deletedPage || 1);
             if (tab === 'ai') loadResearchAi();
             if (tab === 'schedule') loadResearchSchedule();
             if (tab === 'logs') loadResearchLogs();
@@ -8850,12 +8862,91 @@
         }
 
         async function researchDeleteReport(id) {
-            if (!await confirmDialog('Xoá báo cáo #' + id + '? Hành động không thể hoàn tác.')) return;
+            if (!await confirmDialog('Chuyển báo cáo #' + id + ' vào mục "Báo cáo đã xoá"?')) return;
             try {
                 await authApi('/admin/research/reports/' + id, 'DELETE');
-                showToast('✅ Đã xoá báo cáo.', 'success');
+                showToast('✅ Đã chuyển báo cáo vào mục Đã xoá.', 'success');
                 closeResearchModal();
                 loadResearchReports(researchState.reportsPage);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        // ---------- BÁO CÁO ĐÃ XOÁ ----------
+        function deletedReportsSearchDebounced() {
+            clearTimeout(researchState.searchTimer);
+            researchState.searchTimer = setTimeout(function () { loadDeletedReports(1); }, 350);
+        }
+
+        function deletedReportsPage(delta) {
+            const next = (researchState.deletedPage || 1) + delta;
+            if (next < 1 || next > (researchState.deletedPages || 1)) return;
+            loadDeletedReports(next);
+        }
+
+        async function loadDeletedReports(page) {
+            const params = new URLSearchParams();
+            const q = document.getElementById('rcAdminDeletedSearch');
+            if (q && q.value.trim()) params.set('q', q.value.trim());
+            params.set('deleted', 'true');
+            params.set('sort', 'newest');
+            params.set('page', String(page || 1));
+            params.set('page_size', '20');
+            try {
+                const data = await authApi('/admin/research/reports?' + params.toString());
+                researchState.deletedPage = data.page;
+                researchState.deletedPages = data.pages;
+                document.getElementById('rcAdminDeletedInfo').innerHTML =
+                    '<span class="stat-label">Tổng <b>' + rcNum(data.total) + '</b> báo cáo đã xoá · trang ' + data.page + '/' + data.pages + '</span>';
+                document.getElementById('rcAdminDeletedPageInfo').textContent = 'Trang ' + data.page + ' / ' + data.pages;
+                renderDeletedReports(data.items);
+            } catch (e) {
+                showToast('❌ Không tải được báo cáo đã xoá: ' + e.message, 'error');
+            }
+        }
+
+        function renderDeletedReports(items) {
+            const body = document.getElementById('rcAdminDeletedBody');
+            if (!body) return;
+            if (!items.length) {
+                body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#8a99b1;padding:20px;">Chưa có báo cáo nào bị xoá</td></tr>';
+                return;
+            }
+            body.innerHTML = items.map(function (item) {
+                const symbols = (item.symbols || []).join(', ') || '—';
+                return '<tr>'
+                    + '<td><div class="rcm-title-cell"><b>' + escapeHtml(item.title) + '</b>'
+                    + '<div class="rcm-muted">#' + item.id + ' · ' + escapeHtml(item.report_type_label || '') + '</div></div></td>'
+                    + '<td style="font-size:12px;">' + escapeHtml(item.source_name || '') + '</td>'
+                    + '<td style="font-size:12px;">' + escapeHtml(symbols) + '</td>'
+                    + '<td style="font-size:12px;">' + rcFmtDate(item.published_at) + '</td>'
+                    + '<td style="font-size:12px;">' + rcFmtDate(item.deleted_at, true) + '</td>'
+                    + '<td><div class="rcm-actions">'
+                    + '<button type="button" class="rcm-btn primary" onclick="researchRestoreReport(' + item.id + ')"><i class="fas fa-rotate-left"></i> Khôi phục</button>'
+                    + '<button type="button" class="rcm-btn danger" onclick="researchPurgeReport(' + item.id + ')"><i class="fas fa-trash"></i> Xoá vĩnh viễn</button>'
+                    + '</div></td>'
+                    + '</tr>';
+            }).join('');
+        }
+
+        async function researchRestoreReport(id) {
+            if (!await confirmDialog('Khôi phục báo cáo #' + id + ' về tab "Quản lý báo cáo"?')) return;
+            try {
+                await authApi('/admin/research/reports/' + id + '/restore', 'POST');
+                showToast('✅ Đã khôi phục báo cáo.', 'success');
+                loadDeletedReports(researchState.deletedPage);
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
+        }
+
+        async function researchPurgeReport(id) {
+            if (!await confirmDialog('Xoá vĩnh viễn báo cáo #' + id + '? Hành động không thể hoàn tác.')) return;
+            try {
+                await authApi('/admin/research/reports/' + id + '/purge', 'DELETE');
+                showToast('✅ Đã xoá vĩnh viễn báo cáo.', 'success');
+                loadDeletedReports(researchState.deletedPage);
             } catch (e) {
                 showToast('❌ ' + e.message, 'error');
             }
@@ -8865,7 +8956,15 @@
             try {
                 const item = await authApi('/admin/research/reports/' + id);
                 const symbols = (item.symbols || []).join(', ');
-                const typeOptions = researchState.types.map(function (t) {
+                let types = researchState.types;
+                if (!types.length) {
+                    try {
+                        const resp = await fetch('/api/research/types');
+                        types = resp.ok ? await resp.json() : [];
+                        researchState.types = types;
+                    } catch (e) { types = []; }
+                }
+                const typeOptions = types.map(function (t) {
                     return '<option value="' + escapeHtml(t.key) + '"' + (item.report_type === t.key ? ' selected' : '') + '>' + escapeHtml(t.label) + '</option>';
                 }).join('');
                 const aiText = item.ai_summary
@@ -8931,7 +9030,7 @@
             };
             const payload = {
                 title: field('title'),
-                report_type: field('report_type'),
+                report_type: field('report_type') || 'company',
                 published_at: field('published_at') || null,
                 analyst: field('analyst'),
                 industry: field('industry'),
@@ -9130,6 +9229,11 @@
         window.researchToggleVisible = researchToggleVisible;
         window.researchTogglePdf = researchTogglePdf;
         window.researchDeleteReport = researchDeleteReport;
+        window.deletedReportsSearchDebounced = deletedReportsSearchDebounced;
+        window.deletedReportsPage = deletedReportsPage;
+        window.loadDeletedReports = loadDeletedReports;
+        window.researchRestoreReport = researchRestoreReport;
+        window.researchPurgeReport = researchPurgeReport;
         window.researchApproveAi = researchApproveAi;
         window.researchRerunAi = researchRerunAi;
         window.researchReprocess = researchReprocess;

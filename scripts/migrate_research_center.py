@@ -1,16 +1,17 @@
 """Migration cho VinaFintech Research Center (menu "Báo cáo phân tích").
 
-Tạo 5 bảng mới (KHÔNG sửa bảng cũ, KHÔNG đụng dữ liệu hiện có):
+Tạo 6 bảng mới (KHÔNG sửa bảng cũ, KHÔNG đụng dữ liệu hiện có):
 
 - research_sources           — Source Registry (công ty chứng khoán)
 - research_reports           — báo cáo + nội dung trích xuất + kết quả AI
 - research_report_symbols    — mã cổ phiếu của từng báo cáo
 - research_jobs              — tác vụ nền (crawl / xử lý PDF / AI)
 - research_logs              — nhật ký crawler / PDF / OCR / AI / lỗi
+- research_report_blocklist  — chặn crawler thu thập lại báo cáo đã xoá vĩnh viễn
 
 Cách dùng:
     python scripts/migrate_research_center.py            # tạo bảng + seed nguồn
-    python scripts/migrate_research_center.py --down     # rollback: xoá 5 bảng mới
+    python scripts/migrate_research_center.py --down     # rollback: xoá 6 bảng mới
 
 Lưu ý: app tự gọi ``ensure_schema()`` lúc startup nên bảng cũng được tạo tự động.
 Script này dùng khi cần chạy migration tường minh (CI/CD, PostgreSQL).
@@ -28,6 +29,7 @@ from app.models import (  # noqa: E402,F401 — import để đăng ký metadata
     ResearchJob,
     ResearchLog,
     ResearchReport,
+    ResearchReportBlocklist,
     ResearchReportSymbol,
     ResearchSource,
 )
@@ -38,6 +40,7 @@ TABLES = (
     ResearchJob.__table__,
     ResearchReportSymbol.__table__,
     ResearchReport.__table__,
+    ResearchReportBlocklist.__table__,
     ResearchSource.__table__,
 )
 

@@ -16,6 +16,7 @@ import io
 import logging
 import re
 import shutil
+import time
 from functools import lru_cache
 
 import httpx
@@ -28,6 +29,9 @@ USER_AGENT = (
 )
 MAX_DOWNLOAD_BYTES = 30 * 1024 * 1024  # 30MB / file
 MAX_TEXT_CHARS = 400_000
+# Số lần thử lại khi gặp lỗi mạng tạm thời (timeout / mất kết nối) + độ trễ tăng dần.
+FETCH_RETRIES = 2
+FETCH_RETRY_BACKOFF_SECONDS = 2.0
 
 # ---------------------------------------------------------------------------
 # Tải dữ liệu
@@ -38,8 +42,13 @@ class FetchError(RuntimeError):
     """Lỗi tải nguồn (mạng, HTTP status, file quá lớn...)."""
 
 
-def fetch_bytes(url: str, *, timeout: float = 40.0, max_bytes: int = MAX_DOWNLOAD_BYTES) -> bytes:
-    """Tải URL → bytes. Raise FetchError kèm thông điệp tiếng Việt dễ hiểu."""
+def fetch_bytes(url: str, *, timeout: float = 40.0, max_bytes: int = MAX_DOWNLOAD_BYTES,
+                retries: int = FETCH_RETRIES) -> bytes:
+    """Tải URL → bytes. Raise FetchError kèm thông điệp tiếng Việt dễ hiểu.
+
+    Lỗi mạng tạm thời (hết thời gian tải, mất kết nối) được thử lại với độ trễ tăng dần
+    để không hỏng cả tác vụ crawl khi website nguồn phản hồi chậm trong chốc lát.
+    """
     if not str(url or "").strip():
         raise FetchError("URL rỗng")
     headers = {
@@ -47,26 +56,36 @@ def fetch_bytes(url: str, *, timeout: float = 40.0, max_bytes: int = MAX_DOWNLOA
         "Accept": "text/html,application/xhtml+xml,application/pdf,*/*;q=0.8",
         "Accept-Language": "vi,en;q=0.8",
     }
-    try:
-        with httpx.Client(timeout=httpx.Timeout(timeout, connect=15.0), follow_redirects=True, headers=headers) as client:
-            with client.stream("GET", url) as resp:
-                if resp.status_code >= 400:
-                    raise FetchError(f"HTTP {resp.status_code} khi tải {url}")
-                length = resp.headers.get("content-length")
-                if length and length.isdigit() and int(length) > max_bytes:
-                    raise FetchError(f"File quá lớn ({(int(length) / 1048576):.1f}MB > {max_bytes // 1048576}MB)")
-                buf = bytearray()
-                for chunk in resp.iter_bytes(65536):
-                    buf.extend(chunk)
-                    if len(buf) > max_bytes:
-                        raise FetchError(f"File vượt quá giới hạn {max_bytes // 1048576}MB")
-                return bytes(buf)
-    except FetchError:
-        raise
-    except httpx.TimeoutException as exc:
-        raise FetchError(f"Hết thời gian tải {url}") from exc
-    except httpx.HTTPError as exc:
-        raise FetchError(f"Không tải được {url}: {exc}") from exc
+    last_error: Exception | None = None
+    for attempt in range(retries + 1):
+        if attempt:
+            time.sleep(FETCH_RETRY_BACKOFF_SECONDS * attempt)
+        try:
+            with httpx.Client(timeout=httpx.Timeout(timeout, connect=15.0), follow_redirects=True, headers=headers) as client:
+                with client.stream("GET", url) as resp:
+                    if resp.status_code >= 400:
+                        raise FetchError(f"HTTP {resp.status_code} khi tải {url}")
+                    length = resp.headers.get("content-length")
+                    if length and length.isdigit() and int(length) > max_bytes:
+                        raise FetchError(f"File quá lớn ({(int(length) / 1048576):.1f}MB > {max_bytes // 1048576}MB)")
+                    buf = bytearray()
+                    for chunk in resp.iter_bytes(65536):
+                        buf.extend(chunk)
+                        if len(buf) > max_bytes:
+                            raise FetchError(f"File vượt quá giới hạn {max_bytes // 1048576}MB")
+                    return bytes(buf)
+        except FetchError:
+            raise
+        except httpx.TransportError as exc:
+            # Timeout / mất kết nối → thử lại; HTTP 4xx/5xx đã raise FetchError ở trên.
+            last_error = exc
+            logger.warning("Tải %s lỗi tạm thời (lần %d/%d): %s — thử lại",
+                           url, attempt + 1, retries + 1, exc)
+        except httpx.HTTPError as exc:
+            raise FetchError(f"Không tải được {url}: {exc}") from exc
+    if isinstance(last_error, httpx.TimeoutException):
+        raise FetchError(f"Hết thời gian tải {url}") from last_error
+    raise FetchError(f"Không tải được {url}: {last_error}") from last_error
 
 
 def sha256_hex(data: bytes) -> str:

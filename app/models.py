@@ -963,6 +963,21 @@ class ResearchReport(Base):
     meta_edited_by: Mapped[str] = mapped_column(String(255), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    # Xoá mềm: báo cáo chuyển sang tab "Đã xoá" thay vì bị xoá vĩnh viễn khỏi DB.
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
+
+
+class ResearchReportBlocklist(Base):
+    """URL/file_hash bị chặn tái thu thập sau khi xoá vĩnh viễn báo cáo phân tích."""
+
+    __tablename__ = "research_report_blocklist"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    source_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    url: Mapped[str] = mapped_column(String(1000), default="", index=True)
+    file_hash: Mapped[str] = mapped_column(String(64), default="", index=True)
+    title: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
 
 
 class ResearchReportSymbol(Base):

@@ -55,6 +55,8 @@ _CASH_COLUMNS: list[tuple[str, str, str]] = [
 _RESEARCH_COLUMNS: list[tuple[str, str, str]] = [
     # Slug URL SEO của báo cáo phân tích (/BaoCaoPhanTich/{slug}) — backfill lúc startup.
     ("research_reports", "slug", "VARCHAR(120) DEFAULT ''"),
+    # Xoá mềm báo cáo (tab "Đã xoá") — NULL = báo cáo đang hoạt động.
+    ("research_reports", "deleted_at", "TIMESTAMP"),
 ]
 
 _ADMIN_LOG_COLUMNS: list[tuple[str, str, str]] = [

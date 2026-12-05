@@ -28,7 +28,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 from sqlalchemy.orm import Session
 
-from app.models import ResearchLog, ResearchReport, ResearchReportSymbol, ResearchSource
+from app.models import ResearchLog, ResearchReport, ResearchReportBlocklist, ResearchReportSymbol, ResearchSource
 from app.services import research_pdf, research_slug
 
 logger = logging.getLogger("vinafintech.research.crawler")
@@ -570,16 +570,33 @@ def get_report_symbols(db: Session, report_id: int) -> list[str]:
     return [row.symbol for row in rows]
 
 
+def _blocked_urls(db: Session, source_id: int | None = None) -> set[str]:
+    query = db.query(ResearchReportBlocklist.url).filter(ResearchReportBlocklist.url != "")
+    if source_id:
+        query = query.filter(ResearchReportBlocklist.source_id == source_id)
+    return {row[0] for row in query.all()}
+
+
+def _blocked_hashes(db: Session) -> set[str]:
+    return {
+        row[0]
+        for row in db.query(ResearchReportBlocklist.file_hash)
+        .filter(ResearchReportBlocklist.file_hash != "")
+        .all()
+    }
+
+
 def ingest_candidates(db: Session, source: ResearchSource, candidates: list[dict], job_id: int | None = None) -> list[ResearchReport]:
-    """Thêm báo cáo mới (bỏ qua URL đã có). Trả về các báo cáo vừa tạo."""
+    """Thêm báo cáo mới (bỏ qua URL đã có hoặc đã bị xoá vĩnh viễn). Trả về các báo cáo vừa tạo."""
     created: list[ResearchReport] = []
     existing_urls = {
         row[0]
         for row in db.query(ResearchReport.url).filter(ResearchReport.source_id == source.id).all()
     }
+    blocked_urls = _blocked_urls(db, source.id)
     for item in candidates:
         url = item.get("url") or ""
-        if not url or url in existing_urls:
+        if not url or url in existing_urls or url in blocked_urls:
             continue
         report = ResearchReport(
             source_id=source.id,
@@ -603,7 +620,9 @@ def ingest_candidates(db: Session, source: ResearchSource, candidates: list[dict
             db.add(ResearchReportSymbol(report_id=report.id, symbol=sym))
         existing_urls.add(url)
         created.append(report)
-    source.total_reports = db.query(ResearchReport).filter(ResearchReport.source_id == source.id).count()
+    source.total_reports = db.query(ResearchReport).filter(
+        ResearchReport.source_id == source.id, ResearchReport.deleted_at.is_(None)
+    ).count()
     db.commit()
     if created:
         add_log(db, stage="crawl", level="info",
@@ -620,6 +639,16 @@ def _merge_duplicate(db: Session, report: ResearchReport, duplicate_of: Research
     add_log(db, stage="parse", level="info",
             message=f"Bỏ báo cáo trùng nội dung: {report.title} (trùng #{duplicate_of.id})",
             source_id=report.source_id, report_id=duplicate_of.id, job_id=job_id)
+    db.delete(report)
+    db.commit()
+
+
+def _discard_blocked_report(db: Session, report: ResearchReport, job_id: int | None) -> None:
+    """Báo cáo trùng nội dung đã bị xoá vĩnh viễn trước đó → bỏ (không lưu lại)."""
+    add_log(db, stage="crawl", level="info",
+            message=f"Bỏ báo cáo đã bị xoá vĩnh viễn trước đó: {report.title}",
+            source_id=report.source_id, report_id=report.id, job_id=job_id)
+    db.query(ResearchReportSymbol).filter(ResearchReportSymbol.report_id == report.id).delete(synchronize_session=False)
     db.delete(report)
     db.commit()
 
@@ -654,9 +683,13 @@ def process_report(db: Session, report: ResearchReport, job_id: int | None = Non
         if target:
             data = research_pdf.fetch_bytes(target)
             digest = research_pdf.sha256_hex(data)
+            if digest in _blocked_hashes(db):
+                _discard_blocked_report(db, report, job_id)
+                return False
             duplicate = (
                 db.query(ResearchReport)
-                .filter(ResearchReport.file_hash == digest, ResearchReport.id != report.id)
+                .filter(ResearchReport.file_hash == digest, ResearchReport.id != report.id,
+                        ResearchReport.deleted_at.is_(None))
                 .first()
             )
             if duplicate is not None:
@@ -671,6 +704,9 @@ def process_report(db: Session, report: ResearchReport, job_id: int | None = Non
             raw = research_pdf.fetch_bytes(report.url)
             if raw[:4] == b"%PDF":
                 digest = research_pdf.sha256_hex(raw)
+                if digest in _blocked_hashes(db):
+                    _discard_blocked_report(db, report, job_id)
+                    return False
                 report.file_hash = digest
                 db.commit()
                 text, pages, engine, ocr_used = research_pdf.extract_pdf_text(raw)
@@ -683,9 +719,13 @@ def process_report(db: Session, report: ResearchReport, job_id: int | None = Non
                     db.commit()
                     data = research_pdf.fetch_bytes(embedded_pdf)
                     digest = research_pdf.sha256_hex(data)
+                    if digest in _blocked_hashes(db):
+                        _discard_blocked_report(db, report, job_id)
+                        return False
                     duplicate = (
                         db.query(ResearchReport)
-                        .filter(ResearchReport.file_hash == digest, ResearchReport.id != report.id)
+                        .filter(ResearchReport.file_hash == digest, ResearchReport.id != report.id,
+                                ResearchReport.deleted_at.is_(None))
                         .first()
                     )
                     if duplicate is not None:

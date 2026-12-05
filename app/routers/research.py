@@ -9,6 +9,7 @@ Mọi thao tác nặng (crawl, tải PDF, AI) chỉ TẠO JOB rồi trả về n
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_roles
 from app.db import get_db
-from app.models import ResearchReport, ResearchReportSymbol, ResearchSource, RoleEnum, User
+from app.models import ResearchReport, ResearchReportBlocklist, ResearchReportSymbol, ResearchSource, RoleEnum, User
 from app.services import research_crawler, research_scheduler, research_service, research_slug
 
 router = APIRouter(tags=["research"])
@@ -356,6 +357,7 @@ def admin_reports(
     date_to: str = "",
     visible: str = "",
     sort: str = "newest",
+    deleted: str = "",
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=60),
     db: Session = Depends(get_db),
@@ -376,6 +378,7 @@ def admin_reports(
         visible_only=False,
         visible=None if visible not in ("true", "false") else visible == "true",
         admin=True,
+        deleted=deleted == "true",
     )
     return result
 
@@ -422,7 +425,9 @@ def create_manual_report(
     symbols = research_service.parse_symbols(payload.symbols) or research_pdf_symbols(report.title)
     for sym in symbols:
         db.add(ResearchReportSymbol(report_id=report.id, symbol=sym))
-    source.total_reports = db.query(ResearchReport).filter(ResearchReport.source_id == source.id).count()
+    source.total_reports = db.query(ResearchReport).filter(
+        ResearchReport.source_id == source.id, ResearchReport.deleted_at.is_(None)
+    ).count()
     db.commit()
     job = research_scheduler.enqueue_job(db, job_type="process", triggered_by=_actor(user))
     return {"report": research_service.report_to_dict(db, report, admin=True), "job": research_service.job_to_dict(job)}
@@ -446,8 +451,13 @@ def update_report(
         raise HTTPException(status_code=404, detail="Không tìm thấy báo cáo")
     data = payload.model_dump(exclude_unset=True)
 
-    if "report_type" in data and data["report_type"] not in research_crawler.REPORT_TYPES:
-        raise HTTPException(status_code=400, detail="Loại báo cáo không hợp lệ")
+    if "report_type" in data:
+        report_type_value = str(data.get("report_type") or "").strip()
+        if not report_type_value:
+            data.pop("report_type")  # để trống = không đổi loại báo cáo
+        elif report_type_value not in research_crawler.REPORT_TYPES:
+            raise HTTPException(status_code=400, detail="Loại báo cáo không hợp lệ")
+    title_changed = "title" in data and str(data.get("title") or "").strip() != (report.title or "").strip()
     if "published_at" in data:
         value = data.pop("published_at")
         report.published_at = research_crawler.parse_date(value or "") if value else None
@@ -459,7 +469,8 @@ def update_report(
             setattr(report, field, data[field])
     if report.target_price and report.price_at_report:
         report.upside_pct = round((report.target_price / report.price_at_report - 1) * 100, 2)
-    if not (report.slug or "").strip():
+    # Sửa tiêu đề → sinh lại slug để link /BaoCaoPhanTich/{slug} trên website đổi theo.
+    if title_changed or not (report.slug or "").strip():
         report.slug = research_slug.build_unique_slug(db, report.title or "", exclude_id=report.id)
     report.meta_edited_by = _actor(user)
     db.commit()
@@ -533,13 +544,64 @@ def delete_report(
     db: Session = Depends(get_db),
     user: User = Depends(require_roles(*_RESEARCH_ROLES)),
 ):
+    """Xoá mềm: chuyển báo cáo sang tab "Đã xoá" thay vì xoá vĩnh viễn khỏi DB."""
     report = db.query(ResearchReport).filter(ResearchReport.id == report_id).first()
     if report is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy báo cáo")
+    if report.deleted_at is not None:
+        raise HTTPException(status_code=400, detail="Báo cáo đã nằm trong mục Đã xoá")
+    report.deleted_at = datetime.utcnow()
+    db.commit()
+    research_crawler.add_log(
+        db, stage="system", message=f"Chuyển báo cáo #{report_id} vào mục Đã xoá ({_actor(user)})",
+        source_id=report.source_id, report_id=report.id,
+    )
+    return {"ok": True}
+
+
+@router.post("/admin/research/reports/{report_id}/restore")
+def restore_report(
+    report_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(*_RESEARCH_ROLES)),
+):
+    """Khôi phục báo cáo đã xoá về tab "Quản lý báo cáo"."""
+    report = db.query(ResearchReport).filter(ResearchReport.id == report_id).first()
+    if report is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy báo cáo")
+    if report.deleted_at is None:
+        raise HTTPException(status_code=400, detail="Báo cáo chưa bị xoá")
+    report.deleted_at = None
+    db.commit()
+    research_crawler.add_log(
+        db, stage="system", message=f"Khôi phục báo cáo #{report_id} ({_actor(user)})",
+        source_id=report.source_id, report_id=report.id,
+    )
+    return research_service.report_to_dict(db, report, detail=True, admin=True)
+
+
+@router.delete("/admin/research/reports/{report_id}/purge")
+def purge_report(
+    report_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(*_RESEARCH_ROLES)),
+):
+    """Xoá vĩnh viễn báo cáo (kể cả báo cáo trong mục Đã xoá) và chặn crawler thu thập lại."""
+    report = db.query(ResearchReport).filter(ResearchReport.id == report_id).first()
+    if report is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy báo cáo")
+    # Chặn tái thu thập: lưu URL + file_hash vào blocklist trước khi xoá hẳn.
+    if (report.url or report.file_hash):
+        db.add(ResearchReportBlocklist(
+            source_id=report.source_id,
+            url=(report.url or "").strip()[:1000],
+            file_hash=(report.file_hash or "").strip()[:64],
+            title=(report.title or "")[:500],
+        ))
     db.query(ResearchReportSymbol).filter(ResearchReportSymbol.report_id == report.id).delete(synchronize_session=False)
     db.delete(report)
     db.commit()
-    research_crawler.add_log(db, stage="system", message=f"Xoá báo cáo #{report_id} ({_actor(user)})")
+    research_crawler.add_log(db, stage="system", message=f"Xoá vĩnh viễn báo cáo #{report_id} ({_actor(user)})")
     return {"ok": True}
 
 
