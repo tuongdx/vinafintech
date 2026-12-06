@@ -1230,7 +1230,7 @@
         #seoPrerender .seo-article-body h2 { font-size: 22px; line-height: 1.35; margin: 24px 0 12px; }
         #seoPrerender .seo-article-body h3 { font-size: 19px; line-height: 1.4; margin: 20px 0 10px; }
         #seoPrerender .seo-article-body img { max-width: 100%; height: auto; border-radius: 8px; }
-        #seoPrerender .seo-article-body a { color: #008080; }
+        #seoPrerender .seo-article-body a { color: inherit; text-decoration: underline; }
         #seoPrerender .seo-news-list { display: flex; flex-direction: column; gap: 14px; }
         #seoPrerender .seo-news-list article { border-bottom: 1px solid rgba(127,127,127,.18); padding-bottom: 12px; }
         #seoPrerender .seo-news-list h2 { font-size: 17px; line-height: 1.4; margin: 0 0 6px; }
@@ -1239,6 +1239,39 @@
         #seoPrerender .seo-news-list p { margin: 0 0 6px; color: #5b6b7f; font-size: 14px; line-height: 1.55; }
         body.dark-mode #seoPrerender .seo-news-list p { color: #9aa7b8; }
         #seoPrerender .seo-news-list .seo-meta { font-size: 12px; color: #8a99b1; }
+        /* Bảng dữ liệu trong bài viết prerender: kẻ ô + header để đọc dễ */
+        #seoPrerender .table-wrap {
+            margin: 18px 0;
+            overflow-x: auto;
+            border: 1px solid #e9edf2;
+            border-radius: 12px;
+        }
+        #seoPrerender .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+        #seoPrerender .table-wrap th {
+            background: #f0f2f5;
+            font-weight: 700;
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 2px solid #e9edf2;
+            border-right: 1px solid #e9edf2;
+        }
+        #seoPrerender .table-wrap td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #e9edf2;
+            border-right: 1px solid #e9edf2;
+            vertical-align: top;
+        }
+        #seoPrerender .table-wrap th:last-child,
+        #seoPrerender .table-wrap td:last-child { border-right: 0; }
+        #seoPrerender .table-wrap tr:last-child td { border-bottom: 0; }
+        body.dark-mode #seoPrerender .table-wrap { border-color: #30363d; }
+        body.dark-mode #seoPrerender .table-wrap th { background: #21262d; }
+        body.dark-mode #seoPrerender .table-wrap th,
+        body.dark-mode #seoPrerender .table-wrap td { border-color: #30363d; color: #e6edf3; }
 
         /* Toàn màn hình biểu đồ — BƯỚC 1: #frameHost là phần tử fullscreen trong lúc iframe trang chi
            tiết ?fs=1 còn đang tải → cho iframe đang hiện phủ kín màn hình (nếu trình duyệt cho phép
@@ -3403,7 +3436,7 @@
 
         // Version cache-bust cho nội dung nhúng — URL ỔN ĐỊNH để trình duyệt/HTTP cache tái sử dụng
         // (load nhanh). Khi deploy bản HTML mới → bump hằng số này để toàn bộ làm mới.
-        const CACHE_VERSION = '20261125q';
+        const CACHE_VERSION = '20261206c';
         // Slug URL đẹp cho các section Quản lý tài sản
         window.__QLTS_SLUGS = {
             overview: 'phan-tich-tai-san',

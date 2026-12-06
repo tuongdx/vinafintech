@@ -170,6 +170,15 @@ def _sanitize_fragment(fragment: str) -> str:
         # Bài viết không nên có H1 riêng (đã có H1 của trang) → hạ xuống H2.
         for h1 in soup.find_all("h1"):
             h1.name = "h2"
+        # Bảng dữ liệu trong bài (vd bảng so sánh loại địa chỉ Bitcoin) → bọc trong
+        # .table-wrap để CSS kẻ khung bảng và cho cuộn ngang trên màn hình hẹp.
+        for table in soup.find_all("table"):
+            parent = table.parent
+            if parent is not None and "table-wrap" in (parent.get("class") or []):
+                continue
+            wrapper = soup.new_tag("div")
+            wrapper["class"] = "table-wrap"
+            table.wrap(wrapper)
         for tag in soup.find_all(True):
             for attr in list(tag.attrs):
                 low = attr.lower()
@@ -317,16 +326,16 @@ def _article_block(path: str, article_id: int) -> str:
         share_title = quote(news.title or "", safe="")
         category_slug = html_lib.escape(news.category or "", quote=True)
         category_html = (
-            f'<a href="/{category_slug}" style="color:#008080;text-decoration:none;">{category}</a>'
+            f'<a href="/{category_slug}" style="color:#1a1f36;text-decoration:none;">{category}</a>'
             if category_slug else category
         )
         share_html = (
             '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 4px;font-size:14px;">'
             f'<a href="https://www.facebook.com/sharer/sharer.php?u={share_url}" target="_blank" rel="noopener" '
-            'style="color:#008080;">Chia sẻ Facebook</a>'
+            'style="color:#1a1f36;">Chia sẻ Facebook</a>'
             f'<a href="https://twitter.com/intent/tweet?url={share_url}&amp;text={share_title}" target="_blank" rel="noopener" '
-            'style="color:#008080;">Chia sẻ X</a>'
-            '<a href="/tin-tuc" style="color:#008080;">Xem thêm tin tức</a>'
+            'style="color:#1a1f36;">Chia sẻ X</a>'
+            '<a href="/tin-tuc" style="color:#1a1f36;">Xem thêm tin tức</a>'
             '</div>'
         )
         content = (

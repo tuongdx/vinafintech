@@ -224,7 +224,14 @@
         .article-body strong,
         .article-body b {
             font-weight: 600;
-            color: #0066cc;
+            color: #1a1f36;
+        }
+
+        /* Chữ trong bài luôn màu đen (không dùng xanh lơ/xanh dương cho liên kết) */
+        .article-body a,
+        .sapo a {
+            color: inherit;
+            text-decoration: underline;
         }
 
         /* ===== INLINE IMAGE ===== */
@@ -330,11 +337,22 @@
             text-align: left;
             padding: 12px 16px;
             border-bottom: 2px solid #e9edf2;
+            border-right: 1px solid #e9edf2;
+        }
+
+        .table-wrap th:last-child {
+            border-right: none;
         }
 
         .table-wrap td {
             padding: 10px 16px;
             border-bottom: 1px solid #e9edf2;
+            border-right: 1px solid #e9edf2;
+            vertical-align: top;
+        }
+
+        .table-wrap td:last-child {
+            border-right: none;
         }
 
         .table-wrap tr:last-child td {
@@ -343,7 +361,7 @@
 
         .table-wrap .highlight {
             font-weight: 700;
-            color: #0066cc;
+            color: #1a1f36;
         }
 
         /* ============================================================
@@ -558,13 +576,13 @@
         body.dark-mode .article-body a,
         body.dark-mode .sapo a,
         body.dark-mode .source-copy .source a {
-            color: #79c0ff !important;
+            color: #f0f6fc !important;
         }
 
         body.dark-mode .article-body strong,
         body.dark-mode .article-body b,
         body.dark-mode .table-wrap .highlight {
-            color: #79c0ff !important;
+            color: #f0f6fc !important;
         }
 
         /* Sapo */
@@ -1162,12 +1180,26 @@
                             caption.style.display = 'none';
                         }
                     }
+                    // Bảng trong nội dung bài (báo khác chèn sẵn <table>) → bọc .table-wrap
+                    // để có khung kẻ ô, header và cuộn ngang khi màn hình hẹp.
+                    function wrapContentTables(root) {
+                        if (!root) return;
+                        root.querySelectorAll('table').forEach(function (table) {
+                            const parent = table.parentElement;
+                            if (parent && parent.classList.contains('table-wrap')) return;
+                            const wrap = document.createElement('div');
+                            wrap.className = 'table-wrap';
+                            table.parentNode.insertBefore(wrap, table);
+                            wrap.appendChild(table);
+                        });
+                    }
                     if (body) {
                         let html = '';
                         if (n.summary) {
                             html += '<div class="sapo"><p>' + esc(n.summary) + '</p></div>';
                         }
                         body.innerHTML = html + (n.content || '<p>Chưa có nội dung.</p>');
+                        wrapContentTables(body);
                     }
                     if (tagsEl && n.tags) {
                         const tags = String(n.tags).split(',').map(function(t) { return t.trim(); }).filter(Boolean);

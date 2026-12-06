@@ -2487,23 +2487,24 @@
                 var showRealEstate = currentCat === 'bat-dong-san' && !currentQ;
                 var showTechnology = currentCat === 'cong-nghe' && !currentQ;
                 var showBankStocks = currentCat === 'ngan-hang' && !currentQ;
-                var showMarketCard = showIndex || showInternationalIndices || showCrypto || showBankRates || showBankStocks || showSecuritiesStocks || showRealEstate || showTechnology;
+                var cardSideBySide = showBankStocks || showIndex || showInternationalIndices;
+                var cardOnly = !cardSideBySide && (showCrypto || showRealEstate || showTechnology);
+                // Thẻ chỉ số/thị trường đứng riêng ở hàng đầu (Crypto, BĐS, Công nghệ) chiếm 2 cột
+                // (.news-index-card { grid-column: span 2 }) ⇒ tin MỚI NHẤT lấp các ô còn lại của hàng đó.
+                var firstRowFree = cardOnly ? Math.max(0, firstRowCount - 2) : firstRowCount;
                 var bankSideNewsCount = showBankStocks ? Math.min(6, data.length) : 0;
                 var securitiesSideNewsCount = showSecuritiesStocks ? Math.min(6, data.length) : 0;
                 var indexSideNewsCount = showIndex ? Math.min(3, data.length) : 0;
                 var internationalSideNewsCount = showInternationalIndices ? Math.min(3, data.length) : 0;
-                var displacedCount = showBankStocks || showIndex || showInternationalIndices ? 0 : showMarketCard ? Math.min(2, data.length) : 0;
-                var firstRowEnd = Math.max(firstRowCount, displacedCount);
-                var firstRow = showBankStocks || showIndex || showInternationalIndices ? [] : data.slice(displacedCount, firstRowEnd);
+                // Thứ tự luôn là MỚI NHẤT LÊN TRÊN: hàng đầu lấy data[0..firstRowFree), phần còn lại nối tiếp.
+                var firstRow = cardSideBySide ? [] : data.slice(0, firstRowFree);
                 var remaining = showBankStocks
                     ? data.slice(bankSideNewsCount)
                     : showIndex
                         ? data.slice(securitiesSideNewsCount)
                         : showInternationalIndices
                             ? data.slice(internationalSideNewsCount)
-                    : showMarketCard
-                        ? data.slice(0, displacedCount).concat(data.slice(firstRowEnd))
-                        : data.slice(firstRowCount);
+                        : data.slice(firstRowFree);
                 gridEl.classList.add('news-split');
                 gridEl.innerHTML =
                     '<div class="news-grid-section news-grid-first">' +
@@ -2729,15 +2730,16 @@
                             .then(function (arr) { return Array.isArray(arr) ? arr : []; })
                             .catch(function () { return []; });
                     }));
-                    // Trộn đều giữa các menu: mỗi vòng lấy bài mới nhất của từng menu
+                    // Gộp tin của tất cả menu rồi sắp MỚI NHẤT LÊN TRÊN (không so le theo menu),
+                    // để bản tin tổng hợp cũng đúng thứ tự ngày giờ đăng như các trang chuyên mục.
                     var items = [];
-                    var maxPerMenu = 0;
-                    lists.forEach(function (arr) { if (arr.length > maxPerMenu) maxPerMenu = arr.length; });
-                    for (var r = 0; r < maxPerMenu; r++) {
-                        lists.forEach(function (arr) {
-                            if (arr[r]) items.push(arr[r]);
-                        });
-                    }
+                    lists.forEach(function (arr) { items = items.concat(arr); });
+                    items.sort(function (a, b) {
+                        var ta = Date.parse(newsStamp(a)) || 0;
+                        var tb = Date.parse(newsStamp(b)) || 0;
+                        if (tb !== ta) return tb - ta;
+                        return (Number(b.id) || 0) - (Number(a.id) || 0);
+                    });
                     if (!items.length) {
                         gridEl.innerHTML = '<div class="news-empty"><i class="fas fa-inbox"></i><p>Chưa có bài viết trong chuyên mục này.</p></div>';
                         hasMore = false;
