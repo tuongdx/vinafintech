@@ -1153,8 +1153,8 @@
 
         /* Ẩn thanh cuộn trang (trang tài khoản / cài đặt / đổi mật khẩu) — NHƯNG GIỮ khoảng trống
            15px của scrollbar để layout không nới rộng (khi chuyển trang sẽ không bị "lệch ngang").
-           Cùng kỹ thuật với .article-mode bên dưới: track + thumb TRONG SUỐT nên không thấy
-           thanh cuộn ở cả light mode và dark mode (không dùng display:none vì sẽ mất chỗ). */
+           Track + thumb TRONG SUỐT nên không thấy thanh cuộn ở cả light mode và dark mode
+           (không dùng display:none vì sẽ mất chỗ). */
         html.tx-hide-scroll,
         body.tx-hide-scroll {
             scrollbar-width: auto;
@@ -1182,34 +1182,6 @@
             grid-template-columns: 1fr;
             gap: 20px;
             align-items: start;
-        }
-
-        /* Ẩn thanh cuộn trang khi đang xem chi tiết bài viết (vẫn cuộn được),
-           NHƯNG vẫn giữ khoảng trống 15px của scrollbar để layout không bị nới rộng
-           (nếu scrollbar-width:none sẽ làm iframe nới từ 874px lên 889px). */
-        body.article-mode,
-        html.article-mode {
-            scrollbar-width: auto;
-            scrollbar-color: transparent transparent;
-            -ms-overflow-style: auto;
-        }
-        body.article-mode::-webkit-scrollbar,
-        html.article-mode::-webkit-scrollbar {
-            width: 15px;
-            height: 15px;
-            background: transparent;
-        }
-        body.article-mode::-webkit-scrollbar-track,
-        html.article-mode::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        body.article-mode::-webkit-scrollbar-thumb,
-        html.article-mode::-webkit-scrollbar-thumb {
-            background: transparent;
-        }
-        body.article-mode::-webkit-scrollbar-corner,
-        html.article-mode::-webkit-scrollbar-corner {
-            background: transparent;
         }
 
         /* LEFT COLUMN */
@@ -3139,9 +3111,9 @@
                     <span><i class="fas fa-server"></i> Độ trễ thấp</span>
                 </div>
                 <div class="footer-exchanges">
-                    <span>🇻🇳 HOSE</span>
-                    <span>🇻🇳 HNX</span>
-                    <span>🇻🇳 UPCoM</span>
+                    <span>HOSE</span>
+                    <span>HNX</span>
+                    <span>UPCoM</span>
                 </div>
             </div>
         </footer>
@@ -3436,7 +3408,7 @@
 
         // Version cache-bust cho nội dung nhúng — URL ỔN ĐỊNH để trình duyệt/HTTP cache tái sử dụng
         // (load nhanh). Khi deploy bản HTML mới → bump hằng số này để toàn bộ làm mới.
-        const CACHE_VERSION = '20261206c';
+        const CACHE_VERSION = '20261206e';
         // Slug URL đẹp cho các section Quản lý tài sản
         window.__QLTS_SLUGS = {
             overview: 'phan-tich-tai-san',
@@ -4720,9 +4692,6 @@
             });
             activeFrameKey = null;
             prerender.style.display = 'block';
-            const isArticle = /^\/.+-(\d+)\.html$/.test(window.location.pathname);
-            document.body.classList.toggle('article-mode', isArticle);
-            document.documentElement.classList.toggle('article-mode', isArticle);
             reinitializeContent();
             scrollPageToTop();
             return true;
@@ -4859,10 +4828,6 @@
                 showPrerender();
                 return;
             }
-            // Ẩn thanh cuộn trang khi đang xem chi tiết bài viết
-            const isArticlePage = /^\/tintuc(?:[?#].*)?$/.test(page);
-            document.body.classList.toggle('article-mode', isArticlePage);
-            document.documentElement.classList.toggle('article-mode', isArticlePage);
             // ĐIỀU HƯỚNG MỚI → huỷ trạng thái "đang chờ hiện" của lần trước. Nếu không xoá,
             // timeout an toàn 6s của TRANG CŨ vẫn thấy `pendingFrameKey === key cũ` và sẽ gọi
             // `activateFrame(key cũ)` → TỰ BẬT LẠI TRANG CŨ, đè trang vừa mở. Đây đúng là lỗi

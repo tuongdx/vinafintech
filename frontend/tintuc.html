@@ -92,7 +92,8 @@
             padding: 2rem 1.75rem 2.4rem;
         }
 
-        /* Ẩn thanh cuộn trong trang bài viết (vẫn cuộn được) */
+        /* Trang bài viết không có thanh cuộn riêng: chỉ website (shell) cuộn.
+           Nội dung bài được iframe cao bằng đúng nội dung nên không cần scroll nội bộ. */
         html, body {
             scrollbar-width: none;
             -ms-overflow-style: none;
