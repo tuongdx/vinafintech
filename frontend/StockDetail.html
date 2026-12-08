@@ -4417,7 +4417,6 @@
             background: rgba(0, 128, 128, .1);
             color: #008080;
         }
-        .ar-badge.ai { background: rgba(22, 163, 74, .12); color: #16a34a; }
         .ar-summary {
             margin-top: 6px;
             font-size: 12.5px;
@@ -6541,7 +6540,6 @@
                     if (item.recommendation) badges.push('<span class="ar-badge">' + escapeHtml(item.recommendation) + '</span>');
                     const target = arFmtPrice(item.target_price);
                     if (target) badges.push('<span class="ar-badge">Giá mục tiêu ' + escapeHtml(target) + '</span>');
-                    if (item.ai_approved) badges.push('<span class="ar-badge ai"><i class="fas fa-robot"></i> AI đã phân tích</span>');
                     const meta = [];
                     if (item.source_name) meta.push('<span>' + escapeHtml(item.source_name) + '</span>');
                     meta.push('<span>' + arFmtDate(item.published_at) + '</span>');
