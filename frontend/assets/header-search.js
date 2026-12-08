@@ -13,6 +13,7 @@
         if (!normalized) {
             return;
         }
+        if (window.vnfTrack) window.vnfTrack('stock_search', { stock_symbol: normalized });
         // Ưu tiên mở chi tiết cổ phiếu NHÚNG trong trang Cổ phiếu (menu Cổ phiếu).
         // `url` = URL đẹp cấp ngành /co-phieu/nganh/{sector}/{industry}/{MÃ} (nếu biết ngành).
         if (typeof window.openCoPhieuStock === 'function') {
@@ -57,6 +58,7 @@
         if (!q) {
             return;
         }
+        if (window.vnfTrack) window.vnfTrack('news_search', { query_length: q.length });
         if (typeof window.headerOpenNewsSearch === 'function') {
             window.headerOpenNewsSearch(q);
             return;
@@ -179,6 +181,7 @@
             hideDropdown();
             if (symbol) {
                 e.preventDefault();
+                if (window.vnfTrack) window.vnfTrack('search_result_click', { stock_symbol: String(symbol).toUpperCase() });
                 goToIndexStock(symbol, item.getAttribute('data-url') || '');
             }
         });

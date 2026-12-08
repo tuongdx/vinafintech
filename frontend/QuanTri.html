@@ -3337,6 +3337,8 @@
     <link rel="stylesheet" href="/static/typography.css?v=20261115a" />
 
     <link rel="stylesheet" href="/static/theme-instant.css?v=20261115a" />
+<link rel="stylesheet" href="/static/admin-analytics.css?v=20261208b" />
+    <script src="/static/analytics-sdk.js?v=20261208a" defer></script>
 </head>
 <body>
 
@@ -3408,6 +3410,12 @@
                     <i class="fas fa-envelope-open-text"></i>
                     <span>Liên hệ</span>
                     <span class="badge ticket-badge" id="contactUnreadBadge" style="display:none;">0</span>
+                </button>
+
+                <div class="nav-label" style="margin-top:12px;">Phân tích</div>
+                <button class="nav-item" data-panel="analytics" onclick="switchPanel('analytics')" id="navAnalytics">
+                    <i class="fas fa-chart-simple"></i>
+                    <span>VinaFintech Analytics</span>
                 </button>
 
                 <div class="nav-label" style="margin-top:12px;">Hệ thống</div>
@@ -3499,6 +3507,11 @@
                         <div class="stat-label">Liên hệ</div>
                         <div class="stat-value" id="statContact">0</div>
                         <div class="stat-sub"><span class="status-badge pending" id="statPendingContact">0 chưa đọc</span></div>
+                    </div>
+                    <div class="stat-card clickable" id="statAnalyticsCard" onclick="dashboardGo('analytics')" title="Mở VinaFintech Analytics" role="button" tabindex="0">
+                        <div class="stat-label">Analytics hôm nay</div>
+                        <div class="stat-value" id="statAnalyticsVisitors">—</div>
+                        <div class="stat-sub" id="statAnalyticsViews">Đang tải…</div>
                     </div>
                 </div>
 
@@ -4639,6 +4652,264 @@
                 </div>
             </div>
 
+            <!-- ============================================================ -->
+            <!-- PANEL: VINAFINTECH ANALYTICS -->
+            <!-- ============================================================ -->
+            <div class="panel" id="panelAnalytics">
+                <div class="panel-header">
+                    <h2>VinaFintech Analytics</h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn-secondary" onclick="avLoad()"><i class="fas fa-sync"></i> Làm mới</button>
+                        <button class="btn-success" onclick="avExport()"><i class="fas fa-file-csv"></i> Xuất CSV</button>
+                    </div>
+                </div>
+
+                <div class="av-toolbar">
+                    <div class="av-filters">
+                        <div>
+                            <label>Khoảng thời gian</label>
+                            <select id="avPreset" onchange="avOnPresetChange()">
+                                <option value="today">Hôm nay</option>
+                                <option value="yesterday">Hôm qua</option>
+                                <option value="last_7_days" selected>7 ngày qua</option>
+                                <option value="last_30_days">30 ngày qua</option>
+                                <option value="last_90_days">90 ngày qua</option>
+                                <option value="this_month">Tháng này</option>
+                                <option value="last_month">Tháng trước</option>
+                                <option value="custom">Tuỳ chọn</option>
+                            </select>
+                        </div>
+                        <div id="avCustomFromWrap" style="display:none;">
+                            <label>Từ ngày</label>
+                            <input type="date" id="avFrom" />
+                        </div>
+                        <div id="avCustomToWrap" style="display:none;">
+                            <label>Đến ngày</label>
+                            <input type="date" id="avTo" />
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <button class="btn-primary" onclick="avLoad()"><i class="fas fa-filter"></i> Áp dụng</button>
+                        </div>
+                    </div>
+                    <div class="av-msg" id="avUpdatedAt"></div>
+                </div>
+
+                <div class="av-tabs">
+                    <button class="active" data-av-tab="overview" onclick="avSetTab('overview')"><i class="fas fa-chart-pie"></i> Tổng quan</button>
+                    <button data-av-tab="users" onclick="avSetTab('users')"><i class="fas fa-users"></i> Người dùng</button>
+                    <button data-av-tab="pages" onclick="avSetTab('pages')"><i class="fas fa-file-lines"></i> Trang</button>
+                    <button data-av-tab="features" onclick="avSetTab('features')"><i class="fas fa-cubes"></i> Tính năng</button>
+                    <button data-av-tab="events" onclick="avSetTab('events')"><i class="fas fa-bolt"></i> Event</button>
+                    <button data-av-tab="sources" onclick="avSetTab('sources')"><i class="fas fa-arrow-up-right-from-square"></i> Nguồn truy cập</button>
+                    <button data-av-tab="devices" onclick="avSetTab('devices')"><i class="fas fa-mobile-screen"></i> Thiết bị</button>
+                    <button data-av-tab="settings" onclick="avSetTab('settings')"><i class="fas fa-gear"></i> Cấu hình</button>
+                </div>
+
+                <!-- TAB: OVERVIEW -->
+                <div class="av-tab-panel active" id="avTabOverview">
+                    <div class="av-kpis" id="avOverviewKpis"><div class="av-empty">Đang tải…</div></div>
+                    <div class="av-grid-2">
+                        <div class="av-card">
+                            <h3>Người dùng theo thời gian</h3>
+                            <div class="sub">Visitor duy nhất theo ngày (giờ VN)</div>
+                            <div class="av-chart" id="avChartUsers"></div>
+                        </div>
+                        <div class="av-card">
+                            <h3>Session theo thời gian</h3>
+                            <div class="sub">Số phiên bắt đầu trong ngày</div>
+                            <div class="av-chart" id="avChartSessions"></div>
+                        </div>
+                        <div class="av-card">
+                            <h3>Page view theo thời gian</h3>
+                            <div class="sub">Lượt xem trang hợp lệ</div>
+                            <div class="av-chart" id="avChartPageviews"></div>
+                        </div>
+                        <div class="av-card">
+                            <h3>Visitor mới vs quay lại</h3>
+                            <div class="sub">Phân loại theo lần ghi nhận đầu tiên</div>
+                            <div class="av-chart" id="avChartNewReturning"></div>
+                            <div class="av-legend" id="avLegendNewReturning"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: USERS -->
+                <div class="av-tab-panel" id="avTabUsers">
+                    <div class="av-kpis" id="avUsersKpis"></div>
+                    <div class="av-card">
+                        <h3>Tăng trưởng người dùng</h3>
+                        <div class="sub">Visitor và visitor mới theo ngày</div>
+                        <div class="av-chart" id="avChartUserGrowth"></div>
+                    </div>
+                    <div class="av-card">
+                        <h3>Chi tiết theo ngày</h3>
+                        <div id="avUsersTable"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: PAGES -->
+                <div class="av-tab-panel" id="avTabPages">
+                    <div class="av-toolbar">
+                        <div class="av-filters">
+                            <div>
+                                <label>Tìm theo đường dẫn</label>
+                                <input type="text" id="avPagesSearch" placeholder="/co-phieu…" />
+                            </div>
+                            <div>
+                                <label>Sắp xếp</label>
+                                <select id="avPagesSort">
+                                    <option value="page_views">Nhiều page view</option>
+                                    <option value="unique_visitors">Nhiều visitor</option>
+                                    <option value="engagement">Tương tác cao</option>
+                                    <option value="path">Theo đường dẫn</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>&nbsp;</label>
+                                <button class="btn-primary" onclick="avPagesSearch()"><i class="fas fa-magnifying-glass"></i> Lọc</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="av-card">
+                        <h3>Top trang</h3>
+                        <div class="av-table-note">Entry = số phiên bắt đầu tại trang · Exit = số phiên kết thúc tại trang.</div>
+                        <div id="avPagesBody"><div class="av-empty">Đang tải…</div></div>
+                        <div class="av-pager">
+                            <button class="btn-secondary" id="avPagesPrev" onclick="avPagesGoto(-1)"><i class="fas fa-chevron-left"></i> Trước</button>
+                            <span id="avPagesInfo"></span>
+                            <button class="btn-secondary" id="avPagesNext" onclick="avPagesGoto(1)">Sau <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: FEATURES -->
+                <div class="av-tab-panel" id="avTabFeatures">
+                    <div class="av-toolbar">
+                        <div class="av-filters">
+                            <div>
+                                <label>Sắp xếp</label>
+                                <select id="avFeatureSort" onchange="avFeatureSortChange()">
+                                    <option value="events">Dùng nhiều nhất</option>
+                                    <option value="visitors">Nhiều người dùng nhất</option>
+                                    <option value="growth">Tăng trưởng nhanh</option>
+                                    <option value="least">Ít dùng nhất</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="av-card">
+                        <h3>Hiệu quả sử dụng tính năng</h3>
+                        <div class="sub" id="avFeaturesNote"></div>
+                        <div id="avFeaturesBody"><div class="av-empty">Đang tải…</div></div>
+                    </div>
+                </div>
+
+                <!-- TAB: EVENTS -->
+                <div class="av-tab-panel" id="avTabEvents">
+                    <div class="av-toolbar">
+                        <div class="av-filters">
+                            <div>
+                                <label>Tên event</label>
+                                <input type="text" id="avEventName" placeholder="news_read…" />
+                            </div>
+                            <div>
+                                <label>Danh mục</label>
+                                <select id="avEventCategory"><option value="">Tất cả</option></select>
+                            </div>
+                            <div>
+                                <label>&nbsp;</label>
+                                <button class="btn-primary" onclick="avEventsFilter()"><i class="fas fa-filter"></i> Lọc</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="av-card">
+                        <h3>Event đã phát sinh</h3>
+                        <div class="av-table-note">Thuộc tính (properties) đã lọc allowlist — không chứa thông tin cá nhân.</div>
+                        <div id="avEventsBody"><div class="av-empty">Đang tải…</div></div>
+                        <div class="av-pager">
+                            <button class="btn-secondary" id="avEventsPrev" onclick="avEventsGoto(-1)"><i class="fas fa-chevron-left"></i> Trước</button>
+                            <span id="avEventsInfo"></span>
+                            <button class="btn-secondary" id="avEventsNext" onclick="avEventsGoto(1)">Sau <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: SOURCES -->
+                <div class="av-tab-panel" id="avTabSources">
+                    <div class="av-grid-2">
+                        <div class="av-card">
+                            <h3>Visitor theo nguồn</h3>
+                            <div class="sub">Direct · Organic Search · Social · Referral · Email · Paid Search · Other</div>
+                            <div id="avSourceBars"></div>
+                        </div>
+                        <div class="av-card">
+                            <h3>Top tên miền giới thiệu</h3>
+                            <div class="sub">10 nguồn referral nhiều page view nhất</div>
+                            <div id="avReferrersBody"></div>
+                        </div>
+                    </div>
+                    <div class="av-card">
+                        <h3>Chi tiết nguồn truy cập</h3>
+                        <div id="avSourcesBody"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: DEVICES -->
+                <div class="av-tab-panel" id="avTabDevices">
+                    <div class="av-grid-3">
+                        <div class="av-card">
+                            <h3>Thiết bị</h3>
+                            <div class="sub">Desktop · Mobile · Tablet</div>
+                            <div id="avDeviceBars"></div>
+                        </div>
+                        <div class="av-card">
+                            <h3>Trình duyệt</h3>
+                            <div class="sub">Chrome · Safari · Firefox · Edge…</div>
+                            <div id="avBrowserBars"></div>
+                        </div>
+                        <div class="av-card">
+                            <h3>Hệ điều hành</h3>
+                            <div class="sub">Windows · Android · iOS · macOS…</div>
+                            <div id="avOsBars"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: SETTINGS -->
+                <div class="av-tab-panel" id="avTabSettings">
+                    <div class="av-settings-grid">
+                        <div class="av-card">
+                            <h3>Cấu hình tracking</h3>
+                            <div class="sub">Chỉ Super Admin/Admin được xem và thay đổi.</div>
+                            <div class="av-toggle"><input type="checkbox" id="setEnabled" /> <span>Bật tracking Analytics</span></div>
+                            <div class="av-toggle"><input type="checkbox" id="setEventTracking" /> <span>Bật event tracking (manual events)</span></div>
+                            <div class="av-toggle"><input type="checkbox" id="setExcludeAdmin" /> <span>Loại trừ traffic quản trị viên</span></div>
+                            <div class="av-toggle"><input type="checkbox" id="setBotFilter" /> <span>Loại trừ bot/crawler</span></div>
+                            <div class="av-toggle"><input type="checkbox" id="setConsentRequired" /> <span>Bắt buộc consent trước khi tracking</span></div>
+                            <div class="av-field"><label>Session timeout (phút)</label><input type="number" id="setSessionTimeout" min="1" max="240" /></div>
+                            <div class="av-field"><label>Retention dữ liệu thô (ngày)</label><input type="number" id="setRetention" min="7" max="3650" /></div>
+                            <div class="av-field"><label>Engaged session — số page view tối thiểu</label><input type="number" id="setEngagedPageviews" min="1" max="50" /></div>
+                            <div class="av-field"><label>Engaged session — số giây tương tác tối thiểu</label><input type="number" id="setEngagedSeconds" min="0" max="600" /></div>
+                            <div class="av-field"><label>Loại trừ IP nội bộ (cách nhau bởi dấu phẩy)</label><input type="text" id="setInternalIps" placeholder="10.0.0., 127.0.0.1" /></div>
+                            <div class="av-actions">
+                                <button class="btn-primary" onclick="avSaveSettings()"><i class="fas fa-floppy-disk"></i> Lưu cấu hình</button>
+                                <button class="btn-secondary" onclick="avRunAggregation()"><i class="fas fa-play"></i> Tổng hợp ngay</button>
+                            </div>
+                            <div class="av-msg" id="avSettingsMsg"></div>
+                        </div>
+                        <div class="av-card">
+                            <h3>Trạng thái hệ thống</h3>
+                            <div class="sub">Tổng hợp chạy nền mỗi 15 phút (idempotent, không cộng trùng).</div>
+                            <div class="av-status-list" id="avSettingsStatus"><div class="av-empty">Đang tải…</div></div>
+                            <h3 style="margin-top:18px;">Event Registry</h3>
+                            <div class="sub">Bật/tắt từng event. Event mới có thể tự đăng ký khi SDK gửi lần đầu.</div>
+                            <div id="avRegistryBody"><div class="av-empty">Đang tải…</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -4997,6 +5268,11 @@
         function canManageResearch() {
             return currentUser.role === 'super-admin' || currentUser.role === 'admin' ||
                 currentUser.role === 'content-manager';
+        }
+
+        // VinaFintech Analytics: chỉ Super Admin/Admin (khớp kiểm tra quyền ở backend)
+        function canManageAnalytics() {
+            return currentUser.role === 'super-admin' || currentUser.role === 'admin';
         }
 
         function canManageNews() {
@@ -5952,6 +6228,8 @@
             { panel: 'tickets', label: 'Góp ý', desc: 'Phản hồi của người dùng', icon: 'fa-comment-dots', color: '#0e7490', guard: canViewFeedback },
             { panel: 'faq', label: 'Quản lý FAQ', desc: 'Câu hỏi thường gặp', icon: 'fa-circle-question', color: '#c0392b', guard: canManageFaq },
             { panel: 'contact', label: 'Liên hệ', desc: 'Tin nhắn liên hệ', icon: 'fa-envelope-open-text', color: '#d35400', guard: canViewContact },
+            { panel: 'research', label: 'Báo cáo phân tích', desc: 'Nguồn, báo cáo, AI & lịch đồng bộ', icon: 'fa-chart-column', color: '#0f766e', guard: canManageResearch },
+            { panel: 'analytics', label: 'VinaFintech Analytics', desc: 'Traffic, page view, event & nguồn truy cập', icon: 'fa-chart-simple', color: '#2563eb', guard: canManageAnalytics },
             { panel: 'logs', label: 'Nhật ký', desc: 'Lịch sử thao tác quản trị', icon: 'fa-history', color: '#6b7a8f' }
         ];
 
@@ -5971,6 +6249,29 @@
             }).join('');
         }
 
+        // Số liệu nhanh của VinaFintech Analytics (Dashboard) — chỉ tải khi có quyền.
+        async function loadAnalyticsQuickStat() {
+            const card = document.getElementById('statAnalyticsCard');
+            if (!card) return;
+            if (!canManageAnalytics()) {
+                card.style.display = 'none';
+                return;
+            }
+            card.style.display = '';
+            const visitorsEl = document.getElementById('statAnalyticsVisitors');
+            const viewsEl = document.getElementById('statAnalyticsViews');
+            try {
+                const data = await authApi('/admin/analytics/overview?preset=today');
+                const k = data.kpis || {};
+                visitorsEl.textContent = Number(k.unique_visitors || 0).toLocaleString('vi-VN');
+                viewsEl.textContent = Number(k.page_views || 0).toLocaleString('vi-VN') + ' page view · ' +
+                    Number(k.total_sessions || 0).toLocaleString('vi-VN') + ' phiên';
+            } catch (e) {
+                visitorsEl.textContent = '—';
+                viewsEl.textContent = 'Không tải được số liệu';
+            }
+        }
+
         // Điều hướng từ các block Dashboard đến panel quản lý tương ứng (có kiểm tra quyền)
         function dashboardGo(panel) {
             const guardMap = {
@@ -5981,7 +6282,9 @@
                 tickets: canViewFeedback,
                 faq: canManageFaq,
                 contact: canViewContact,
-                writingTool: canViewWritingTool
+                writingTool: canViewWritingTool,
+                research: canManageResearch,
+                analytics: canManageAnalytics
             };
             const guard = guardMap[panel];
             if (guard && !guard()) {
@@ -6293,7 +6596,8 @@
             tickets: '/QuanTri/GopY',
             faq: '/QuanTri/FAQ',
             contact: '/QuanTri/LienHe',
-            logs: '/QuanTri/NhatKy'
+            logs: '/QuanTri/NhatKy',
+            analytics: '/QuanTri/Analytics'
         };
         const URL_PANELS = {};
         Object.keys(PANEL_URLS).forEach(function(panelId) {
@@ -6326,6 +6630,7 @@
             if (panelId === 'faq' && !canManageFaq()) return 'Bạn không có quyền quản lý FAQ.';
             if (panelId === 'contact' && !canViewContact()) return 'Bạn không có quyền xem tin nhắn liên hệ.';
             if (panelId === 'logs' && currentUser.role !== 'super-admin') return 'Tính năng này chỉ dành cho Super Admin.';
+            if (panelId === 'analytics' && currentUser.role !== 'super-admin' && currentUser.role !== 'admin') return 'Bạn không có quyền truy cập Analytics.';
             return null;
         }
 
@@ -6372,7 +6677,8 @@
                 'tickets': 'Quản lý góp ý',
                 'faq': 'Quản lý FAQ',
                 'contact': 'Tin nhắn liên hệ',
-                'logs': 'Nhật ký hoạt động'
+                'logs': 'Nhật ký hoạt động',
+                'analytics': 'VinaFintech Analytics'
             };
             document.getElementById('pageTitle').innerHTML = titles[panelId] || 'Dashboard';
 
@@ -6384,11 +6690,12 @@
             if (panelId === 'research') loadResearchPanel();
             if (panelId === 'writingTool') loadCrawlToolMeta();
             if (panelId === 'logs') { logMetaLoaded = false; logOffset = 0; loadAdminLogs(); }
+            if (panelId === 'analytics' && typeof window.avInit === 'function') avInit();
             if (panelId === 'features') renderFeatures();
             if (panelId === 'tickets') loadFeedback();
             if (panelId === 'faq') loadFaqs();
             if (panelId === 'contact') loadContactMessages();
-            if (panelId === 'dashboard') { renderRecentActivity(); renderDashFeatures(); }
+            if (panelId === 'dashboard') { renderRecentActivity(); renderDashFeatures(); loadAnalyticsQuickStat(); }
             updatePanelNavButtons();
             return true;
         }
@@ -9250,6 +9557,7 @@
     </script>
 
     <script src="/static/context-menu.js?v=20261115a"></script>
+    <script src="/static/admin-analytics.js?v=20261208c"></script>
 
     <script src="/static/theme-instant.js?v=20261115a"></script>
 </body>

@@ -90,3 +90,14 @@ Voi production (PostgreSQL Render), dat `DATABASE_URL` truoc khi chay.
 - Nguon can cau hinh URL danh sach bao cao trong trang quan tri (mot so website chan bot 403 hoac dung SPA can URL API JSON).
 - AI: DEEPSEEK_API_KEY + RESEARCH_AI_* trong .env; ket qua AI phai duoc duyet (ai_approved) moi hien thi cho nguoi dung.
 - Kiem thu: python scripts/test_research_center.py (DB tam + HTTP server noi bo, khong goi AI that).
+
+## 9) VinaFintech Analytics (Analytics noi bo)
+
+- Menu quan tri: /QuanTri -> "VinaFintech Analytics" (URL /QuanTri/Analytics), chi Super Admin/Admin.
+- API tracking cong khai: /api/analytics/track/pageview, /track/event, /track/batch, /config, /consent.
+- API dashboard: /api/admin/analytics/{overview,users,pages,features,events,sources,devices,settings,registry,export}.
+- SDK trinh duyet: frontend/assets/analytics-sdk.js (tu dong page view ke ca SPA, batch event, heartbeat 30s, sendBeacon).
+- Du lieu luu trong DB cua website (cac bang analytics_*), tong hop theo ngay bang thread nen 15 phut/lan (idempotent).
+- Migration: python scripts/migrate_analytics.py (rollback: --down).
+- Kiem thu: python scripts/test_analytics.py.
+- Tai lieu chi tiet: docs/analytics.md.

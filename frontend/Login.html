@@ -627,6 +627,7 @@
     <link rel="stylesheet" href="/static/typography.css?v=20261115a" />
 
     <link rel="stylesheet" href="/static/theme-instant.css?v=20261115a" />
+    <script src="/static/analytics-sdk.js?v=20261208a" defer></script>
 </head>
 <body>
     <div class="auth-card">
@@ -928,6 +929,7 @@
                         localStorage.setItem('vinafintech_access_token', data.access_token);
                         localStorage.setItem('vinafintech_refresh_token', data.refresh_token);
                         localStorage.setItem('vinafintech_user', JSON.stringify(data.user));
+                        if (window.vnfTrack) window.vnfTrack('user_login');
                         // Tick "Ghi nhớ" → lưu email + mật khẩu cho lần đăng nhập sau;
                         // bỏ tick → xoá thông tin đã lưu trước đó.
                         if (remember) {

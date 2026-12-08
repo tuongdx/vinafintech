@@ -582,6 +582,7 @@
     <link rel="stylesheet" href="/static/typography.css?v=20261115a" />
 
     <link rel="stylesheet" href="/static/theme-instant.css?v=20261115a" />
+    <script src="/static/analytics-sdk.js?v=20261208a" defer></script>
 </head>
 <body>
     <div class="auth-card">
@@ -885,6 +886,7 @@
                         matchIndicator.className = 'password-match';
                         registerBtn.classList.remove('loading');
                         registerBtn.disabled = false;
+                        if (window.vnfTrack) window.vnfTrack('user_register');
                         fetch('/api/auth/login', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -895,6 +897,7 @@
                                 localStorage.setItem('vinafintech_access_token', auth.access_token);
                                 if (auth.refresh_token) localStorage.setItem('vinafintech_refresh_token', auth.refresh_token);
                                 if (auth.user) localStorage.setItem('vinafintech_user', JSON.stringify(auth.user));
+                                if (window.vnfTrack) window.vnfTrack('user_login');
                                 showMessage('✅ Đăng ký thành công! Đang vào VinaFintech…', 'success');
                                 setTimeout(function() { window.location.href = '/'; }, 700);
                             })

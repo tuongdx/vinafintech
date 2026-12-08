@@ -18,7 +18,7 @@ from app.db import SessionLocal
 from app.db_schema import ensure_schema
 from app.models import News, NewsStatusEnum, RoleEnum, User
 from app.services import admin_log, prerender_service, sector_taxonomy, seo_service
-from app.routers import ai, alerts, asset_events, assets, auth, bank_rates, chart, contact, crypto, crypto_signals, crypto_watchlist, dashboard, exchange, faqs, features, feedback, gold, logs, membership, news, notifications, plans, portfolio, research, signal_public, signals_admin, stock_signals, stocks, stocks_admin, tickets, tools, users, watchlist
+from app.routers import ai, alerts, analytics, asset_events, assets, auth, bank_rates, chart, contact, crypto, crypto_signals, crypto_watchlist, dashboard, exchange, faqs, features, feedback, gold, logs, membership, news, notifications, plans, portfolio, research, signal_public, signals_admin, stock_signals, stocks, stocks_admin, tickets, tools, users, watchlist
 
 app = FastAPI(title=settings.app_name)
 
@@ -272,6 +272,9 @@ app.include_router(signals_admin.router, prefix=api)
 app.include_router(signal_public.router, prefix=api)
 # VinaFintech Research Center (Báo cáo phân tích) — public + admin API
 app.include_router(research.router, prefix=api)
+# VinaFintech Analytics — tracking công khai + dashboard quản trị (/admin/analytics)
+app.include_router(analytics.router, prefix=api)
+app.include_router(analytics.admin_router, prefix=api)
 
 frontend_path = Path(settings.frontend_dir)
 if frontend_path.exists():
@@ -426,6 +429,19 @@ def on_startup() -> None:
             session.close()
         research_scheduler.start_scheduler()
     except Exception:  # noqa: BLE001 — không để lỗi Research Center làm hỏng startup
+        pass
+    # VinaFintech Analytics: seed event registry + thread tổng hợp số liệu định kỳ.
+    try:
+        from app.services.analytics import aggregation as analytics_aggregation
+        from app.services.analytics import tracking as analytics_tracking
+
+        session = SessionLocal()
+        try:
+            analytics_tracking.ensure_registry(session)
+        finally:
+            session.close()
+        analytics_aggregation.start_scheduler(settings.analytics_aggregate_interval_minutes)
+    except Exception:  # noqa: BLE001 — không để lỗi Analytics làm hỏng startup
         pass
     _warm_home_caches()
 
@@ -1142,6 +1158,7 @@ ADMIN_PANEL_SLUGS = frozenset({
     "faq",
     "lienhe",
     "nhatky",
+    "analytics",
 })
 
 
